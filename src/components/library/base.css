@@ -8,8 +8,11 @@
   overflow: hidden;
   font-family: var(--tui-font-family);
   font-size: var(--tui-c-font-size, var(--_fs, var(--tui-text-base)));
+  font-weight: var(--tui-font-weight-regular);
   line-height: 1.25;
   color: var(--tui-c-fg, var(--_fg, var(--tui-color-text)));
+}
+.tui-surface {
   background: var(--tui-c-bg, var(--_bg, transparent));
   border-width: var(--tui-c-border-width, var(--_bw, 0));
   border-style: var(--tui-c-border-style, var(--_bs, solid));
@@ -28,4 +31,12 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+.tui-c[data-state='disabled'] {
+  opacity: 0.5;
+}
+.tui-icon {
+  flex: none;
+  width: 1em;
+  height: 1em;
 }

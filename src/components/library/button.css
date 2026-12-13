@@ -49,6 +49,3 @@
   outline-offset: 2px;
   overflow: visible;
 }
-.tui-button[data-state='disabled'] {
-  opacity: 0.5;
-}

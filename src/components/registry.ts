@@ -1,11 +1,25 @@
 import type { ComponentType } from '../model'
 import { ButtonDef } from './library/Button'
+import { CheckboxDef, RadioDef, SwitchDef } from './library/choices'
+import { AlertDef, AvatarDef, BadgeDef, CardDef, TabsDef } from './library/display'
+import { InputDef, SelectDef, TextareaDef } from './library/fields'
 import type { ComponentDef } from './types'
 
-export const COMPONENTS: Partial<Record<ComponentType, ComponentDef>> = {
+export const COMPONENTS: Record<ComponentType, ComponentDef> = {
   Button: ButtonDef,
+  Input: InputDef,
+  Textarea: TextareaDef,
+  Select: SelectDef,
+  Checkbox: CheckboxDef,
+  Radio: RadioDef,
+  Switch: SwitchDef,
+  Card: CardDef,
+  Badge: BadgeDef,
+  Avatar: AvatarDef,
+  Tabs: TabsDef,
+  Alert: AlertDef,
 }
 
-export function getComponent(type: ComponentType): ComponentDef | undefined {
+export function getComponent(type: ComponentType): ComponentDef {
   return COMPONENTS[type]
 }

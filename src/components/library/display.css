@@ -1,0 +1,146 @@
+.tui-card {
+  --_bg: var(--tui-color-surface);
+  --_bw: 1px;
+  --_border-color: var(--tui-color-border);
+  --_radius: var(--tui-radius-lg);
+  --_shadow: var(--tui-shadow-sm);
+  --_px: var(--tui-space-5);
+  --_py: var(--tui-space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--tui-space-2);
+}
+.tui-card--outlined {
+  --_bg: var(--tui-color-background);
+  --_shadow: none;
+}
+.tui-card--elevated {
+  --_bw: 0;
+  --_shadow: var(--tui-shadow-md);
+}
+.tui-card__title {
+  flex: none;
+  font-family: var(--tui-font-family-heading);
+  font-size: var(--tui-text-lg);
+  font-weight: var(--tui-font-weight-bold);
+}
+.tui-card__description,
+.tui-alert__description {
+  min-height: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  color: var(--tui-color-text-muted);
+  font-size: var(--tui-text-sm);
+  line-height: 1.45;
+}
+
+.tui-badge {
+  --_bg: var(--tui-color-primary);
+  --_fg: var(--tui-color-primary-foreground);
+  --_bw: 1px;
+  --_radius: var(--tui-radius-full);
+  --_px: var(--tui-space-2);
+  --_fs: var(--tui-text-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: var(--tui-font-weight-bold);
+}
+.tui-badge--secondary {
+  --_bg: var(--tui-color-secondary);
+  --_fg: var(--tui-color-secondary-foreground);
+}
+.tui-badge--outline {
+  --_bg: transparent;
+  --_fg: var(--tui-color-text);
+  --_border-color: var(--tui-color-border);
+}
+.tui-badge--success { --_tone: var(--tui-color-success); }
+.tui-badge--warning { --_tone: var(--tui-color-warning); }
+.tui-badge--danger { --_tone: var(--tui-color-danger); }
+.tui-badge--success,
+.tui-badge--warning,
+.tui-badge--danger {
+  --_bg: color-mix(in oklab, var(--_tone) 16%, var(--tui-color-background));
+  --_fg: color-mix(in oklab, var(--_tone) 80%, var(--tui-color-text));
+  --_border-color: color-mix(in oklab, var(--_tone) 30%, var(--tui-color-background));
+}
+
+.tui-avatar {
+  --_bg: var(--tui-color-secondary);
+  --_fg: var(--tui-color-secondary-foreground);
+  --_radius: var(--tui-radius-full);
+  --_fs: var(--tui-text-base);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: var(--tui-font-weight-bold);
+  text-transform: uppercase;
+}
+.tui-avatar--rounded { --_radius: var(--tui-radius-md); }
+.tui-avatar--sm { --_fs: var(--tui-text-sm); }
+.tui-avatar--lg { --_fs: var(--tui-text-xl); }
+
+.tui-tabs {
+  --_fs: var(--tui-text-sm);
+  display: flex;
+  align-items: stretch;
+  gap: var(--tui-space-1);
+}
+.tui-tabs__tab {
+  flex: 0 1 auto;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--tui-space-3);
+  color: var(--tui-color-text-muted);
+  font-weight: var(--tui-font-weight-bold);
+}
+.tui-tabs__tab[data-active='true'] {
+  color: var(--tui-c-fg, var(--tui-color-text));
+}
+.tui-tabs--underline {
+  --_bw: 0 0 1px 0;
+  --_border-color: var(--tui-color-border);
+}
+.tui-tabs--underline .tui-tabs__tab {
+  border-bottom: 2px solid transparent;
+}
+.tui-tabs--underline .tui-tabs__tab[data-active='true'] {
+  border-bottom-color: var(--tui-color-primary);
+}
+.tui-tabs--pills {
+  --_bg: var(--tui-color-secondary);
+  --_radius: var(--tui-radius-md);
+  --_px: var(--tui-space-1);
+  --_py: var(--tui-space-1);
+}
+.tui-tabs--pills .tui-tabs__tab {
+  border-radius: var(--tui-radius-sm);
+}
+.tui-tabs--pills .tui-tabs__tab[data-active='true'] {
+  background: var(--tui-color-background);
+  box-shadow: var(--tui-shadow-sm);
+}
+
+.tui-alert {
+  --_tone: var(--tui-color-info);
+  --_bg: color-mix(in oklab, var(--_tone) 10%, var(--tui-color-background));
+  --_bw: 1px;
+  --_border-color: color-mix(in oklab, var(--_tone) 35%, var(--tui-color-background));
+  --_radius: var(--tui-radius-md);
+  --_px: var(--tui-space-4);
+  --_py: var(--tui-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--tui-space-1);
+}
+.tui-alert--success { --_tone: var(--tui-color-success); }
+.tui-alert--warning { --_tone: var(--tui-color-warning); }
+.tui-alert--danger { --_tone: var(--tui-color-danger); }
+.tui-alert__title {
+  flex: none;
+  font-weight: var(--tui-font-weight-bold);
+  color: var(--tui-c-fg, color-mix(in oklab, var(--_tone) 75%, var(--tui-color-text)));
+}

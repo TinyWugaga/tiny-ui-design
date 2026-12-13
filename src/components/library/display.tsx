@@ -1,0 +1,108 @@
+import { overridesToVars } from '../style'
+import { resolveProps, type ComponentDef, type PropDef } from '../types'
+
+const cardProps = [
+  { key: 'title', label: '標題', kind: 'text', default: 'Card title' },
+  { key: 'description', label: '內容', kind: 'text', default: 'A short description that explains what this card is about.' },
+  { key: 'variant', label: '樣式', kind: 'select', options: ['default', 'outlined', 'elevated'], default: 'default' },
+] as const satisfies readonly PropDef[]
+export const CardDef: ComponentDef = {
+  type: 'Card',
+  label: '卡片',
+  defaultSize: { width: 320, height: 180 },
+  props: cardProps,
+  Render({ props, overrides }) {
+    const p = resolveProps(cardProps, props)
+    return (
+      <div className={`tui-c tui-surface tui-card tui-card--${p.variant}`} style={overridesToVars(overrides)}>
+        {p.title !== '' && <div className="tui-card__title tui-truncate">{String(p.title)}</div>}
+        {p.description !== '' && <div className="tui-card__description">{String(p.description)}</div>}
+      </div>
+    )
+  },
+}
+
+const badgeProps = [
+  { key: 'text', label: '文字', kind: 'text', default: 'Badge' },
+  { key: 'variant', label: '樣式', kind: 'select', options: ['default', 'secondary', 'outline', 'success', 'warning', 'danger'], default: 'default' },
+] as const satisfies readonly PropDef[]
+export const BadgeDef: ComponentDef = {
+  type: 'Badge',
+  label: '徽章',
+  defaultSize: { width: 72, height: 24 },
+  props: badgeProps,
+  Render({ props, overrides }) {
+    const p = resolveProps(badgeProps, props)
+    return (
+      <span className={`tui-c tui-surface tui-badge tui-badge--${p.variant}`} style={overridesToVars(overrides)}>
+        <span className="tui-truncate">{String(p.text)}</span>
+      </span>
+    )
+  },
+}
+
+const avatarProps = [
+  { key: 'initials', label: '縮寫', kind: 'text', default: 'TW' },
+  { key: 'size', label: '尺寸', kind: 'select', options: ['sm', 'md', 'lg'], default: 'md' },
+  { key: 'shape', label: '形狀', kind: 'select', options: ['circle', 'rounded'], default: 'circle' },
+] as const satisfies readonly PropDef[]
+export const AvatarDef: ComponentDef = {
+  type: 'Avatar',
+  label: '頭像',
+  defaultSize: { width: 40, height: 40 },
+  props: avatarProps,
+  Render({ props, overrides }) {
+    const p = resolveProps(avatarProps, props)
+    return (
+      <span className={`tui-c tui-surface tui-avatar tui-avatar--${p.size} tui-avatar--${p.shape}`} style={overridesToVars(overrides)}>
+        <span className="tui-truncate">{String(p.initials).slice(0, 3)}</span>
+      </span>
+    )
+  },
+}
+
+const tabsProps = [
+  { key: 'items', label: '分頁（逗號分隔）', kind: 'text', default: 'Overview, Activity, Settings' },
+  { key: 'activeIndex', label: '目前分頁', kind: 'number', default: 0, min: 0 },
+  { key: 'variant', label: '樣式', kind: 'select', options: ['underline', 'pills'], default: 'underline' },
+] as const satisfies readonly PropDef[]
+export const TabsDef: ComponentDef = {
+  type: 'Tabs',
+  label: '分頁',
+  defaultSize: { width: 320, height: 40 },
+  props: tabsProps,
+  Render({ props, overrides }) {
+    const p = resolveProps(tabsProps, props)
+    const items = String(p.items).split(',').map((s) => s.trim()).filter(Boolean)
+    return (
+      <div className={`tui-c tui-surface tui-tabs tui-tabs--${p.variant}`} style={overridesToVars(overrides)}>
+        {items.map((item, i) => (
+          <span key={i} className="tui-tabs__tab" data-active={String(i === Number(p.activeIndex))}>
+            <span className="tui-truncate">{item}</span>
+          </span>
+        ))}
+      </div>
+    )
+  },
+}
+
+const alertProps = [
+  { key: 'title', label: '標題', kind: 'text', default: 'Heads up' },
+  { key: 'description', label: '內容', kind: 'text', default: 'You can change these settings at any time.' },
+  { key: 'variant', label: '樣式', kind: 'select', options: ['info', 'success', 'warning', 'danger'], default: 'info' },
+] as const satisfies readonly PropDef[]
+export const AlertDef: ComponentDef = {
+  type: 'Alert',
+  label: '提示訊息',
+  defaultSize: { width: 360, height: 80 },
+  props: alertProps,
+  Render({ props, overrides }) {
+    const p = resolveProps(alertProps, props)
+    return (
+      <div className={`tui-c tui-surface tui-alert tui-alert--${p.variant}`} role="note" style={overridesToVars(overrides)}>
+        {p.title !== '' && <div className="tui-alert__title tui-truncate">{String(p.title)}</div>}
+        {p.description !== '' && <div className="tui-alert__description">{String(p.description)}</div>}
+      </div>
+    )
+  },
+}

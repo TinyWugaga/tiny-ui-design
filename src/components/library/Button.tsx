@@ -19,7 +19,7 @@ export const ButtonDef: ComponentDef = {
       <button
         type="button"
         tabIndex={-1}
-        className={`tui-c tui-button tui-button--${p.variant} tui-button--${p.size}`}
+        className={`tui-c tui-surface tui-button tui-button--${p.variant} tui-button--${p.size}`}
         data-state={p.state}
         aria-disabled={p.state === 'disabled' || undefined}
         style={overridesToVars(overrides)}

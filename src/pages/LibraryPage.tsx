@@ -19,6 +19,8 @@ const OVERRIDE_SAMPLES: Record<keyof StyleOverrides, StyleOverrides> = {
   fontSize: { fontSize: 20 },
 }
 
+const LONG_TEXT = { text: 'A long label text', label: 'A long label text', title: 'A rather long title text', initials: 'ABC', items: 'Overview, Activity, Settings, Billing' }
+
 function selectOptions(def: ComponentDef, key: string): readonly string[] {
   const d = def.props.find((p): p is Extract<PropDef, { kind: 'select' }> => p.key === key && p.kind === 'select')
   return d ? d.options : []
@@ -28,34 +30,40 @@ function Frame({ w, h, children }: { w: number; h: number; children: React.React
   return <div style={{ width: w, height: h, flex: 'none' }}>{children}</div>
 }
 
+const AXIS_KEYS = ['variant', 'size', 'shape'] as const
+
 function ComponentMatrix({ def }: { def: ComponentDef }) {
-  const variantKey = def.props.find((p) => p.key === 'variant') ? 'variant' : undefined
-  const variants = variantKey ? selectOptions(def, variantKey) : ['']
-  const sizes = selectOptions(def, 'size')
+  const axes: [string, readonly (string | boolean)[]][] = [
+    ...AXIS_KEYS.filter((k) => selectOptions(def, k).length).map((k) => [k, selectOptions(def, k)] as [string, readonly string[]]),
+    ...def.props.filter((p) => p.kind === 'boolean').map((p) => [p.key, [true, false]] as [string, readonly boolean[]]),
+  ]
+  const rows = axes.reduce<Record<string, string | boolean>[]>(
+    (acc, [k, opts]) => acc.flatMap((c) => opts.map((o) => ({ ...c, [k]: o }))),
+    [{}],
+  )
   const states = selectOptions(def, 'state')
   const { width, height } = def.defaultSize
-  const sizeScale: Record<string, number> = { sm: 0.8, md: 1, lg: 1.2 }
   return (
-    <div style={{ display: 'grid', gap: 'var(--tui-space-4)' }}>
-      {(sizes.length ? sizes : ['']).map((size) => (
-        <div key={size} style={{ display: 'grid', gap: 'var(--tui-space-2)' }}>
-          {size && <h3 className="text-xs font-medium text-zinc-500">size: {size}</h3>}
-          {variants.map((variant) => (
-            <div key={variant} style={{ display: 'flex', alignItems: 'center', gap: 'var(--tui-space-3)', flexWrap: 'wrap' }}>
-              <span className="w-24 text-xs text-zinc-500">{variant}</span>
-              {(states.length ? states : ['']).map((state) => {
-                const props = { ...(variant && { variant }), ...(size && { size }), ...(state && { state }) }
-                const s = sizeScale[size] ?? 1
-                return (
-                  <Frame key={state} w={Math.round(width * s)} h={Math.round(height * s)}>
-                    <def.Render props={props} overrides={{}} />
-                  </Frame>
-                )
-              })}
-            </div>
-          ))}
+    <div style={{ display: 'grid', gap: 'var(--tui-space-3)' }}>
+      {states.length > 0 && (
+        <div style={{ display: 'flex', gap: 'var(--tui-space-3)' }} className="text-xs text-zinc-500">
+          <span className="w-40" />
+          {states.map((s) => <span key={s} style={{ width, flex: 'none' }}>{s}</span>)}
         </div>
-      ))}
+      )}
+      {rows.map((row) => {
+        const rowLabel = Object.entries(row).map(([k, v]) => (typeof v === 'boolean' ? `${k}=${v}` : v)).join(' / ')
+        return (
+          <div key={rowLabel} style={{ display: 'flex', alignItems: 'center', gap: 'var(--tui-space-3)', flexWrap: 'wrap' }}>
+            <span className="w-40 text-xs text-zinc-500">{rowLabel || 'default'}</span>
+            {(states.length ? states : ['']).map((state) => (
+              <Frame key={state} w={width} h={height}>
+                <def.Render props={{ ...row, ...(state && { state }) }} overrides={{}} />
+              </Frame>
+            ))}
+          </div>
+        )
+      })}
     </div>
   )
 }
@@ -93,7 +101,7 @@ function OverridePlayground({ def }: { def: ComponentDef }) {
         </Frame>
         <span className="text-xs text-zinc-500">半尺寸：</span>
         <Frame w={width / 2} h={height / 2}>
-          <def.Render props={{ text: 'A long button label' }} overrides={{}} />
+          <def.Render props={LONG_TEXT} overrides={{}} />
         </Frame>
       </div>
     </div>

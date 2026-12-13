@@ -1,3 +1,25 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Button > renders with PropDef defaults 1`] = `"<button type="button" tabindex="-1" class="tui-c tui-button tui-button--primary tui-button--md" data-state="default"><span class="tui-truncate">Button</span></button>"`;
+exports[`Alert > renders with PropDef defaults 1`] = `"<div class="tui-c tui-surface tui-alert tui-alert--info" role="note"><div class="tui-alert__title tui-truncate">Heads up</div><div class="tui-alert__description">You can change these settings at any time.</div></div>"`;
+
+exports[`Avatar > renders with PropDef defaults 1`] = `"<span class="tui-c tui-surface tui-avatar tui-avatar--md tui-avatar--circle"><span class="tui-truncate">TW</span></span>"`;
+
+exports[`Badge > renders with PropDef defaults 1`] = `"<span class="tui-c tui-surface tui-badge tui-badge--default"><span class="tui-truncate">Badge</span></span>"`;
+
+exports[`Button > renders with PropDef defaults 1`] = `"<button type="button" tabindex="-1" class="tui-c tui-surface tui-button tui-button--primary tui-button--md" data-state="default"><span class="tui-truncate">Button</span></button>"`;
+
+exports[`Card > renders with PropDef defaults 1`] = `"<div class="tui-c tui-surface tui-card tui-card--default"><div class="tui-card__title tui-truncate">Card title</div><div class="tui-card__description">A short description that explains what this card is about.</div></div>"`;
+
+exports[`Checkbox > renders with PropDef defaults 1`] = `"<div class="tui-c tui-choice tui-checkbox" data-state="default" data-checked="true"><span class="tui-choice__box tui-surface"><svg class="tui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"></polyline></svg></span><span class="tui-choice__label tui-truncate">Accept terms</span></div>"`;
+
+exports[`Input > renders with PropDef defaults 1`] = `"<div class="tui-c tui-field tui-input" data-state="default"><span class="tui-field__label tui-truncate">Email</span><div class="tui-field__control tui-surface"><input class="tui-field__input" type="text" readOnly="" tabindex="-1" placeholder="name@example.com" value=""/></div></div>"`;
+
+exports[`Radio > renders with PropDef defaults 1`] = `"<div class="tui-c tui-choice tui-radio" data-state="default" data-checked="true"><span class="tui-choice__box tui-surface"><span class="tui-radio__dot"></span></span><span class="tui-choice__label tui-truncate">Option A</span></div>"`;
+
+exports[`Select > renders with PropDef defaults 1`] = `"<div class="tui-c tui-field tui-select" data-state="default"><span class="tui-field__label tui-truncate">Country</span><div class="tui-field__control tui-surface"><span class="tui-field__value tui-truncate tui-field__placeholder">Select an option</span><svg class="tui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 6 8 10 12 6"></polyline></svg></div></div>"`;
+
+exports[`Switch > renders with PropDef defaults 1`] = `"<div class="tui-c tui-choice tui-switch" data-state="default" data-checked="true"><span class="tui-switch__track tui-surface"><span class="tui-switch__thumb"></span></span><span class="tui-choice__label tui-truncate">Notifications</span></div>"`;
+
+exports[`Tabs > renders with PropDef defaults 1`] = `"<div class="tui-c tui-surface tui-tabs tui-tabs--underline"><span class="tui-tabs__tab" data-active="true"><span class="tui-truncate">Overview</span></span><span class="tui-tabs__tab" data-active="false"><span class="tui-truncate">Activity</span></span><span class="tui-tabs__tab" data-active="false"><span class="tui-truncate">Settings</span></span></div>"`;
+
+exports[`Textarea > renders with PropDef defaults 1`] = `"<div class="tui-c tui-field tui-textarea" data-state="default"><span class="tui-field__label tui-truncate">Message</span><div class="tui-field__control tui-surface"><textarea class="tui-field__input" readOnly="" tabindex="-1" rows="3" placeholder="Type your message…"></textarea></div></div>"`;

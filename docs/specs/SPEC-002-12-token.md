@@ -81,9 +81,9 @@ type PropDef =
 
 ## Acceptance Criteria
 
-- [ ] 12 個元件都在 registry 中，且每個 `PropDef` 的預設值能渲染出元件。
-- [ ] 元件 CSS 檔中沒有寫死的色碼、圓角或陰影值（以 lint 規則或測試掃描 `#hex`、`rgb(`、`px` 圓角／陰影宣告）。
-- [ ] `/#/library` 頁面在 Neutral theme 下顯示所有 variant × state，切換 theme 後全部即時改變外觀。
-- [ ] 對任一元件設定 background、textColor、border、radius、shadow、padding、fontSize override 後外觀改變；清除 override 後回到 theme 外觀。
-- [ ] 每個元件的 `renderToStaticMarkup` 結果有 snapshot 測試，且輸出不含事件處理屬性或 `<script>`。
-- [ ] 元件放進固定尺寸的框中縮放時（最小到預設尺寸的一半），內容不溢出框外或以省略號截斷。
+- [x] 12 個元件都在 registry 中，且每個 `PropDef` 的預設值能渲染出元件。
+- [x] 元件 CSS 檔中沒有寫死的色碼、圓角或陰影值（以 lint 規則或測試掃描 `#hex`、`rgb(`、`px` 圓角／陰影宣告）。
+- [x] `/#/library` 頁面在 Neutral theme 下顯示所有 variant × state，切換 theme 後全部即時改變外觀。
+- [x] 對任一元件設定 background、textColor、border、radius、shadow、padding、fontSize override 後外觀改變；清除 override 後回到 theme 外觀。
+- [x] 每個元件的 `renderToStaticMarkup` 結果有 snapshot 測試，且輸出不含事件處理屬性或 `<script>`。
+- [x] 元件放進固定尺寸的框中縮放時（最小到預設尺寸的一半），內容不溢出框外或以省略號截斷。
