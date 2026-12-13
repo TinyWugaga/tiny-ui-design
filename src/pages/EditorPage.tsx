@@ -7,6 +7,7 @@ import { createPage } from '../store/factory'
 import { Workspace } from '../editor/Workspace'
 import { downloadText } from '../editor/files'
 import { projectFilename, serialize } from '../model'
+import { ExportDialog } from '../export/ExportDialog'
 import { ZoomControls } from '../editor/panels/ZoomControls'
 
 function SaveIndicator() {
@@ -64,6 +65,7 @@ export function UndoRedo() {
 export function EditorPage({ projectId }: { projectId: string }) {
   const [status, setStatus] = useState<'loading' | 'ready' | 'missing'>('loading')
   const name = useEditor((s) => s.doc?.name)
+  const [exporting, setExporting] = useState(false)
 
   useEffect(() => {
     let alive = true
@@ -103,6 +105,10 @@ export function EditorPage({ projectId }: { projectId: string }) {
         <span className="text-sm font-semibold" data-testid="project-name">{name}</span>
         <PageTabs />
         <div className="ml-auto flex items-center gap-3">
+          <button type="button" data-testid="open-export" className="rounded bg-zinc-900 px-2 py-1 text-xs text-white" onClick={() => setExporting(true)}>
+            匯出 HTML…
+          </button>
+          {exporting && <ExportDialog onClose={() => setExporting(false)} />}
           <button
             type="button"
             data-testid="export-project-json"

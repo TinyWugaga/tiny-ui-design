@@ -112,9 +112,9 @@ components:
 
 ## Acceptance Criteria
 
-- [ ] 匯出的 zip 解壓後結構符合上述目錄規則，包含所選的每個 artboard HTML 與一份 DESIGN.md。
-- [ ] 每個 HTML 在瀏覽器直接開啟（離線、不需要伺服器）時，畫面與畫布在 100% zoom 下一致：以 Playwright 對畫布 artboard 與匯出 HTML 各截圖，像素差異比例 < 1%。
-- [ ] 匯出 HTML 不含 `<script>`、不含外部資源連結。
+- [x] 匯出的 zip 解壓後結構符合上述目錄規則，包含所選的每個 artboard HTML 與一份 DESIGN.md。
+- [x] 每個 HTML 在瀏覽器直接開啟（離線、不需要伺服器）時，畫面與畫布在 100% zoom 下一致：以 Playwright 對畫布 artboard 與匯出 HTML 各截圖，像素差異比例 < 1%。
+- [x] 匯出 HTML 不含 `<script>`、不含外部資源連結。
 - [ ] hidden node 不出現在 HTML 與 DESIGN.md 的 Screens 中。
 - [ ] DESIGN.md 的 YAML 前置可被 YAML parser 解析，且 colors、typography、rounded、spacing、components 欄位符合規格 schema；若官方 linter 可用則通過 lint。
 - [ ] DESIGN.md 章節順序符合規格；Layout 段落列出每個 group 的方向、間距與窄螢幕行為。

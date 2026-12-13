@@ -11,6 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "fflate": "0.8.4",
     "idb": "8.0.4",
     "immer": "11.2.14",
     "nanoid": "6.0.2",
