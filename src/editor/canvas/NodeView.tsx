@@ -4,6 +4,7 @@ import type { GroupNode, Id, Node } from '../../model'
 import { useEditor } from '../../store/editor'
 import { interaction } from '../interaction'
 import { locateNode } from '../tree'
+import { renderProbe } from '../renderProbe'
 import { startMoveSelection } from './manipulate'
 
 export function selectOnPointerDown(id: Id, shift: boolean) {
@@ -36,6 +37,7 @@ function GroupChildren({ group, selectId }: { group: GroupNode; selectId: Id }) 
 }
 
 export const NodeView = memo(function NodeView({ node, selectId }: { node: Node; selectId: Id }) {
+  renderProbe(`node:${node.id}`)
   if (node.hidden) return null
   const own = node.id === selectId
   const onPointerDown = (e: RPointerEvent) => {

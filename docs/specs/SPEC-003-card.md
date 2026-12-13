@@ -101,5 +101,5 @@ adr_rev:
 - [x] 圖層面板可改名、排序、隱藏，且與畫布選取同步。
 - [x] 屬性面板修改 props、override 與 LayoutHint 後即時反映；「回到 theme」清除該 override。
 - [x] theme 面板修改 token 後畫布即時更新，並可 undo。
-- [ ] 一個 artboard 放 200 個元件時，拖曳單一元件流暢（以 React Profiler 確認拖曳中只重新渲染被拖曳的 node 與 overlay）。
+- [x] 一個 artboard 放 200 個元件時，拖曳單一元件流暢（以 React Profiler 確認拖曳中只重新渲染被拖曳的 node 與 overlay）。
 - [x] `coords.ts` 的 screen／world／local 換算有單元測試，涵蓋巢狀 group 與非 100% zoom。

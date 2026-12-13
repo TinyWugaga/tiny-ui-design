@@ -1,4 +1,4 @@
-import { useState, type DragEvent, type MouseEvent as RMouseEvent } from 'react'
+import { memo, useState, type DragEvent, type MouseEvent as RMouseEvent } from 'react'
 import type { Artboard, Id, Node } from '../../model'
 import { useEditor } from '../../store/editor'
 import { moveToSiblingPosition, renameItem, toggleHidden } from '../commands'
@@ -45,7 +45,7 @@ function NameField({ id, name }: { id: Id; name: string }) {
   )
 }
 
-function LayerRow({ node, depth }: { node: Node; depth: number }) {
+const LayerRow = memo(function LayerRow({ node, depth }: { node: Node; depth: number }) {
   const selected = useEditor((s) => s.ui.selection.includes(node.id))
   const [open, setOpen] = useState(true)
   const [over, setOver] = useState(false)
@@ -108,7 +108,7 @@ function LayerRow({ node, depth }: { node: Node; depth: number }) {
       )}
     </li>
   )
-}
+})
 
 function ArtboardRow({ artboard }: { artboard: Artboard }) {
   const selected = useEditor((s) => s.ui.selection.includes(artboard.id))
