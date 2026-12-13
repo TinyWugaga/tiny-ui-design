@@ -2,41 +2,14 @@ import { memo, type PointerEvent as RPointerEvent } from 'react'
 import { RenderComponent } from '../../components/RenderNode'
 import type { Id, Node } from '../../model'
 import { useEditor } from '../../store/editor'
-import { interaction, trackDrag } from '../interaction'
-import { locateNode } from '../tree'
+import { interaction } from '../interaction'
+import { startMoveSelection } from './manipulate'
 
 export function selectOnPointerDown(id: Id, shift: boolean) {
   const { ui, setUi } = useEditor.getState()
   const selected = ui.selection.includes(id)
   if (shift) setUi({ selection: selected ? ui.selection.filter((s) => s !== id) : [...ui.selection, id] })
   else if (!selected) setUi({ selection: [id] })
-}
-
-/** Drags every selected node (components and groups) by the pointer delta, as one history entry. */
-export function startMoveSelection(e: RPointerEvent) {
-  const s = useEditor.getState()
-  if (!s.doc) return
-  const origins = new Map<Id, { x: number; y: number }>()
-  for (const id of s.ui.selection) {
-    const loc = locateNode(s.doc, id)
-    if (loc) origins.set(id, { x: loc.node.x, y: loc.node.y })
-  }
-  if (origins.size === 0) return
-  trackDrag(e, {
-    onStart: () => useEditor.getState().begin('移動'),
-    onMove: (dx, dy) => {
-      const { zoom } = useEditor.getState().ui.viewport
-      useEditor.getState().update((d) => {
-        for (const [id, o] of origins) {
-          const loc = locateNode(d as never, id)
-          if (!loc) continue
-          loc.node.x = Math.round(o.x + dx / zoom)
-          loc.node.y = Math.round(o.y + dy / zoom)
-        }
-      })
-    },
-    onEnd: (moved) => moved && useEditor.getState().end(),
-  })
 }
 
 interface Props {
