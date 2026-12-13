@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "projectId": "b052f90d-eedb-4a92-ad63-ec0ced222949",
+  "paths": {
+    "adr": "docs/decisions",
+    "milestone": "docs/milestones",
+    "task": "docs/tasks",
+    "spec": "docs/specs",
+    "architecture": "docs/ARCHITECTURE.md",
+    "layout": ".nodit/layout.json",
+    "review": "docs/reviews"
+  },
+  "watch": {
+    "usePolling": false
+  },
+  "managed": {
+    "AGENTS.md#nodit": {
+      "template": 7,
+      "hash": "ff066a49dbceaf0c2b061220026966244b722bcd"
+    },
+    "CLAUDE.md#nodit": {
+      "template": 7,
+      "hash": "b9900fe1c6ba33d925ce5612799af311c4841824"
+    },
+    ".claude/skills/nodit-adr/SKILL.md": {
+      "template": 7,
+      "hash": "e9de83de7b4d439fd4b13b751f145ed89d0d60e7"
+    },
+    ".claude/skills/nodit-spec/SKILL.md": {
+      "template": 7,
+      "hash": "cef101f36aa5740567fa2be06c4b0900591f69ff"
+    },
+    ".claude/skills/nodit-milestone/SKILL.md": {
+      "template": 7,
+      "hash": "1a3d7d132749796301c8f2b206fc1a36d80ba8b9"
+    },
+    ".claude/skills/nodit-task/SKILL.md": {
+      "template": 7,
+      "hash": "a6ef2ae2b00a0466ae590197aa6d93f8cfb8768e"
+    },
+    ".claude/skills/nodit-architecture/SKILL.md": {
+      "template": 7,
+      "hash": "bb808233cc024382e9a369cc69f72e495b658379"
+    },
+    ".claude/skills/nodit-review/SKILL.md": {
+      "template": 7,
+      "hash": "4a5ae16c015efe47576ebd9b873990c049645d82"
+    },
+    ".claude/skills/nodit-review-resolve/SKILL.md": {
+      "template": 7,
+      "hash": "7f4f703b7ea7911b6aedbce3c6c49f9ca230d78c"
+    },
+    ".claude/skills/nodit-decide/SKILL.md": {
+      "template": 7,
+      "hash": "f092d08bd032a0fd21e6533865174fcc6957111b"
+    },
+    ".claude/skills/nodit-flow/playbooks/feature.md": {
+      "template": 7,
+      "hash": "a5259e7ed391f805abee1fa72950010292d5216c"
+    },
+    ".claude/skills/nodit-flow/references/claude-code.md": {
+      "template": 7,
+      "hash": "5e25a79b309dc995f76c6806b9a1c55a35ea949d"
+    },
+    ".claude/skills/nodit-flow/references/principles.md": {
+      "template": 7,
+      "hash": "6d54d011a289f1c1765acbc9eefcca8661da5b2d"
+    },
+    ".claude/skills/nodit-flow/references/progress.md": {
+      "template": 7,
+      "hash": "ce9d575a14dc10cbd0f093cfa1b16672cdd90dac"
+    },
+    ".claude/skills/nodit-flow/SKILL.md": {
+      "template": 7,
+      "hash": "b169bec91a37859e0a87d21204a669eb29ade6cd"
+    },
+    ".claude/skills/nodit-grill/SKILL.md": {
+      "template": 7,
+      "hash": "07c03c9e7cfa173553587023b32c1eb201cce79f"
+    },
+    ".claude/skills/nodit-plan/SKILL.md": {
+      "template": 7,
+      "hash": "bc8d8cb0513437724f367d00791a7527933fcec6"
+    },
+    ".claude/skills/nodit-tdd/SKILL.md": {
+      "template": 7,
+      "hash": "94cc1605c0e4b742277a943b0e5146d6bc937c05"
+    },
+    ".claude/skills/nodit-verify/SKILL.md": {
+      "template": 7,
+      "hash": "9c3e0c22784816d88f9cd02253edd66726726855"
+    }
+  }
+}
