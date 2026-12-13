@@ -4,6 +4,8 @@ import { useKeydown } from '../editor/useShortcuts'
 import { startAutosave } from '../store/autosave'
 import { useEditor } from '../store/editor'
 import { createPage } from '../store/factory'
+import { Workspace } from '../editor/Workspace'
+import { ZoomControls } from '../editor/panels/ZoomControls'
 
 function SaveIndicator() {
   const save = useEditor((s) => s.ui.save)
@@ -57,7 +59,7 @@ export function UndoRedo() {
   )
 }
 
-export function EditorPage({ projectId, children }: { projectId: string; children?: React.ReactNode }) {
+export function EditorPage({ projectId }: { projectId: string }) {
   const [status, setStatus] = useState<'loading' | 'ready' | 'missing'>('loading')
   const name = useEditor((s) => s.doc?.name)
 
@@ -102,9 +104,14 @@ export function EditorPage({ projectId, children }: { projectId: string; childre
           <UndoRedo />
         </div>
       </header>
-      <div className="relative min-h-0 flex-1">{children}</div>
+      <div className="relative min-h-0 flex-1">
+        <Workspace />
+      </div>
       <footer className="flex items-center gap-3 border-t border-zinc-200 bg-white px-3 py-1 text-xs">
         <SaveIndicator />
+        <div className="ml-auto">
+          <ZoomControls />
+        </div>
       </footer>
     </div>
   )

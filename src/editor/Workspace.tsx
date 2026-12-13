@@ -1,0 +1,20 @@
+import { ComponentStyles } from '../components/ComponentStyles'
+import { CanvasViewport } from './canvas/CanvasViewport'
+import { ComponentPanel } from './panels/ComponentPanel'
+
+export function Workspace({ right }: { right?: React.ReactNode }) {
+  return (
+    <div className="absolute inset-0 grid grid-cols-[200px_1fr_280px]">
+      <ComponentStyles />
+      <aside className="min-h-0 border-r border-zinc-200 bg-white">
+        <ComponentPanel />
+      </aside>
+      <div className="relative min-h-0">
+        <CanvasViewport />
+      </div>
+      <aside className="min-h-0 overflow-y-auto border-l border-zinc-200 bg-white" data-testid="right-panel">
+        {right}
+      </aside>
+    </div>
+  )
+}

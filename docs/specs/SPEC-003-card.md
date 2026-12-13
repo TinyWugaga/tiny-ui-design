@@ -91,9 +91,9 @@ adr_rev:
 
 ## Acceptance Criteria
 
-- [ ] 可新增頁面與三種預設尺寸及自訂尺寸的 artboard。
-- [ ] 從元件庫點擊與拖曳都能新增元件到 artboard。
-- [ ] 在 50%、100%、200% zoom 下拖曳元件，元件跟隨游標不偏移，放開後位置數值正確。
+- [x] 可新增頁面與三種預設尺寸及自訂尺寸的 artboard。
+- [x] 從元件庫點擊與拖曳都能新增元件到 artboard。
+- [x] 在 50%、100%、200% zoom 下拖曳元件，元件跟隨游標不偏移，放開後位置數值正確。
 - [ ] 8 點縮放可用，Shift 保持比例，最小 8×8。
 - [ ] 拖曳靠近 artboard 邊、中線或其他元件邊緣 6px 內時吸附並顯示參考線；按住 Cmd/Ctrl 時不吸附。
 - [ ] 表格中所有鍵盤快捷鍵可用，且在文字欄位聚焦時不觸發。
@@ -102,4 +102,4 @@ adr_rev:
 - [ ] 屬性面板修改 props、override 與 LayoutHint 後即時反映；「回到 theme」清除該 override。
 - [ ] theme 面板修改 token 後畫布即時更新，並可 undo。
 - [ ] 一個 artboard 放 200 個元件時，拖曳單一元件流暢（以 React Profiler 確認拖曳中只重新渲染被拖曳的 node 與 overlay）。
-- [ ] `coords.ts` 的 screen／world／local 換算有單元測試，涵蓋巢狀 group 與非 100% zoom。
+- [x] `coords.ts` 的 screen／world／local 換算有單元測試，涵蓋巢狀 group 與非 100% zoom。
