@@ -91,12 +91,25 @@ flowchart LR
 2. 驗證 body（images 1～3 張、mime 白名單）。
 3. `fs.mkdtemp(os.tmpdir()/tui-)` 建立暫存資料夾，圖片寫成 `ref-1.png` 等檔名（檔名由伺服器產生）。
 4. 在 prompt 後附上「請用 Read 工具讀取下列檔案：./ref-1.png …」。
-5. `spawn('claude', ['-p', prompt, '--output-format', 'json', '--json-schema', JSON.stringify(schema), '--allowedTools', 'Read'], { cwd: tmpDir })`，不經 shell。
+5. `spawn('claude', ['-p', prompt, '--output-format', 'json', '--json-schema', JSON.stringify(schema), '--allowedTools', 'Read', '--no-session-persistence', '--strict-mcp-config', '--disable-slash-commands'], { cwd: tmpDir })`，不經 shell。後三個旗標讓每次分析不留 session、不載入使用者的 MCP server 與 skill。
 6. 逾時 180 秒或 client 中斷連線（`req.on('close')`）時 kill 子程序。
-7. 解析 stdout 的 JSON，取出 structured output 回傳；確切欄位名稱由 spike 確認後寫回本 Spec。
+7. 解析 stdout 的 JSON（單一物件）：`is_error` 為 `true` 或 `subtype` 不是 `success` 時回 `CLI_ERROR`；否則取 **`structured_output`**（已是物件，不必再 parse），交給 zod 驗證，失敗回 `INVALID_OUTPUT`。`result` 欄位是同一份內容的 JSON 字串，不使用。
 8. `finally` 刪除暫存資料夾。
 
 錯誤碼：`FORBIDDEN`、`BAD_REQUEST`、`CLAUDE_NOT_FOUND`、`TIMEOUT`、`CANCELLED`、`CLI_ERROR`（附 stderr 最後 20 行）、`INVALID_OUTPUT`。前端依錯誤碼顯示對應訊息，例如 `CLAUDE_NOT_FOUND` 提示安裝並登入 Claude Code。
+
+#### Spike 實測（T-001，2026-12-14，Claude Code 2.1.341）
+
+| 參考圖 | 耗時 | turns | schema 驗證 | 是否反映原圖 |
+| --- | --- | --- | --- | --- |
+| 深色單色系（shadcn/ui 首頁） | 12.3s | 3 | 通過 | primary `#E5E5E5`、background `#0A0A0A` |
+| 淺色靛紫（Stripe 首頁） | 13.0s | 3 | 通過 | primary `#533AFD`，與 CTA 實際色一致 |
+| 暖白黑（Notion 首頁） | 11.7s | 3 | 通過 | primary `#000000`、surface `#F7F6F3` |
+
+- 三次都由 Read 工具讀到圖片，`permission_denials` 為空，使用的是 CLI 預設模型。
+- 實測約 12 秒，遠低於 180 秒逾時；前端進度提示以「約 10～20 秒」為準。
+- stdout 另有 `total_cost_usd`（每次約 0.12～0.33）。訂閱制下這只是等價用量估算，但仍代表會消耗額度，不要在預覽時自動重跑。
+- 子程序會載入使用者的全域 `CLAUDE.md` 與 hooks；目前不影響結果，若之後造成干擾再評估 `--setting-sources`。
 
 ### local-cli AiPort
 

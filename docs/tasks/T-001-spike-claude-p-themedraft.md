@@ -2,7 +2,7 @@
 id: T-001
 type: task
 title: Spike：claude -p 讀圖並回傳 ThemeDraft
-status: todo
+status: done
 priority: high
 assignee: claude
 implements: [SPEC-004]
