@@ -140,8 +140,8 @@ interface Theme {
   rounded: { sm: number; md: number; lg: number; full: 9999 } // px
   shadow: { sm: string; md: string; lg: string } // CSS box-shadow
   typography: {
-    fontFamily: string // CSS font stack，限 FONT_STACKS 清單
-    headingFontFamily: string
+    fontFamily: FontStackId // FONT_STACKS 的 key，themeToCssVars 轉成實際 font stack
+    headingFontFamily: FontStackId
     baseSize: number // px
     scaleRatio: number // 例 1.25
     weightRegular: number
@@ -186,7 +186,7 @@ interface DownloadPort { save(filename: string, blob: Blob): Promise<void> }
 interface Platform { storage: StoragePort; ai: AiPort; download: DownloadPort }
 ```
 
-- `src/platform/index.ts` 從 `#platform-impl` 匯入；`vite.config.ts` 依 `mode`（`local`／`artifact`）把 alias 指到 `platform/local` 或 `platform/artifact`。
+- `src/platform/index.ts` 從 `#platform-impl` 匯入；`vite.config.ts` 依 `mode` 把 alias 指到 `platform/local`（預設 mode）或 `platform/artifact`（`--mode artifact`）。Vite 不允許 mode 名稱為 `local`（與 `.env.local` 衝突），所以本機版用預設 mode。
 - `AiPort.analyzeTheme` 回傳 `unknown`，由呼叫端用 zod 驗證，port 不負責解析。
 - local `StoragePort` 用 idb：資料庫 `tiny-ui-design`，object store `projects`（key = id）。
 
@@ -206,10 +206,10 @@ interface Platform { storage: StoragePort; ai: AiPort; download: DownloadPort }
 
 ## Acceptance Criteria
 
-- [ ] `npm run dev` 啟動編輯器；`npm run build:local` 與 `npm run build:artifact` 都能成功打包，且 artifact 產物是單一 HTML 檔。
-- [ ] `build:artifact` 產物中搜尋不到 `platform/local` 的程式碼（例如 idb 的匯入）。
-- [ ] model 的 zod schema 有單元測試：合法範例通過；缺欄位、錯型別、未知 `component` 皆被拒絕。
-- [ ] `themeToCssVars(Neutral)` 的輸出有 snapshot 測試，並涵蓋字級與間距的計算規則。
+- [x] `npm run dev` 啟動編輯器；`npm run build:local` 與 `npm run build:artifact` 都能成功打包，且 artifact 產物是單一 HTML 檔。
+- [x] `build:artifact` 產物中搜尋不到 `platform/local` 的程式碼（例如 idb 的匯入）。
+- [x] model 的 zod schema 有單元測試：合法範例通過；缺欄位、錯型別、未知 `component` 皆被拒絕。
+- [x] `themeToCssVars(Neutral)` 的輸出有 snapshot 測試，並涵蓋字級與間距的計算規則。
 - [ ] 建立專案、改內容、重新整理頁面後，內容完整還原（IndexedDB 持久化）。
 - [ ] 執行任一修改後 undo 回到修改前、redo 回到修改後；一次拖曳只產生一筆 history。
 - [ ] 匯出專案 JSON 再匯入，得到內容相同（id 除外）的專案；匯入格式錯誤的檔案顯示錯誤欄位路徑，且不改動現有資料。

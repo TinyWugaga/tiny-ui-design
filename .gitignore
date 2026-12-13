@@ -2,3 +2,5 @@
 .nodit/owner.json
 .nodit/token
 scripts/.spike-out/
+node_modules/
+dist/
