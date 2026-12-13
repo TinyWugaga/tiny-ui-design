@@ -1,8 +1,16 @@
+import { useCallback } from 'react'
 import { ComponentStyles } from '../components/ComponentStyles'
+import { handleEditorKey } from './commands'
+import { useKeydown } from './useShortcuts'
 import { CanvasViewport } from './canvas/CanvasViewport'
 import { ComponentPanel } from './panels/ComponentPanel'
 
 export function Workspace({ right }: { right?: React.ReactNode }) {
+  useKeydown(
+    useCallback((e: KeyboardEvent) => {
+      if (handleEditorKey(e)) e.preventDefault()
+    }, []),
+  )
   return (
     <div className="absolute inset-0 grid grid-cols-[200px_1fr_280px]">
       <ComponentStyles />
