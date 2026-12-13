@@ -1,0 +1,54 @@
+.tui-button {
+  --_bg: var(--tui-color-primary);
+  --_fg: var(--tui-color-primary-foreground);
+  --_bw: 1px;
+  --_border-color: transparent;
+  --_radius: var(--tui-radius-md);
+  --_px: var(--tui-space-4);
+  --_fs: var(--tui-text-sm);
+  --_hover-bg: color-mix(in oklab, var(--tui-c-bg, var(--_bg)) 88%, var(--tui-color-background));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tui-space-2);
+  font-weight: var(--tui-font-weight-bold);
+  white-space: nowrap;
+  cursor: default;
+  appearance: none;
+  text-align: center;
+}
+.tui-button--sm { --_px: var(--tui-space-3); --_fs: var(--tui-text-sm); --_radius: var(--tui-radius-sm); }
+.tui-button--md { --_px: var(--tui-space-4); --_fs: var(--tui-text-sm); }
+.tui-button--lg { --_px: var(--tui-space-6); --_fs: var(--tui-text-base); --_radius: var(--tui-radius-lg); }
+
+.tui-button--secondary {
+  --_bg: var(--tui-color-secondary);
+  --_fg: var(--tui-color-secondary-foreground);
+}
+.tui-button--outline {
+  --_bg: var(--tui-color-background);
+  --_fg: var(--tui-color-text);
+  --_border-color: var(--tui-color-border);
+  --_hover-bg: var(--tui-color-secondary);
+}
+.tui-button--ghost {
+  --_bg: transparent;
+  --_fg: var(--tui-color-text);
+  --_hover-bg: var(--tui-color-secondary);
+}
+.tui-button--destructive {
+  --_bg: var(--tui-color-danger);
+  --_fg: var(--tui-color-primary-foreground);
+}
+
+.tui-button[data-state='hover'] {
+  background: var(--_hover-bg);
+}
+.tui-button[data-state='focus'] {
+  outline: 2px solid var(--tui-color-primary);
+  outline-offset: 2px;
+  overflow: visible;
+}
+.tui-button[data-state='disabled'] {
+  opacity: 0.5;
+}

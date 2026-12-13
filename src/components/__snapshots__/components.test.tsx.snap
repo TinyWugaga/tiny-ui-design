@@ -1,0 +1,3 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Button > renders with PropDef defaults 1`] = `"<button type="button" tabindex="-1" class="tui-c tui-button tui-button--primary tui-button--md" data-state="default"><span class="tui-truncate">Button</span></button>"`;

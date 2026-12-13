@@ -1,5 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { platform } from './platform'
+import { LibraryPage } from './pages/LibraryPage'
+import { useHashRoute } from './useHashRoute'
 import { COLOR_KEYS } from './model'
 import { NEUTRAL_THEME } from './theme/neutral'
 import { TEXT_STEPS, themeToCssVars } from './theme/cssVars'
@@ -7,6 +9,12 @@ import { TEXT_STEPS, themeToCssVars } from './theme/cssVars'
 const vars = themeToCssVars(NEUTRAL_THEME)
 
 export function App() {
+  const route = useHashRoute()
+  if (route === '/library') return <LibraryPage />
+  return <PipelinePage />
+}
+
+function PipelinePage() {
   const [status, setStatus] = useState('檢查中…')
   useEffect(() => {
     Promise.all([platform.storage.listProjects(), platform.ai.status()])
@@ -17,6 +25,7 @@ export function App() {
   return (
     <main className="min-h-screen bg-zinc-100 p-8 text-zinc-900">
       <h1 className="mb-1 text-xl font-semibold">Tiny UI Design</h1>
+      <a href="#/library" className="text-sm text-blue-600 underline">元件庫 →</a>
       <p className="mb-6 text-sm text-zinc-500">管線檢查：{NEUTRAL_THEME.name} theme → CSS variables</p>
       <p data-testid="platform-status" className="mb-6 text-sm text-zinc-500">{status}</p>
       <section

@@ -1,0 +1,93 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import type { StyleOverrides } from '../model'
+import { COMPONENTS } from './registry'
+import { overridesToVars, styleValueToCss } from './style'
+import type { ComponentDef, PropDef } from './types'
+
+const defs = Object.values(COMPONENTS) as ComponentDef[]
+const render = (def: ComponentDef, props = {}, overrides: StyleOverrides = {}) =>
+  renderToStaticMarkup(<def.Render props={props} overrides={overrides} />)
+
+const selectOptions = (def: ComponentDef, key: string) =>
+  (def.props.find((p) => p.key === key && p.kind === 'select') as Extract<PropDef, { kind: 'select' }> | undefined)?.options ?? []
+
+function combos(def: ComponentDef): Record<string, string>[] {
+  const keys = ['variant', 'size', 'state', 'shape'].filter((k) => selectOptions(def, k).length)
+  return keys.reduce<Record<string, string>[]>(
+    (acc, k) => acc.flatMap((c) => selectOptions(def, k).map((o) => ({ ...c, [k]: o }))),
+    [{}],
+  )
+}
+
+describe.each(defs.map((d) => [d.type, d] as const))('%s', (_type, def) => {
+  it('renders with PropDef defaults', () => {
+    expect(render(def)).toMatchSnapshot()
+  })
+
+  it('renders every variant × size × state without events or scripts', () => {
+    for (const c of combos(def)) {
+      const html = render(def, c)
+      expect(html).not.toMatch(/\son[a-z]+=/i)
+      expect(html).not.toMatch(/<script/i)
+      for (const v of Object.values(c)) if (v !== 'default') expect(html).toContain(v)
+    }
+  })
+
+  it('falls back to defaults for invalid prop values', () => {
+    expect(render(def, { variant: 'nope', size: 42, state: 'weird' })).toBe(render(def))
+  })
+
+  it('maps overrides onto component-level CSS variables', () => {
+    const html = render(def, {}, {
+      background: { token: 'colors.danger' },
+      textColor: { raw: '#123456' },
+      borderColor: { token: 'colors.border' },
+      borderWidth: 2,
+      borderStyle: 'dashed',
+      radius: { token: 'rounded.full' },
+      shadow: { token: 'shadow.lg' },
+      paddingX: 10,
+      paddingY: 6,
+      fontSize: 18,
+    })
+    for (const s of ['--tui-c-bg:var(--tui-color-danger)', '--tui-c-fg:#123456', '--tui-c-border-color:var(--tui-color-border)',
+      '--tui-c-border-width:2px', '--tui-c-border-style:dashed', '--tui-c-radius:var(--tui-radius-full)',
+      '--tui-c-shadow:var(--tui-shadow-lg)', '--tui-c-px:10px', '--tui-c-py:6px', '--tui-c-font-size:18px']) {
+      expect(html).toContain(s)
+    }
+  })
+})
+
+describe('style helpers', () => {
+  it('converts StyleValue', () => {
+    expect(styleValueToCss({ token: 'colors.primaryForeground' })).toBe('var(--tui-color-primary-foreground)')
+    expect(styleValueToCss({ token: 'rounded.md' })).toBe('var(--tui-radius-md)')
+    expect(styleValueToCss({ token: 'shadow.sm' })).toBe('var(--tui-shadow-sm)')
+    expect(styleValueToCss({ raw: '#ff0000' })).toBe('#ff0000')
+  })
+
+  it('emits nothing for empty overrides', () => {
+    expect(overridesToVars({})).toEqual({})
+  })
+})
+
+describe('component CSS has no hard-coded design values', () => {
+  const dir = join(__dirname, 'library')
+  const files = readdirSync(dir).filter((f) => f.endsWith('.css'))
+  const COLOR_LITERAL = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(|\b(?:white|black|red|green|blue|gray|grey|orange|yellow|purple|pink)\b/i
+  const LENGTH = /\d*\.?\d+(?:px|rem|em)\b/
+
+  it.each(files)('%s', (file) => {
+    const css = readFileSync(join(dir, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    const problems: string[] = []
+    for (const m of css.matchAll(/([\w-]+)\s*:\s*([^;{}]+);/g)) {
+      const [, prop, value] = m as unknown as [string, string, string]
+      if (COLOR_LITERAL.test(value)) problems.push(`${prop}: ${value.trim()} (color literal)`)
+      if (/radius|shadow/i.test(prop) && LENGTH.test(value)) problems.push(`${prop}: ${value.trim()} (hard-coded radius/shadow)`)
+    }
+    expect(problems).toEqual([])
+  })
+})

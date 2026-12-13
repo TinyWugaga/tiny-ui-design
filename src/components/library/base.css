@@ -1,0 +1,31 @@
+.tui-c {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--tui-font-family);
+  font-size: var(--tui-c-font-size, var(--_fs, var(--tui-text-base)));
+  line-height: 1.25;
+  color: var(--tui-c-fg, var(--_fg, var(--tui-color-text)));
+  background: var(--tui-c-bg, var(--_bg, transparent));
+  border-width: var(--tui-c-border-width, var(--_bw, 0));
+  border-style: var(--tui-c-border-style, var(--_bs, solid));
+  border-color: var(--tui-c-border-color, var(--_border-color, transparent));
+  border-radius: var(--tui-c-radius, var(--_radius, 0));
+  box-shadow: var(--tui-c-shadow, var(--_shadow, none));
+  padding: var(--tui-c-py, var(--_py, 0)) var(--tui-c-px, var(--_px, 0));
+}
+.tui-c *,
+.tui-c *::before,
+.tui-c *::after {
+  box-sizing: border-box;
+}
+.tui-truncate {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
