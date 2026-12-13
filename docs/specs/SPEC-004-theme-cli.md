@@ -130,10 +130,10 @@ flowchart LR
 
 - [x] spike：用 3 張不同風格的真實 UI 截圖執行 `claude -p --output-format json --json-schema … --allowedTools Read`，三次都回傳通過 zod 驗證的 ThemeDraft，並記錄回傳 JSON 的欄位結構與耗時。
 - [x] 取色對同一張圖重跑得到相同結果，且輸出 8～12 個色；有單元測試（以合成的純色區塊圖片驗證抽到對應色）。
-- [ ] 從其他 origin 或非 loopback 位址呼叫 `/api/analyze-theme` 得到 403。
-- [ ] 前端傳入任意檔名或路徑都無法影響伺服器寫檔位置（伺服器忽略前端檔名）。
-- [ ] 分析中按取消，子程序在 2 秒內結束，暫存資料夾被刪除。
-- [ ] 找不到 `claude` 指令時，UI 顯示安裝提示並提供「只取色」流程。
-- [ ] 以 `build:local` 靜態產物開啟時，UI 顯示「橋接未啟動」並可使用只取色流程。
+- [x] 從其他 origin 或非 loopback 位址呼叫 `/api/analyze-theme` 得到 403。
+- [x] 前端傳入任意檔名或路徑都無法影響伺服器寫檔位置（伺服器忽略前端檔名）。
+- [x] 分析中按取消，子程序在 2 秒內結束，暫存資料夾被刪除。
+- [x] 找不到 `claude` 指令時，UI 顯示安裝提示並提供「只取色」流程。
+- [x] 以 `build:local` 靜態產物開啟時，UI 顯示「橋接未啟動」並可使用只取色流程。
 - [x] 預覽頁可修改任一 token 並即時反映在元件樣本上；按「套用」後新 theme 出現在 theme 清單（`source: 'image'`），並成為目前 theme。
 - [x] 對比低於 4.5:1 的 text／background 或 primaryForeground／primary 組合在預覽頁顯示警告。

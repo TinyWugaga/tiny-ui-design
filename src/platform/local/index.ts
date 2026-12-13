@@ -1,7 +1,8 @@
+import { cliAi } from './cliAi'
 import { openDB, type DBSchema } from 'idb'
 import type { Project } from '../../model'
 import { anchorDownload } from '../anchorDownload'
-import type { AiPort, Platform, StoragePort } from '../ports'
+import type { Platform, StoragePort } from '../ports'
 
 interface TuiDB extends DBSchema {
   projects: { key: string; value: Project }
@@ -30,13 +31,4 @@ const storage: StoragePort = {
   },
 }
 
-const ai: AiPort = {
-  async status() {
-    return { ok: false, reason: 'CLI 橋接尚未實作（T-015）' }
-  },
-  async analyzeTheme() {
-    throw new Error('CLI 橋接尚未實作（T-015）')
-  },
-}
-
-export const platform: Platform = { storage, ai, download: anchorDownload }
+export const platform: Platform = { storage, ai: cliAi, download: anchorDownload }

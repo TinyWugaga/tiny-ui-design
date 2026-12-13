@@ -39,3 +39,25 @@ describe('contrastWarnings', () => {
     expect(w.map((x) => x.pair.join('/'))).toEqual(['text/background', 'primaryForeground/primary'])
   })
 })
+
+describe('AI output', async () => {
+  const { aiJsonSchema, buildPrompt, fromAiOutput } = await import('./prompt')
+  const fixture = (await import('../../bridge/fixtures/claude-success.json')).default as { structured_output: unknown }
+
+  it('accepts the recorded CLI structured_output after adding constants', () => {
+    expect(ThemeDraftSchema.safeParse(fromAiOutput(fixture.structured_output)).success).toBe(true)
+  })
+
+  it('produces a JSON Schema without $schema that requires every top-level key', () => {
+    const s = aiJsonSchema() as { $schema?: string; required: string[]; additionalProperties: boolean }
+    expect(s.$schema).toBeUndefined()
+    expect(s.required).toEqual(['name', 'colors', 'rounded', 'shadow', 'typography', 'spacing', 'rationale'])
+    expect(s.additionalProperties).toBe(false)
+  })
+
+  it('embeds the palette in the prompt', () => {
+    const p = buildPrompt([{ hex: '#533AFD', share: 0.12, lightness: 0.5, chroma: 0.2 }], 2)
+    expect(p).toContain('#533AFD（佔比 12.0%）')
+    expect(p).toContain('2 張')
+  })
+})

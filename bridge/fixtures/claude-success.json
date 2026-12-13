@@ -1,0 +1,54 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 3,
+  "duration_ms": 11780,
+  "total_cost_usd": 0.1226072,
+  "result": "{\"name\":\"Fintech Indigo Clarity\",\"colors\":{\"primary\":\"#533AFD\",\"primaryForeground\":\"#FFFFFF\",\"secondary\":\"#FFFFFF\",\"secondaryForeground\":\"#533AFD\",\"background\":\"#FFFFFF\",\"surface\":\"#F6F9FC\",\"text\":\"#0A2540\",\"textMuted\":\"#425466\",\"border\":\"#E3E8EE\",\"success\":\"#15BE53\",\"warning\":\"#FF9F1C\",\"danger\":\"#DF1B41\",\"info\":\"#0073E6\"},\"rounded\":{\"sm\":4,\"md\":4,\"lg\":8},\"shadow\":{\"sm\":\"none\",\"md\":\"0 2px 5px rgba(50,50,93,0.08), 0 1px 2px rgba(0,0,0,0.05)\",\"lg\":\"0 13px 27px -5px rgba(50,50,93,0.18), 0 8px 16px -8px rgba(0,0,0,0.2)\"},\"typography\":{\"fontFamily\":\"grotesque\",\"headingFontFamily\":\"grotesque\",\"baseSize\":16,\"scaleRatio\":1.333,\"weightRegular\":400,\"weightBold\":500},\"spacing\":{\"unit\":8,\"density\":\"spacious\"},\"rationale\":{\"colors\":\"以圖中 CTA 的鮮明靛紫色為主色，搭配深海軍藍標題文字與灰藍色副文字，大面積留白襯托右側漸層彩帶；次要按鈕為白底紫字細框。\",\"shape\":\"按鈕、cookie 卡片轉角都很小（約 4–8px），陰影僅在浮動卡片上輕微出現，整體俐落克制。\",\"typography\":\"標題與內文皆為現代 grotesque 無襯線體，大標題使用中等字重與緊湊字距，層級靠字級與顏色而非粗體區分。\"}}",
+  "structured_output": {
+    "name": "Fintech Indigo Clarity",
+    "colors": {
+      "primary": "#533AFD",
+      "primaryForeground": "#FFFFFF",
+      "secondary": "#FFFFFF",
+      "secondaryForeground": "#533AFD",
+      "background": "#FFFFFF",
+      "surface": "#F6F9FC",
+      "text": "#0A2540",
+      "textMuted": "#425466",
+      "border": "#E3E8EE",
+      "success": "#15BE53",
+      "warning": "#FF9F1C",
+      "danger": "#DF1B41",
+      "info": "#0073E6"
+    },
+    "rounded": {
+      "sm": 4,
+      "md": 4,
+      "lg": 8
+    },
+    "shadow": {
+      "sm": "none",
+      "md": "0 2px 5px rgba(50,50,93,0.08), 0 1px 2px rgba(0,0,0,0.05)",
+      "lg": "0 13px 27px -5px rgba(50,50,93,0.18), 0 8px 16px -8px rgba(0,0,0,0.2)"
+    },
+    "typography": {
+      "fontFamily": "grotesque",
+      "headingFontFamily": "grotesque",
+      "baseSize": 16,
+      "scaleRatio": 1.333,
+      "weightRegular": 400,
+      "weightBold": 500
+    },
+    "spacing": {
+      "unit": 8,
+      "density": "spacious"
+    },
+    "rationale": {
+      "colors": "以圖中 CTA 的鮮明靛紫色為主色，搭配深海軍藍標題文字與灰藍色副文字，大面積留白襯托右側漸層彩帶；次要按鈕為白底紫字細框。",
+      "shape": "按鈕、cookie 卡片轉角都很小（約 4–8px），陰影僅在浮動卡片上輕微出現，整體俐落克制。",
+      "typography": "標題與內文皆為現代 grotesque 無襯線體，大標題使用中等字重與緊湊字距，層級靠字級與顏色而非粗體區分。"
+    }
+  }
+}

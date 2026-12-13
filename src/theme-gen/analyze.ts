@@ -1,22 +1,14 @@
 import type { PaletteEntry } from '../model'
 import { platform } from '../platform'
+import { AiError, type AiErrorCode } from '../platform/ports'
 import { fallbackDraft, ThemeDraftSchema, type ThemeDraft } from './draft'
+import { fromAiOutput } from './prompt'
 
-export type AnalysisErrorCode = 'FORBIDDEN' | 'BAD_REQUEST' | 'CLAUDE_NOT_FOUND' | 'TIMEOUT' | 'CANCELLED' | 'CLI_ERROR' | 'INVALID_OUTPUT' | 'BRIDGE_DOWN' | 'UNKNOWN'
+export type AnalysisErrorCode = AiErrorCode
 
 export interface AnalysisError {
   code: AnalysisErrorCode
   message: string
-}
-
-/** Error thrown by AiPort implementations; `code` follows SPEC-004's bridge error codes. */
-export class AiError extends Error {
-  constructor(
-    readonly code: AnalysisErrorCode,
-    message: string,
-  ) {
-    super(message)
-  }
 }
 
 const MESSAGES: Record<AnalysisErrorCode, string> = {
@@ -49,7 +41,7 @@ export async function analyzeImages(input: { images: Blob[]; palette: PaletteEnt
   if (!input.useAi) return { draft: fallback(), usedAi: false }
   try {
     const raw = await platform.ai.analyzeTheme({ images: input.images, palette: input.palette }, input.signal)
-    const parsed = ThemeDraftSchema.safeParse(raw)
+    const parsed = ThemeDraftSchema.safeParse(fromAiOutput(raw))
     if (!parsed.success) return { draft: fallback(), usedAi: false, error: { code: 'INVALID_OUTPUT', message: MESSAGES.INVALID_OUTPUT } }
     return { draft: parsed.data, usedAi: true }
   } catch (e) {
