@@ -3,7 +3,7 @@ import { ComponentStyles } from '../components/ComponentStyles'
 import { handleEditorKey } from './commands'
 import { useKeydown } from './useShortcuts'
 import { CanvasViewport } from './canvas/CanvasViewport'
-import { ComponentPanel } from './panels/ComponentPanel'
+import { LeftPanel } from './panels/LeftPanel'
 
 export function Workspace({ right }: { right?: React.ReactNode }) {
   useKeydown(
@@ -15,7 +15,7 @@ export function Workspace({ right }: { right?: React.ReactNode }) {
     <div className="absolute inset-0 grid grid-cols-[200px_1fr_280px]">
       <ComponentStyles />
       <aside className="min-h-0 border-r border-zinc-200 bg-white">
-        <ComponentPanel />
+        <LeftPanel />
       </aside>
       <div className="relative min-h-0">
         <CanvasViewport />

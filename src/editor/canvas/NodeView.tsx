@@ -1,24 +1,43 @@
-import { memo, type PointerEvent as RPointerEvent } from 'react'
+import { memo, type MouseEvent as RMouseEvent, type PointerEvent as RPointerEvent } from 'react'
 import { RenderComponent } from '../../components/RenderNode'
-import type { Id, Node } from '../../model'
+import type { GroupNode, Id, Node } from '../../model'
 import { useEditor } from '../../store/editor'
 import { interaction } from '../interaction'
+import { locateNode } from '../tree'
 import { startMoveSelection } from './manipulate'
 
 export function selectOnPointerDown(id: Id, shift: boolean) {
-  const { ui, setUi } = useEditor.getState()
+  const { ui, doc, setUi } = useEditor.getState()
+  let enteredGroupId = ui.enteredGroupId
+  if (enteredGroupId && doc && !locateNode(doc, id)?.chain.some((g) => g.id === enteredGroupId)) enteredGroupId = null
   const selected = ui.selection.includes(id)
-  if (shift) setUi({ selection: selected ? ui.selection.filter((s) => s !== id) : [...ui.selection, id] })
-  else if (!selected) setUi({ selection: [id] })
+  if (shift) setUi({ enteredGroupId, selection: selected ? ui.selection.filter((s) => s !== id) : [...ui.selection, id] })
+  else if (!selected) setUi({ enteredGroupId, selection: [id] })
+  else if (enteredGroupId !== ui.enteredGroupId) setUi({ enteredGroupId })
 }
 
-interface Props {
-  node: Node
-  selectId: Id
+function enterGroup(e: RMouseEvent, group: GroupNode) {
+  e.stopPropagation()
+  let el = e.target instanceof Element ? e.target : null
+  while (el && el.parentElement !== e.currentTarget) el = el.parentElement
+  const childId = el?.getAttribute('data-node-id')
+  useEditor.getState().setUi({ enteredGroupId: group.id, selection: childId ? [childId] : [] })
 }
 
-export const NodeView = memo(function NodeView({ node, selectId }: Props) {
+function GroupChildren({ group, selectId }: { group: GroupNode; selectId: Id }) {
+  const entered = useEditor((s) => s.ui.enteredGroupId === group.id)
+  return (
+    <>
+      {group.children.map((c) => (
+        <NodeView key={c.id} node={c} selectId={entered ? c.id : selectId} />
+      ))}
+    </>
+  )
+}
+
+export const NodeView = memo(function NodeView({ node, selectId }: { node: Node; selectId: Id }) {
   if (node.hidden) return null
+  const own = node.id === selectId
   const onPointerDown = (e: RPointerEvent) => {
     if (e.button !== 0 || interaction.spacePressed) return
     e.stopPropagation()
@@ -28,7 +47,8 @@ export const NodeView = memo(function NodeView({ node, selectId }: Props) {
   return (
     <div
       data-node-id={node.id}
-      onPointerDown={node.id === selectId ? onPointerDown : undefined}
+      onPointerDown={own ? onPointerDown : undefined}
+      onDoubleClick={own && node.kind === 'group' ? (e) => enterGroup(e, node) : undefined}
       style={{ position: 'absolute', left: node.x, top: node.y, width: node.width, height: node.height }}
     >
       {node.kind === 'component' ? (
@@ -36,7 +56,7 @@ export const NodeView = memo(function NodeView({ node, selectId }: Props) {
           <RenderComponent type={node.component} props={node.props} overrides={node.overrides} />
         </div>
       ) : (
-        node.children.map((c) => <NodeView key={c.id} node={c} selectId={selectId} />)
+        <GroupChildren group={node} selectId={selectId} />
       )}
     </div>
   )

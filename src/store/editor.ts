@@ -1,6 +1,6 @@
 import { applyPatches, enablePatches, produceWithPatches, type Draft, type Patch } from 'immer'
 import { create } from 'zustand'
-import type { Id, Project } from '../model'
+import { normalizeTree, type Id, type Project } from '../model'
 import { HISTORY_LIMIT, pushEntry, type HistoryEntry } from './history'
 
 enablePatches()
@@ -16,6 +16,7 @@ export interface Viewport {
 export interface UiState {
   pageId: Id | null
   selection: Id[]
+  enteredGroupId: Id | null
   viewport: Viewport
   save: SaveStatus
 }
@@ -47,6 +48,7 @@ export interface EditorState {
 export const initialUi = (): UiState => ({
   pageId: null,
   selection: [],
+  enteredGroupId: null,
   viewport: { zoom: 1, panX: 0, panY: 0 },
   save: { kind: 'idle' },
 })
@@ -74,7 +76,10 @@ export const createEditorStore = (now: () => number = Date.now, limit = HISTORY_
         get().update(recipe)
         return
       }
-      const [next, patches, inversePatches] = produceWithPatches(doc, recipe)
+      const [next, patches, inversePatches] = produceWithPatches(doc, (d) => {
+        recipe(d)
+        normalizeTree(d)
+      })
       if (patches.length === 0) return
       set((s) => ({
         doc: next,
@@ -100,15 +105,19 @@ export const createEditorStore = (now: () => number = Date.now, limit = HISTORY_
     },
 
     end() {
-      const { txn } = get()
-      if (!txn) return
-      if (txn.patches.length === 0) {
+      const { txn, doc } = get()
+      if (!txn || !doc) return
+      const [next, np, ninv] = produceWithPatches(doc, (d) => void normalizeTree(d))
+      const patches = [...txn.patches, ...np]
+      const inversePatches = [...ninv, ...txn.inversePatches]
+      if (patches.length === 0) {
         set({ txn: null })
         return
       }
       set((s) => ({
+        doc: next,
         txn: null,
-        past: pushEntry(s.past, { label: txn.label, patches: txn.patches, inversePatches: txn.inversePatches, at: now() }, limit),
+        past: pushEntry(s.past, { label: txn.label, patches, inversePatches, at: now() }, limit),
         future: [],
       }))
     },

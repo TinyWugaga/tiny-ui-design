@@ -88,6 +88,7 @@ export function CanvasViewport({ overlay }: { overlay?: React.ReactNode }) {
       if (e.key === 'Escape') {
         const s = useEditor.getState()
         if (s.txn) s.cancel()
+        else if (s.ui.enteredGroupId) s.setUi({ selection: [s.ui.enteredGroupId], enteredGroupId: null })
         else s.setUi({ selection: [] })
       } else if (mod && e.key === '0') {
         e.preventDefault()
@@ -112,7 +113,7 @@ export function CanvasViewport({ overlay }: { overlay?: React.ReactNode }) {
       })
       return
     }
-    if (e.button === 0 && !e.shiftKey) useEditor.getState().setUi({ selection: [] })
+    if (e.button === 0 && !e.shiftKey) useEditor.getState().setUi({ selection: [], enteredGroupId: null })
   }
 
   const onDragOver = (e: DragEvent) => {

@@ -1,7 +1,7 @@
-import { newId, type Id, type Node, type Project } from '../model'
+import { groupSiblings, newId, ungroupAt, type Id, type Node, type Project } from '../model'
 import { useEditor } from '../store/editor'
 import { targetArtboard } from './actions'
-import { findArtboard, locateNode } from './tree'
+import { findArtboard, iterNodes, locateNode } from './tree'
 
 const st = () => useEditor.getState()
 
@@ -157,10 +157,88 @@ export function handleEditorKey(e: KeyboardEvent): boolean {
     return true
   }
   if ((k === 'Delete' || k === 'Backspace') && !mod) return deleteSelection(), true
+  if (mod && k.toLowerCase() === 'g') return (e.shiftKey ? ungroupSelection() : groupSelection()), true
   if (mod && k.toLowerCase() === 'd') return duplicateSelection(), true
   if (mod && k.toLowerCase() === 'c') return copySelection() > 0
   if (mod && k.toLowerCase() === 'v') return paste(), true
   if (mod && (k === ']' || e.code === 'BracketRight')) return reorder(1), true
   if (mod && (k === '[' || e.code === 'BracketLeft')) return reorder(-1), true
   return false
+}
+
+export function groupSelection() {
+  const { doc, ui, commit, setUi } = st()
+  if (!doc) return
+  const ids = topLevelIds(doc, ui.selection)
+  if (ids.length < 2) return
+  const locs = ids.map((id) => locateNode(doc, id))
+  const parentKey = (l: NonNullable<(typeof locs)[number]>) => `${l.artboard.id}/${l.chain.at(-1)?.id ?? ''}`
+  if (locs.some((l) => !l) || new Set(locs.map((l) => parentKey(l!))).size !== 1) return
+  let groupId: Id | undefined
+  commit('建立群組', (d) => {
+    const first = locateNode(d as Project, ids[0]!)
+    if (!first) return
+    const indices = ids.map((id) => locateNode(d as Project, id)!.index)
+    let n = 0
+    for (const _ of iterAllGroups(d as Project)) n++
+    groupId = groupSiblings(first.siblings as Node[], indices, `Group ${n + 1}`).id
+  })
+  if (groupId) setUi({ selection: [groupId], enteredGroupId: null })
+}
+
+function* iterAllGroups(doc: Project) {
+  for (const p of doc.pages) for (const a of p.artboards) for (const n of iterNodes(a.nodes)) if (n.kind === 'group') yield n
+}
+
+export function ungroupSelection() {
+  const { doc, ui, commit, setUi } = st()
+  if (!doc) return
+  const groups = topLevelIds(doc, ui.selection).filter((id) => locateNode(doc, id)?.node.kind === 'group')
+  if (groups.length === 0) return
+  const released: Id[] = []
+  commit('解散群組', (d) => {
+    for (const id of groups) {
+      const loc = locateNode(d as Project, id)
+      if (loc) released.push(...ungroupAt(loc.siblings as Node[], loc.index).map((k) => k.id))
+    }
+  })
+  setUi({ selection: released, enteredGroupId: null })
+}
+
+export function renameItem(id: Id, name: string) {
+  const trimmed = name.trim()
+  if (!trimmed) return
+  st().commit('重新命名', (d) => {
+    const loc = locateNode(d as Project, id)
+    if (loc) loc.node.name = trimmed
+    else {
+      const ab = findArtboard(d as Project, id)
+      if (ab) ab.artboard.name = trimmed
+    }
+  })
+}
+
+export function toggleHidden(id: Id) {
+  st().commit('切換顯示', (d) => {
+    const loc = locateNode(d as Project, id)
+    if (loc) loc.node.hidden = loc.node.hidden ? undefined : true
+  })
+}
+
+/** Moves `id` to the position of `targetId` when both share a parent. */
+export function moveToSiblingPosition(id: Id, targetId: Id): boolean {
+  const { doc } = st()
+  if (!doc || id === targetId) return false
+  const a = locateNode(doc, id)
+  const b = locateNode(doc, targetId)
+  if (!a || !b || a.siblings !== b.siblings) return false
+  st().commit('調整圖層順序', (d) => {
+    const loc = locateNode(d as Project, id)
+    const target = locateNode(d as Project, targetId)
+    if (!loc || !target) return
+    const to = target.index
+    const [n] = loc.siblings.splice(loc.index, 1)
+    loc.siblings.splice(to, 0, n!)
+  })
+  return true
 }

@@ -12,7 +12,7 @@ export function ComponentPanel() {
     } else if (value === 'desktop' || value === 'tablet' || value === 'mobile') addArtboard(value)
   }
   return (
-    <div className="flex h-full flex-col gap-4 overflow-y-auto p-3">
+    <div className="flex flex-col gap-4 p-3">
       <section>
         <h2 className="mb-2 text-xs font-semibold text-zinc-500">新增畫板</h2>
         <div className="grid grid-cols-2 gap-1" data-testid="add-artboard">
