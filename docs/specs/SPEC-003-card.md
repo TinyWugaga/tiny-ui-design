@@ -99,7 +99,7 @@ adr_rev:
 - [x] 表格中所有鍵盤快捷鍵可用，且在文字欄位聚焦時不觸發。
 - [x] Shift＋點擊多選後 Cmd+G 建立 group；group 可整體移動、雙擊進入選取子元件、Cmd+Shift+G 解散後子元件位置不變。
 - [x] 圖層面板可改名、排序、隱藏，且與畫布選取同步。
-- [ ] 屬性面板修改 props、override 與 LayoutHint 後即時反映；「回到 theme」清除該 override。
+- [x] 屬性面板修改 props、override 與 LayoutHint 後即時反映；「回到 theme」清除該 override。
 - [ ] theme 面板修改 token 後畫布即時更新，並可 undo。
 - [ ] 一個 artboard 放 200 個元件時，拖曳單一元件流暢（以 React Profiler 確認拖曳中只重新渲染被拖曳的 node 與 overlay）。
 - [x] `coords.ts` 的 screen／world／local 換算有單元測試，涵蓋巢狀 group 與非 100% zoom。
