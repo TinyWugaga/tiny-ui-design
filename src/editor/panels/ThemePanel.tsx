@@ -4,6 +4,7 @@ import { useEditor } from '../../store/editor'
 import { downloadText, pickFile } from '../files'
 import { addTheme, canDeleteTheme, deleteTheme, duplicateTheme, editTheme, setActiveTheme } from '../themeCommands'
 import { activeTheme } from '../tree'
+import { ThemeFromImageDialog } from '../../theme-gen/ThemeFromImageDialog'
 import { NumberField, Row, Section, SelectField, TextField } from './fields'
 
 const FONT_LABELS: Record<FontStackId, string> = {
@@ -19,7 +20,9 @@ const FONT_LABELS: Record<FontStackId, string> = {
 const FONT_IDS = Object.keys(FONT_STACKS) as FontStackId[]
 const HEX = /^#[0-9a-f]{6}$/i
 
-function ColorToken({ theme, k }: { theme: Theme; k: (typeof COLOR_KEYS)[number] }) {
+type OnEdit = (field: string, fn: (t: Theme) => void) => void
+
+function ColorToken({ theme, k, onEdit }: { theme: Theme; k: (typeof COLOR_KEYS)[number]; onEdit: OnEdit }) {
   const value = theme.colors[k]
   return (
     <Row label={k}>
@@ -28,20 +31,20 @@ function ColorToken({ theme, k }: { theme: Theme; k: (typeof COLOR_KEYS)[number]
           type="color"
           className="h-6 w-6 shrink-0 cursor-pointer rounded border border-zinc-300 p-0"
           value={HEX.test(value) ? value : '#000000'}
-          onChange={(e) => editTheme(theme.id, `colors.${k}`, (t) => void (t.colors[k] = e.target.value.toUpperCase()))}
+          onChange={(e) => onEdit(`colors.${k}`, (t) => void (t.colors[k] = e.target.value.toUpperCase()))}
         />
-        <TextField value={value} onChange={(v) => v.trim() && editTheme(theme.id, `colors.${k}`, (t) => void (t.colors[k] = v.trim()))} />
+        <TextField value={value} onChange={(v) => v.trim() && onEdit(`colors.${k}`, (t) => void (t.colors[k] = v.trim()))} />
       </div>
     </Row>
   )
 }
 
-function TokenEditor({ theme }: { theme: Theme }) {
-  const edit = (field: string, fn: (t: Theme) => void) => editTheme(theme.id, field, fn)
+export function TokenEditor<T extends Theme>({ theme, onEdit }: { theme: T; onEdit: (field: string, fn: (t: T) => void) => void }) {
+  const edit = onEdit as OnEdit
   return (
     <>
       <Section title="色彩">
-        {COLOR_KEYS.map((k) => <ColorToken key={k} theme={theme} k={k} />)}
+        {COLOR_KEYS.map((k) => <ColorToken key={k} theme={theme} k={k} onEdit={edit} />)}
       </Section>
       <Section title="圓角">
         {(['sm', 'md', 'lg'] as const).map((k) => (
@@ -98,6 +101,7 @@ function TokenEditor({ theme }: { theme: Theme }) {
 export function ThemePanel() {
   const doc = useEditor((s) => s.doc)
   const [error, setError] = useState<string | null>(null)
+  const [fromImage, setFromImage] = useState(false)
   if (!doc) return null
   const active = activeTheme(doc)
 
@@ -139,6 +143,10 @@ export function ThemePanel() {
             </li>
           ))}
         </ul>
+        <button type="button" data-testid="theme-from-image-open" className="self-start rounded bg-zinc-900 px-2 py-1 text-xs text-white" onClick={() => setFromImage(true)}>
+          從圖片產生…
+        </button>
+        {fromImage && <ThemeFromImageDialog onClose={() => setFromImage(false)} />}
         <button type="button" data-testid="import-theme" className="self-start rounded border border-zinc-300 px-2 py-1 text-xs hover:bg-zinc-100" onClick={importTheme}>
           匯入 theme JSON…
         </button>
@@ -149,7 +157,7 @@ export function ThemePanel() {
           <Section title="名稱">
             <TextField field="theme.name" value={active.name} onChange={(v) => v.trim() && editTheme(active.id, 'name', (t) => void (t.name = v))} />
           </Section>
-          <TokenEditor key={active.id} theme={active} />
+          <TokenEditor key={active.id} theme={active} onEdit={(field, fn) => editTheme(active.id, field, fn)} />
         </>
       )}
     </div>
