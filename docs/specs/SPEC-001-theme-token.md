@@ -210,7 +210,7 @@ interface Platform { storage: StoragePort; ai: AiPort; download: DownloadPort }
 - [x] `build:artifact` 產物中搜尋不到 `platform/local` 的程式碼（例如 idb 的匯入）。
 - [x] model 的 zod schema 有單元測試：合法範例通過；缺欄位、錯型別、未知 `component` 皆被拒絕。
 - [x] `themeToCssVars(Neutral)` 的輸出有 snapshot 測試，並涵蓋字級與間距的計算規則。
-- [ ] 建立專案、改內容、重新整理頁面後，內容完整還原（IndexedDB 持久化）。
+- [x] 建立專案、改內容、重新整理頁面後，內容完整還原（IndexedDB 持久化）。
 - [ ] 執行任一修改後 undo 回到修改前、redo 回到修改後；一次拖曳只產生一筆 history。
 - [ ] 匯出專案 JSON 再匯入，得到內容相同（id 除外）的專案；匯入格式錯誤的檔案顯示錯誤欄位路徑，且不改動現有資料。
 - [ ] theme JSON 可單獨匯出與匯入，匯入後出現在 theme 清單。

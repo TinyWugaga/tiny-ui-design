@@ -1,0 +1,59 @@
+import { useCallback, useEffect, useState } from 'react'
+import type { ProjectMeta } from '../model'
+import { platform } from '../platform'
+import { createProject } from '../store/factory'
+
+export function ProjectListPage() {
+  const [projects, setProjects] = useState<ProjectMeta[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  const refresh = useCallback(() => {
+    platform.storage
+      .listProjects()
+      .then((list) => setProjects([...list].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))))
+      .catch((e: unknown) => setError(String(e)))
+  }, [])
+  useEffect(refresh, [refresh])
+
+  const create = async () => {
+    const name = window.prompt('專案名稱', '未命名專案')?.trim()
+    if (!name) return
+    const p = createProject(name)
+    await platform.storage.saveProject(p)
+    window.location.hash = `#/p/${p.id}`
+  }
+
+  const remove = async (p: ProjectMeta) => {
+    if (!window.confirm(`刪除「${p.name}」？此動作無法復原。`)) return
+    await platform.storage.deleteProject(p.id)
+    refresh()
+  }
+
+  return (
+    <div className="min-h-screen bg-zinc-50 text-zinc-900">
+      <header className="flex items-center gap-4 border-b border-zinc-200 bg-white px-6 py-3">
+        <h1 className="text-base font-semibold">Tiny UI Design</h1>
+        <a href="#/library" className="text-sm text-zinc-500 hover:text-zinc-900">元件庫</a>
+        <button type="button" data-testid="new-project" className="ml-auto rounded-md bg-zinc-900 px-3 py-1.5 text-sm text-white" onClick={create}>
+          新增專案
+        </button>
+      </header>
+      <main className="mx-auto max-w-3xl p-6">
+        {error && <p className="text-sm text-red-600">讀取專案失敗：{error}</p>}
+        {projects === null && !error && <p className="text-sm text-zinc-500">讀取中…</p>}
+        {projects?.length === 0 && <p className="text-sm text-zinc-500">還沒有專案，按右上角「新增專案」開始。</p>}
+        <ul className="divide-y divide-zinc-200 rounded-lg border border-zinc-200 bg-white">
+          {projects?.map((p) => (
+            <li key={p.id} className="flex items-center gap-3 px-4 py-3" data-project-id={p.id}>
+              <a href={`#/p/${p.id}`} className="font-medium hover:underline">{p.name}</a>
+              <span className="text-xs text-zinc-400">{new Date(p.updatedAt).toLocaleString()}</span>
+              <button type="button" className="ml-auto text-sm text-zinc-500 hover:text-red-600" onClick={() => remove(p)}>
+                刪除
+              </button>
+            </li>
+          ))}
+        </ul>
+      </main>
+    </div>
+  )
+}

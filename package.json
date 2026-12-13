@@ -12,10 +12,12 @@
   },
   "dependencies": {
     "idb": "8.0.4",
+    "immer": "11.2.14",
     "nanoid": "6.0.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "zod": "4.6.7"
+    "zod": "4.6.7",
+    "zustand": "5.1.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",
