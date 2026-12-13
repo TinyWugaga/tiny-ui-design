@@ -212,5 +212,5 @@ interface Platform { storage: StoragePort; ai: AiPort; download: DownloadPort }
 - [x] `themeToCssVars(Neutral)` 的輸出有 snapshot 測試，並涵蓋字級與間距的計算規則。
 - [x] 建立專案、改內容、重新整理頁面後，內容完整還原（IndexedDB 持久化）。
 - [x] 執行任一修改後 undo 回到修改前、redo 回到修改後；一次拖曳只產生一筆 history。
-- [ ] 匯出專案 JSON 再匯入，得到內容相同（id 除外）的專案；匯入格式錯誤的檔案顯示錯誤欄位路徑，且不改動現有資料。
-- [ ] theme JSON 可單獨匯出與匯入，匯入後出現在 theme 清單。
+- [x] 匯出專案 JSON 再匯入，得到內容相同（id 除外）的專案；匯入格式錯誤的檔案顯示錯誤欄位路徑，且不改動現有資料。
+- [x] theme JSON 可單獨匯出與匯入，匯入後出現在 theme 清單。

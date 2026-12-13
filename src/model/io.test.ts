@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest'
+import { createProject } from '../store/factory'
+import { NEUTRAL_THEME } from '../theme/neutral'
+import { groupSiblings, type ComponentNode, type Project } from '.'
+import { parseProjectJson, parseThemeJson, projectFilename, safeFilename, serialize } from './io'
+
+const btn = (id: string, x: number): ComponentNode => ({ id, name: id, kind: 'component', component: 'Button', x, y: 0, width: 100, height: 40, props: { text: id }, overrides: { radius: { raw: '2px' } } })
+
+function sample(): Project {
+  const p = createProject('Demo')
+  const nodes = p.pages[0]!.artboards[0]!.nodes
+  nodes.push(btn('a', 0), btn('b', 200), btn('c', 400))
+  groupSiblings(nodes, [0, 1], 'G')
+  return p
+}
+
+/** Replaces every id-like field with a placeholder so structure and content can be compared. */
+function stripIds(p: Project) {
+  return JSON.parse(JSON.stringify(p, (k, v) => (k === 'id' || k === 'activeThemeId' || k === 'updatedAt' ? '#' : v))) as unknown
+}
+
+describe('project JSON', () => {
+  it('round-trips to identical content with fresh ids', () => {
+    const p = sample()
+    const r = parseProjectJson(serialize(p))
+    expect(r.ok).toBe(true)
+    if (!r.ok) return
+    expect(stripIds(r.value)).toEqual(stripIds(p))
+    expect(r.value.id).not.toBe(p.id)
+    expect(r.value.themes.map((t) => t.id)).toContain(r.value.activeThemeId)
+    const ids = JSON.stringify(r.value).match(/"id":"[^"]+"/g)!
+    const old = new Set(JSON.stringify(p).match(/"id":"[^"]+"/g))
+    expect(ids.some((i) => old.has(i))).toBe(false)
+  })
+
+  it('reports the first invalid field path', () => {
+    const p = sample() as unknown as { pages: { artboards: { width: unknown }[] }[] }
+    p.pages[0]!.artboards[0]!.width = 'wide'
+    const r = parseProjectJson(JSON.stringify(p))
+    expect(r).toMatchObject({ ok: false })
+    if (!r.ok) expect(r.error).toContain('pages.0.artboards.0.width')
+  })
+
+  it('rejects a newer schemaVersion and non-JSON text', () => {
+    const r = parseProjectJson(JSON.stringify({ ...sample(), schemaVersion: 2 }))
+    expect(!r.ok && r.error).toContain('schemaVersion 2')
+    expect(parseProjectJson('{oops').ok).toBe(false)
+  })
+
+  it('makes safe filenames', () => {
+    expect(safeFilename('a/b:c*?')).toBe('a_b_c__')
+    expect(projectFilename(sample())).toBe('Demo.tui.json')
+  })
+})
+
+describe('theme JSON', () => {
+  it('imports a theme with a new id and source=import', () => {
+    const r = parseThemeJson(serialize(NEUTRAL_THEME))
+    expect(r.ok && r.value.id !== NEUTRAL_THEME.id && r.value.source).toBe('import')
+  })
+
+  it('rejects an invalid theme with a field path', () => {
+    const r = parseThemeJson(JSON.stringify({ ...NEUTRAL_THEME, rounded: { ...NEUTRAL_THEME.rounded, md: -1 } }))
+    expect(!r.ok && r.error).toContain('rounded.md')
+  })
+})

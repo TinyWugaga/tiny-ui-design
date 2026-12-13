@@ -4,7 +4,7 @@ import { handleEditorKey } from './commands'
 import { useKeydown } from './useShortcuts'
 import { CanvasViewport } from './canvas/CanvasViewport'
 import { LeftPanel } from './panels/LeftPanel'
-import { PropertiesPanel } from './panels/PropertiesPanel'
+import { RightPanel } from './panels/RightPanel'
 
 export function Workspace({ right }: { right?: React.ReactNode }) {
   useKeydown(
@@ -21,8 +21,8 @@ export function Workspace({ right }: { right?: React.ReactNode }) {
       <div className="relative min-h-0">
         <CanvasViewport />
       </div>
-      <aside className="min-h-0 overflow-y-auto border-l border-zinc-200 bg-white" data-testid="right-panel">
-        {right ?? <PropertiesPanel />}
+      <aside className="min-h-0 border-l border-zinc-200 bg-white" data-testid="right-panel">
+        {right ?? <RightPanel />}
       </aside>
     </div>
   )

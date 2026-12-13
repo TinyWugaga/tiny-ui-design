@@ -1,0 +1,157 @@
+import { useState } from 'react'
+import { COLOR_KEYS, FONT_STACKS, parseThemeJson, serialize, themeFilename, type FontStackId, type Theme } from '../../model'
+import { useEditor } from '../../store/editor'
+import { downloadText, pickFile } from '../files'
+import { addTheme, canDeleteTheme, deleteTheme, duplicateTheme, editTheme, setActiveTheme } from '../themeCommands'
+import { activeTheme } from '../tree'
+import { NumberField, Row, Section, SelectField, TextField } from './fields'
+
+const FONT_LABELS: Record<FontStackId, string> = {
+  'system-sans': '系統無襯線',
+  humanist: '人文無襯線',
+  geometric: '幾何無襯線',
+  grotesque: 'Grotesque',
+  serif: '襯線',
+  slab: '粗襯線',
+  mono: '等寬',
+  rounded: '圓體',
+}
+const FONT_IDS = Object.keys(FONT_STACKS) as FontStackId[]
+const HEX = /^#[0-9a-f]{6}$/i
+
+function ColorToken({ theme, k }: { theme: Theme; k: (typeof COLOR_KEYS)[number] }) {
+  const value = theme.colors[k]
+  return (
+    <Row label={k}>
+      <div className="flex items-center gap-1" data-token={`colors.${k}`}>
+        <input
+          type="color"
+          className="h-6 w-6 shrink-0 cursor-pointer rounded border border-zinc-300 p-0"
+          value={HEX.test(value) ? value : '#000000'}
+          onChange={(e) => editTheme(theme.id, `colors.${k}`, (t) => void (t.colors[k] = e.target.value.toUpperCase()))}
+        />
+        <TextField value={value} onChange={(v) => v.trim() && editTheme(theme.id, `colors.${k}`, (t) => void (t.colors[k] = v.trim()))} />
+      </div>
+    </Row>
+  )
+}
+
+function TokenEditor({ theme }: { theme: Theme }) {
+  const edit = (field: string, fn: (t: Theme) => void) => editTheme(theme.id, field, fn)
+  return (
+    <>
+      <Section title="色彩">
+        {COLOR_KEYS.map((k) => <ColorToken key={k} theme={theme} k={k} />)}
+      </Section>
+      <Section title="圓角">
+        {(['sm', 'md', 'lg'] as const).map((k) => (
+          <Row key={k} label={k}>
+            <NumberField field={`rounded.${k}`} value={theme.rounded[k]} min={0} onChange={(v) => edit(`rounded.${k}`, (t) => void (t.rounded[k] = v))} />
+          </Row>
+        ))}
+      </Section>
+      <Section title="陰影">
+        {(['sm', 'md', 'lg'] as const).map((k) => (
+          <Row key={k} label={k}>
+            <TextField field={`shadow.${k}`} value={theme.shadow[k]} onChange={(v) => edit(`shadow.${k}`, (t) => void (t.shadow[k] = v))} />
+          </Row>
+        ))}
+      </Section>
+      <Section title="字型">
+        <Row label="內文字型">
+          <SelectField field="typography.fontFamily" value={theme.typography.fontFamily} options={FONT_IDS} labels={FONT_LABELS} onChange={(v) => edit('typography.fontFamily', (t) => void (t.typography.fontFamily = v))} />
+        </Row>
+        <Row label="標題字型">
+          <SelectField field="typography.headingFontFamily" value={theme.typography.headingFontFamily} options={FONT_IDS} labels={FONT_LABELS} onChange={(v) => edit('typography.headingFontFamily', (t) => void (t.typography.headingFontFamily = v))} />
+        </Row>
+        <Row label="基準字級">
+          <NumberField field="typography.baseSize" value={theme.typography.baseSize} min={8} max={32} onChange={(v) => edit('typography.baseSize', (t) => void (t.typography.baseSize = v))} />
+        </Row>
+        <Row label="字級比例">
+          <NumberField field="typography.scaleRatio" value={theme.typography.scaleRatio} min={1} max={2} onChange={(v) => edit('typography.scaleRatio', (t) => void (t.typography.scaleRatio = v))} />
+        </Row>
+        <Row label="一般字重">
+          <NumberField field="typography.weightRegular" value={theme.typography.weightRegular} min={100} max={900} onChange={(v) => edit('typography.weightRegular', (t) => void (t.typography.weightRegular = Math.round(v)))} />
+        </Row>
+        <Row label="粗體字重">
+          <NumberField field="typography.weightBold" value={theme.typography.weightBold} min={100} max={900} onChange={(v) => edit('typography.weightBold', (t) => void (t.typography.weightBold = Math.round(v)))} />
+        </Row>
+      </Section>
+      <Section title="間距">
+        <Row label="基本單位">
+          <NumberField field="spacing.unit" value={theme.spacing.unit} min={1} max={16} onChange={(v) => edit('spacing.unit', (t) => void (t.spacing.unit = v))} />
+        </Row>
+        <Row label="密度">
+          <SelectField
+            field="spacing.density"
+            value={theme.spacing.density}
+            options={['compact', 'comfortable', 'spacious'] as const}
+            labels={{ compact: '緊湊', comfortable: '標準', spacious: '寬鬆' }}
+            onChange={(v) => edit('spacing.density', (t) => void (t.spacing.density = v))}
+          />
+        </Row>
+      </Section>
+    </>
+  )
+}
+
+export function ThemePanel() {
+  const doc = useEditor((s) => s.doc)
+  const [error, setError] = useState<string | null>(null)
+  if (!doc) return null
+  const active = activeTheme(doc)
+
+  const importTheme = async () => {
+    const file = await pickFile('.json,application/json')
+    if (!file) return
+    const r = parseThemeJson(await file.text())
+    if (!r.ok) return setError(`匯入失敗：${r.error}`)
+    setError(null)
+    addTheme(r.value)
+  }
+
+  return (
+    <div data-testid="theme-panel">
+      <Section title="Theme">
+        <ul className="flex flex-col gap-1">
+          {doc.themes.map((t) => (
+            <li key={t.id} data-theme-id={t.id} className={`flex items-center gap-1 rounded px-1 py-0.5 text-xs ${t.id === doc.activeThemeId ? 'bg-blue-50 text-blue-900' : ''}`}>
+              <button type="button" data-theme-activate className="flex min-w-0 flex-1 items-center gap-1.5 text-left" onClick={() => setActiveTheme(t.id)}>
+                <span className="flex shrink-0 overflow-hidden rounded border border-zinc-200">
+                  {(['primary', 'secondary', 'background', 'text'] as const).map((k) => (
+                    <span key={k} className="h-3 w-2" style={{ background: t.colors[k] }} />
+                  ))}
+                </span>
+                <span className="truncate">{t.name}</span>
+              </button>
+              <button type="button" data-theme-duplicate className="px-1 text-zinc-400 hover:text-zinc-900" title="複製" onClick={() => duplicateTheme(t.id)}>⧉</button>
+              <button type="button" data-theme-export className="px-1 text-zinc-400 hover:text-zinc-900" title="匯出 JSON" onClick={() => void downloadText(themeFilename(t), serialize(t))}>↓</button>
+              <button
+                type="button"
+                data-theme-delete
+                className="px-1 text-zinc-400 hover:text-red-600 disabled:opacity-30"
+                title={canDeleteTheme(doc, t.id) ? '刪除' : '預設 theme 不可刪除'}
+                disabled={!canDeleteTheme(doc, t.id)}
+                onClick={() => window.confirm(`刪除 theme「${t.name}」？`) && deleteTheme(t.id)}
+              >
+                ✕
+              </button>
+            </li>
+          ))}
+        </ul>
+        <button type="button" data-testid="import-theme" className="self-start rounded border border-zinc-300 px-2 py-1 text-xs hover:bg-zinc-100" onClick={importTheme}>
+          匯入 theme JSON…
+        </button>
+        {error && <p className="text-xs text-red-600" data-testid="theme-import-error">{error}</p>}
+      </Section>
+      {active && (
+        <>
+          <Section title="名稱">
+            <TextField field="theme.name" value={active.name} onChange={(v) => v.trim() && editTheme(active.id, 'name', (t) => void (t.name = v))} />
+          </Section>
+          <TokenEditor key={active.id} theme={active} />
+        </>
+      )}
+    </div>
+  )
+}

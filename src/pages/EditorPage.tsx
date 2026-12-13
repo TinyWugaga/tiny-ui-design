@@ -5,6 +5,8 @@ import { startAutosave } from '../store/autosave'
 import { useEditor } from '../store/editor'
 import { createPage } from '../store/factory'
 import { Workspace } from '../editor/Workspace'
+import { downloadText } from '../editor/files'
+import { projectFilename, serialize } from '../model'
 import { ZoomControls } from '../editor/panels/ZoomControls'
 
 function SaveIndicator() {
@@ -101,6 +103,17 @@ export function EditorPage({ projectId }: { projectId: string }) {
         <span className="text-sm font-semibold" data-testid="project-name">{name}</span>
         <PageTabs />
         <div className="ml-auto flex items-center gap-3">
+          <button
+            type="button"
+            data-testid="export-project-json"
+            className="rounded border border-zinc-300 px-2 py-1 text-xs hover:bg-zinc-100"
+            onClick={() => {
+              const doc = useEditor.getState().doc
+              if (doc) void downloadText(projectFilename(doc), serialize(doc))
+            }}
+          >
+            匯出專案 JSON
+          </button>
           <UndoRedo />
         </div>
       </header>

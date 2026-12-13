@@ -1,4 +1,5 @@
 export * from './theme'
 export * from './document'
 export * from './groups'
+export * from './io'
 export { nanoid as newId } from 'nanoid'
