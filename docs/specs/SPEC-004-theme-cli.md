@@ -2,7 +2,7 @@
 id: SPEC-004
 type: spec
 title: 圖片轉 theme：取色、CLI 橋接與預覽
-status: approved
+status: draft
 date: 2026-12-14
 implements: [ADR-002, ADR-003]
 adr_rev:

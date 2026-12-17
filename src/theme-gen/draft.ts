@@ -62,6 +62,5 @@ export function contrastWarnings(colors: Theme['colors']): ContrastWarning[] {
 }
 
 export function draftToTheme(d: ThemeDraft): Theme {
-  const { rationale: _r, ...rest } = d
-  return { ...rest, id: newId(), source: 'image' }
+  return { ...d, id: newId(), source: 'image' }
 }

@@ -28,3 +28,4 @@ depends: [T-004, T-005, T-010]
   - 像素比對（512×384 artboard，10 個元件加 1 個 group，套用圖片產生的 theme）：差異 0.830%（門檻 24）、0.029%（門檻 48），低於 1%。
   - 對話框實際匯出，攔截下載後解壓：得到 `export-check.zip`，內含 `export-check/page-1/desktop-512.html` 與 `export-check/DESIGN.md`；hidden 元件不在 HTML 中。
   - 匯出頁面在瀏覽器中 `document.scripts` 為 0，沒有 link、img 或 iframe。
+- 2026-12-18 使用者決定：先不安裝 Playwright，之後出現需要的使用情境（長期畫面回歸、多寬度比對、交給他人維護）時再提出建議。

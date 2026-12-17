@@ -48,7 +48,7 @@ export const ThemeSchema = z.object({
   spacing: z.object({
     unit: z.number().positive(),
     density: z.enum(['compact', 'comfortable', 'spacious']),
-  }),
+  }),  rationale: z.object({ colors: z.string(), shape: z.string(), typography: z.string() }).optional(),
 })
 export type Theme = z.infer<typeof ThemeSchema>
 
