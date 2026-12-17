@@ -75,6 +75,7 @@ flowchart LR
 - 要求判斷圓角（依圖中按鈕、卡片的轉角）、陰影（無／柔和／明顯）、字型氣質（從 `FONT_STACKS` 選）、間距密度。
 - 要求以繁體中文填寫 `rationale`。
 - prompt 模板放在 `src/theme-gen/prompt.ts`，橋接只負責轉送，不含 prompt 內容。
+- 傳給 CLI 的 JSON Schema 由 `ThemeDraftAiSchema` 產生，比 `ThemeDraftSchema` 嚴格：色碼限定 `#RRGGBB`、圓角 0～64、字重與間距單位用列舉，且不含常數 `rounded.full`。回來後先補 `rounded.full = 9999`，再用 `ThemeDraftSchema` 驗證。
 
 ### 本機橋接（bridge/）
 
@@ -87,14 +88,14 @@ flowchart LR
 
 處理步驟：
 
-1. 檢查來源：`req.socket.remoteAddress` 為 loopback，且 `Origin` 等於 dev server 自身的 origin；不符回 403。
+1. 檢查來源：`req.socket.remoteAddress` 為 loopback；`Host` 為 `127.0.0.1`／`localhost`／`[::1]`（防 DNS rebinding）；`Origin` 等於 dev server 自身的 origin。`POST` 一律要求 `Origin`；`GET /api/bridge/status` 是同源 GET，瀏覽器不帶 `Origin`，所以允許省略，有帶就必須相符。不符回 403。
 2. 驗證 body（images 1～3 張、mime 白名單）。
 3. `fs.mkdtemp(os.tmpdir()/tui-)` 建立暫存資料夾，圖片寫成 `ref-1.png` 等檔名（檔名由伺服器產生）。
 4. 在 prompt 後附上「請用 Read 工具讀取下列檔案：./ref-1.png …」。
 5. `spawn('claude', ['-p', prompt, '--output-format', 'json', '--json-schema', JSON.stringify(schema), '--allowedTools', 'Read', '--no-session-persistence', '--strict-mcp-config', '--disable-slash-commands'], { cwd: tmpDir })`，不經 shell。後三個旗標讓每次分析不留 session、不載入使用者的 MCP server 與 skill。
-6. 逾時 180 秒或 client 中斷連線（`req.on('close')`）時 kill 子程序。
-7. 解析 stdout 的 JSON（單一物件）：`is_error` 為 `true` 或 `subtype` 不是 `success` 時回 `CLI_ERROR`；否則取 **`structured_output`**（已是物件，不必再 parse），交給 zod 驗證，失敗回 `INVALID_OUTPUT`。`result` 欄位是同一份內容的 JSON 字串，不使用。
-8. `finally` 刪除暫存資料夾。
+6. 逾時 180 秒，或 client 中斷連線時 kill 子程序（先 SIGTERM，1.5 秒後 SIGKILL）。中斷以 `res.on('close')` 且 `!res.writableEnded` 判斷；不用 `req.on('close')`，因為 Node 在 request body 讀完時就會觸發它。
+7. 解析 stdout 的 JSON（單一物件）：`is_error` 為 `true` 或 `subtype` 不是 `success` 時回 `CLI_ERROR`；否則取 **`structured_output`**（已是物件，不必再 parse）；不是物件時回 `INVALID_OUTPUT`。橋接只轉送，ThemeDraft 的 zod 驗證由前端 `analyzeImages()` 負責，失敗時前端以 `INVALID_OUTPUT` 顯示並改用只取色。`result` 欄位是同一份內容的 JSON 字串，不使用。
+8. 刪除暫存資料夾後才送出回應（成功或失敗都一樣）。
 
 錯誤碼：`FORBIDDEN`、`BAD_REQUEST`、`CLAUDE_NOT_FOUND`、`TIMEOUT`、`CANCELLED`、`CLI_ERROR`（附 stderr 最後 20 行）、`INVALID_OUTPUT`。前端依錯誤碼顯示對應訊息，例如 `CLAUDE_NOT_FOUND` 提示安裝並登入 Claude Code。
 
