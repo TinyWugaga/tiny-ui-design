@@ -2,7 +2,7 @@
 id: T-021
 type: task
 title: Artifact AiPort：用 sample 分析參考圖
-status: todo
+status: done
 priority: high
 assignee: claude
 milestone: MS-01
@@ -22,3 +22,13 @@ depends: [T-019]
 - 只在使用者點擊「分析」時呼叫（第一次呼叫會跳出同意視窗）。
 
 完成條件：單元測試涵蓋成功、各錯誤碼與取消；在真的 artifact 用 T-001 的參考圖跑一次，得到可套用的 theme。
+
+## 實作紀錄
+
+- 模組：`src/platform/artifact/sampleAi.ts` 的 `createSampleAi(getSample)`，可注入 fake sample；`src/platform/artifact/index.ts` 用 `claude.use("sample")` 連線並記住結果，寫法比照 db。
+- `status()`：`sample` 為 `null`、`limits()` 沒有 `images` 或 `limits()` 失敗時回 `{ ok: false }`，UI 依原流程降級成只取色。
+- `analyzeTheme()`：prompt 是 `buildPrompt()` 後面接上 `aiJsonSchema()`，並要求只輸出 JSON；呼叫 `sample.json(prompt, { images, signal, cache: false })`，回傳原始值。`fromAiOutput` 與 `ThemeDraftSchema` 驗證留在 `analyze.ts`，與本機版一致。不自行做逾時。
+- 錯誤對應：`cancelled` → `CANCELLED`；`not_granted`、`sampling_disabled`、`not_declared`、`capability_disabled`、`capability_removed`、`images_unavailable`、`session_expired` → `FORBIDDEN`；`invalid_json`、`empty_completion` → `INVALID_OUTPUT`；`rate_limited` → 新增的 `RATE_LIMITED`（不重試，請使用者稍後再試）；`image_rejected`、`prompt_too_large`、`invalid_request`、`transform_error` → `BAD_REQUEST`；其他 → `UNKNOWN`。
+- 決定：`AiError` 新增 `forUser` 參數。`analyze.ts` 原本一律用固定訊息表，例如 `FORBIDDEN` 會顯示「橋接拒絕了這個請求」，不適用 artifact。現在 `forUser` 的錯誤直接顯示中文訊息，本機 bridge 的錯誤維持原樣。
+- 驗證：`npx vitest run` 195 個測試通過，`sampleAi.test.ts` 先確認失敗才實作；`npx tsc --noEmit` 沒有錯誤；`build:artifact`（689,382 bytes）與 `build:local` 都通過，local build 不含 sample 相關字串。
+- artifact 實測（2026-12-19）：驗收 artifact `34d2c433-21b5-4ef8-b243-db331c4513f4` 先宣告 `{ db: {}, user: {}, sample: { images: true } }`，再更新成新 build（版本 `1797620371-5f1d`）。使用者用參考圖跑「從圖片產生 theme」，同意後拿到 Claude 判讀的 theme，可以套用。
