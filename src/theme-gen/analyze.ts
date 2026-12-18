@@ -20,11 +20,13 @@ const MESSAGES: Record<AnalysisErrorCode, string> = {
   CLI_ERROR: 'Claude Code 執行失敗。',
   INVALID_OUTPUT: 'AI 回傳的內容不符合 theme 格式。',
   BRIDGE_DOWN: '橋接未啟動，請用 npm run dev 開啟。',
+  RATE_LIMITED: 'Claude 使用次數暫時達到上限，請稍後再試。',
   UNKNOWN: 'AI 分析失敗。',
 }
 
 export function toAnalysisError(e: unknown, signal?: AbortSignal): AnalysisError {
   if (signal?.aborted || (e instanceof DOMException && e.name === 'AbortError')) return { code: 'CANCELLED', message: MESSAGES.CANCELLED }
+  if (e instanceof AiError && e.forUser) return { code: e.code, message: e.message }
   if (e instanceof AiError) return { code: e.code, message: e.message && e.code === 'CLI_ERROR' ? `${MESSAGES.CLI_ERROR}${e.message}` : MESSAGES[e.code] }
   return { code: 'UNKNOWN', message: `${MESSAGES.UNKNOWN}${e instanceof Error ? e.message : String(e)}` }
 }

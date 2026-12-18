@@ -36,13 +36,14 @@ export interface Platform {
   download: DownloadPort
 }
 
-export type AiErrorCode = 'FORBIDDEN' | 'BAD_REQUEST' | 'CLAUDE_NOT_FOUND' | 'TIMEOUT' | 'CANCELLED' | 'CLI_ERROR' | 'INVALID_OUTPUT' | 'BRIDGE_DOWN' | 'UNKNOWN'
+export type AiErrorCode = 'FORBIDDEN' | 'BAD_REQUEST' | 'CLAUDE_NOT_FOUND' | 'TIMEOUT' | 'CANCELLED' | 'CLI_ERROR' | 'INVALID_OUTPUT' | 'BRIDGE_DOWN' | 'RATE_LIMITED' | 'UNKNOWN'
 
-/** Error thrown by AiPort implementations; `code` follows SPEC-004's bridge error codes. */
+/** Error thrown by AiPort implementations; `code` follows SPEC-004's bridge error codes. `forUser` marks `message` as ready to show as is. */
 export class AiError extends Error {
   constructor(
     readonly code: AiErrorCode,
     message: string,
+    readonly forUser = false,
   ) {
     super(message)
   }

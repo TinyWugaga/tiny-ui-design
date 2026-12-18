@@ -1,18 +1,22 @@
 import { anchorDownload } from '../anchorDownload'
-import type { AiPort, Platform } from '../ports'
+import type { Platform } from '../ports'
 import { createDbStorage, type DbConnection } from './dbStorage'
 import type { DbLike } from './dbTypes'
+import { createSampleAi, type SampleLike } from './sampleAi'
 
 interface ClaudeRuntime {
   use(name: 'db'): Promise<DbLike | null>
   use(name: 'user'): Promise<{ id(): Promise<string | null> } | null>
+  use(name: 'sample'): Promise<SampleLike | null>
 }
+
+const runtime = () => (globalThis as { claude?: ClaudeRuntime }).claude
 
 let connection: Promise<DbConnection | null> | undefined
 
 function connect(): Promise<DbConnection | null> {
   connection ??= (async () => {
-    const claude = (globalThis as { claude?: ClaudeRuntime }).claude
+    const claude = runtime()
     if (!claude) return null
     const [db, user] = await Promise.all([claude.use('db'), claude.use('user')])
     const uid = await user?.id()
@@ -23,13 +27,8 @@ function connect(): Promise<DbConnection | null> {
 
 const storage = createDbStorage(connect)
 
-const ai: AiPort = {
-  async status() {
-    return { ok: false, reason: 'Artifact 版尚未接上 Claude' }
-  },
-  async analyzeTheme() {
-    throw new Error('Artifact 版尚未接上 Claude')
-  },
-}
+let sample: Promise<SampleLike | null> | undefined
+
+const ai = createSampleAi(() => (sample ??= runtime()?.use('sample') ?? Promise.resolve(null)))
 
 export const platform: Platform = { storage, ai, download: anchorDownload }
