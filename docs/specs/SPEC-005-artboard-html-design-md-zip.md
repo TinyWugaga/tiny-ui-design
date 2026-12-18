@@ -2,7 +2,7 @@
 id: SPEC-005
 type: spec
 title: 匯出：artboard HTML、DESIGN.md 與 zip
-status: approved
+status: implemented
 date: 2026-12-14
 implements: [ADR-001, ADR-003]
 adr_rev:

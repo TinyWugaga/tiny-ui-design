@@ -2,7 +2,7 @@
 id: SPEC-003
 type: spec
 title: 畫布編輯器：拖曳、縮放、吸附、圖層與屬性面板
-status: approved
+status: implemented
 date: 2026-12-14
 implements: [ADR-001]
 adr_rev:

@@ -2,7 +2,7 @@
 id: SPEC-001
 type: spec
 title: 資料模型、theme token 與平台層
-status: approved
+status: implemented
 date: 2026-12-14
 implements: [ADR-001, ADR-003]
 adr_rev:

@@ -2,7 +2,7 @@
 id: SPEC-002
 type: spec
 title: 元件庫：12 個元件與 token 對應
-status: approved
+status: implemented
 date: 2026-12-14
 implements: [ADR-001]
 adr_rev:
