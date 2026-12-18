@@ -2,7 +2,7 @@
 id: T-020
 type: task
 title: Artifact StoragePort：db 私有路徑存檔
-status: doing
+status: done
 priority: high
 assignee: claude
 milestone: MS-01
@@ -34,4 +34,4 @@ depends: [T-019, T-025]
 - 驗證：
   - 單元測試 15 項（`dbStorage.test.ts`）：存讀一致、路徑與 meta 形狀、list 只讀 meta、只寫變動的 artboard 且 meta 最後、中途失敗仍讀得到上一版、暫時錯誤重試一次、刪除 artboard 的順序、超過 240 KiB 拒絕且不寫任何東西、重疊存檔不重疊寫入且以最新狀態收尾、刪除專案、db 不可用、`fromCache` 空結果、逾時、缺少 artboard、quota 訊息。全部 163 項測試通過，`tsc --noEmit` 通過。
   - `build:artifact` 產物 678.5 KB（gzip 210.6 KB），含 db storage；`build:local` 不含。本機 dev 開啟專案列表與編輯器正常，console 無錯誤。
-- 未完成：還沒在真的 artifact 裡驗收「建專案 → 重新整理 → 專案還在」。原本的阻擋（artifact 擋掉 `window.prompt`／`confirm`）已由 T-025 改成頁內對話框解決。
+- artifact 驗收（2026-12-19）：把 `build:artifact` 的產物建成只有擁有者看得到的 artifact（宣告 `db`、`user`），由使用者新增專案、加入元件並修改、重新整理整個頁面，專案列表與專案內的元件和修改都還在。私有路徑 Claude 讀不到，所以結果由使用者回報。原本的阻擋（artifact 擋掉 `window.prompt`／`confirm`）已由 T-025 解決。
