@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landing / Mobile</title>
+<!-- Absolute-positioned visual reference. See DESIGN.md › Layout for responsive intent. -->
+<style>
+:root {
+  --tui-color-primary: #171717;
+  --tui-color-primary-foreground: #FAFAFA;
+  --tui-color-secondary: #F5F5F5;
+  --tui-color-secondary-foreground: #171717;
+  --tui-color-background: #FFFFFF;
+  --tui-color-surface: #FAFAFA;
+  --tui-color-text: #0A0A0A;
+  --tui-color-text-muted: #737373;
+  --tui-color-border: #E5E5E5;
+  --tui-color-success: #16A34A;
+  --tui-color-warning: #D97706;
+  --tui-color-danger: #DC2626;
+  --tui-color-info: #2563EB;
+  --tui-radius-sm: 4px;
+  --tui-radius-md: 8px;
+  --tui-radius-lg: 12px;
+  --tui-radius-full: 9999px;
+  --tui-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --tui-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --tui-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.12);
+  --tui-font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+  --tui-font-family-heading: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+  --tui-font-weight-regular: 400;
+  --tui-font-weight-bold: 600;
+  --tui-text-sm: 13px;
+  --tui-text-base: 16px;
+  --tui-text-lg: 20px;
+  --tui-text-xl: 25px;
+  --tui-text-2xl: 31px;
+  --tui-space-1: 4px;
+  --tui-space-2: 8px;
+  --tui-space-3: 12px;
+  --tui-space-4: 16px;
+  --tui-space-5: 20px;
+  --tui-space-6: 24px;
+  --tui-space-7: 28px;
+  --tui-space-8: 32px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;border:0 solid}
+html{-webkit-text-size-adjust:100%;line-height:1.5}
+body{margin:0;background:#fff}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit;background:transparent;border-radius:0}
+button,select{text-transform:none}
+button{cursor:pointer}
+textarea{resize:vertical}
+img,svg{display:block;vertical-align:middle}
+:disabled{cursor:default}
+::placeholder{opacity:1;color:color-mix(in oklab,currentcolor 50%,transparent)}
+.tui-c {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--tui-font-family);
+  font-size: var(--tui-c-font-size, var(--_fs, var(--tui-text-base)));
+  font-weight: var(--tui-font-weight-regular);
+  line-height: 1.25;
+  color: var(--tui-c-fg, var(--_fg, var(--tui-color-text)));
+}
+.tui-surface {
+  background: var(--tui-c-bg, var(--_bg, transparent));
+  border-width: var(--tui-c-border-width, var(--_bw, 0));
+  border-style: var(--tui-c-border-style, var(--_bs, solid));
+  border-color: var(--tui-c-border-color, var(--_border-color, transparent));
+  border-radius: var(--tui-c-radius, var(--_radius, 0));
+  box-shadow: var(--tui-c-shadow, var(--_shadow, none));
+  padding: var(--tui-c-py, var(--_py, 0)) var(--tui-c-px, var(--_px, 0));
+}
+.tui-c *,
+.tui-c *::before,
+.tui-c *::after {
+  box-sizing: border-box;
+}
+.tui-truncate {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tui-c[data-state='disabled'] {
+  opacity: 0.5;
+}
+.tui-icon {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+
+.tui-button {
+  --_bg: var(--tui-color-primary);
+  --_fg: var(--tui-color-primary-foreground);
+  --_bw: 1px;
+  --_border-color: transparent;
+  --_radius: var(--tui-radius-md);
+  --_px: var(--tui-space-4);
+  --_fs: var(--tui-text-sm);
+  --_hover-bg: color-mix(in oklab, var(--tui-c-bg, var(--_bg)) 88%, var(--tui-color-background));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tui-space-2);
+  font-weight: var(--tui-font-weight-bold);
+  white-space: nowrap;
+  cursor: default;
+  appearance: none;
+  text-align: center;
+}
+.tui-button--sm { --_px: var(--tui-space-3); --_fs: var(--tui-text-sm); --_radius: var(--tui-radius-sm); }
+.tui-button--md { --_px: var(--tui-space-4); --_fs: var(--tui-text-sm); }
+.tui-button--lg { --_px: var(--tui-space-6); --_fs: var(--tui-text-base); --_radius: var(--tui-radius-lg); }
+
+.tui-button--secondary {
+  --_bg: var(--tui-color-secondary);
+  --_fg: var(--tui-color-secondary-foreground);
+}
+.tui-button--outline {
+  --_bg: var(--tui-color-background);
+  --_fg: var(--tui-color-text);
+  --_border-color: var(--tui-color-border);
+  --_hover-bg: var(--tui-color-secondary);
+}
+.tui-button--ghost {
+  --_bg: transparent;
+  --_fg: var(--tui-color-text);
+  --_hover-bg: var(--tui-color-secondary);
+}
+.tui-button--destructive {
+  --_bg: var(--tui-color-danger);
+  --_fg: var(--tui-color-primary-foreground);
+}
+
+.tui-button[data-state='hover'] {
+  background: var(--_hover-bg);
+}
+.tui-button[data-state='focus'] {
+  outline: 2px solid var(--tui-color-primary);
+  outline-offset: 2px;
+  overflow: visible;
+}
+
+.tui-field {
+  --_bg: var(--tui-color-background);
+  --_bw: 1px;
+  --_border-color: var(--tui-color-border);
+  --_radius: var(--tui-radius-md);
+  --_px: var(--tui-space-3);
+  --_py: var(--tui-space-2);
+  --_fs: var(--tui-text-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--tui-space-1);
+}
+.tui-field__label {
+  flex: 0 1 auto;
+  min-height: 0;
+  font-weight: var(--tui-font-weight-bold);
+}
+.tui-field__control {
+  flex: 1 0 auto;
+  min-height: min(2.25em, 100%);
+  display: flex;
+  align-items: center;
+  gap: var(--tui-space-2);
+  overflow: hidden;
+}
+.tui-field__input {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  appearance: none;
+}
+.tui-field__input::placeholder,
+.tui-field__placeholder {
+  color: var(--tui-color-text-muted);
+  opacity: 1;
+}
+.tui-textarea .tui-field__control {
+  align-items: stretch;
+}
+.tui-select .tui-field__value {
+  flex: 1 1 auto;
+}
+.tui-field__helper {
+  flex: none;
+  font-size: var(--tui-text-sm);
+  color: var(--tui-color-danger);
+}
+.tui-field[data-state='focus'] .tui-field__control {
+  --_border-color: var(--tui-color-primary);
+  outline: 2px solid color-mix(in oklab, var(--tui-color-primary) 30%, transparent);
+  outline-offset: 0;
+}
+.tui-field[data-state='error'] .tui-field__control {
+  --_border-color: var(--tui-color-danger);
+}
+.tui-field[data-state='disabled'] .tui-field__control {
+  --_bg: var(--tui-color-secondary);
+}
+
+.tui-card {
+  --_bg: var(--tui-color-surface);
+  --_bw: 1px;
+  --_border-color: var(--tui-color-border);
+  --_radius: var(--tui-radius-lg);
+  --_shadow: var(--tui-shadow-sm);
+  --_px: var(--tui-space-5);
+  --_py: var(--tui-space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--tui-space-2);
+}
+.tui-card--outlined {
+  --_bg: var(--tui-color-background);
+  --_shadow: none;
+}
+.tui-card--elevated {
+  --_bw: 0;
+  --_shadow: var(--tui-shadow-md);
+}
+.tui-card__title {
+  flex: none;
+  font-family: var(--tui-font-family-heading);
+  font-size: var(--tui-text-lg);
+  font-weight: var(--tui-font-weight-bold);
+}
+.tui-card__description,
+.tui-alert__description {
+  min-height: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  color: var(--tui-color-text-muted);
+  font-size: var(--tui-text-sm);
+  line-height: 1.45;
+}
+
+.tui-badge {
+  --_bg: var(--tui-color-primary);
+  --_fg: var(--tui-color-primary-foreground);
+  --_bw: 1px;
+  --_radius: var(--tui-radius-full);
+  --_px: var(--tui-space-2);
+  --_fs: var(--tui-text-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: var(--tui-font-weight-bold);
+}
+.tui-badge--secondary {
+  --_bg: var(--tui-color-secondary);
+  --_fg: var(--tui-color-secondary-foreground);
+}
+.tui-badge--outline {
+  --_bg: transparent;
+  --_fg: var(--tui-color-text);
+  --_border-color: var(--tui-color-border);
+}
+.tui-badge--success { --_tone: var(--tui-color-success); }
+.tui-badge--warning { --_tone: var(--tui-color-warning); }
+.tui-badge--danger { --_tone: var(--tui-color-danger); }
+.tui-badge--success,
+.tui-badge--warning,
+.tui-badge--danger {
+  --_bg: color-mix(in oklab, var(--_tone) 16%, var(--tui-color-background));
+  --_fg: color-mix(in oklab, var(--_tone) 80%, var(--tui-color-text));
+  --_border-color: color-mix(in oklab, var(--_tone) 30%, var(--tui-color-background));
+}
+
+.tui-avatar {
+  --_bg: var(--tui-color-secondary);
+  --_fg: var(--tui-color-secondary-foreground);
+  --_radius: var(--tui-radius-full);
+  --_fs: var(--tui-text-base);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: var(--tui-font-weight-bold);
+  text-transform: uppercase;
+}
+.tui-avatar--rounded { --_radius: var(--tui-radius-md); }
+.tui-avatar--sm { --_fs: var(--tui-text-sm); }
+.tui-avatar--lg { --_fs: var(--tui-text-xl); }
+
+.tui-tabs {
+  --_fs: var(--tui-text-sm);
+  display: flex;
+  align-items: stretch;
+  gap: var(--tui-space-1);
+}
+.tui-tabs__tab {
+  flex: 0 1 auto;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--tui-space-3);
+  color: var(--tui-color-text-muted);
+  font-weight: var(--tui-font-weight-bold);
+}
+.tui-tabs__tab[data-active='true'] {
+  color: var(--tui-c-fg, var(--tui-color-text));
+}
+.tui-tabs--underline {
+  --_bw: 0 0 1px 0;
+  --_border-color: var(--tui-color-border);
+}
+.tui-tabs--underline .tui-tabs__tab {
+  border-bottom: 2px solid transparent;
+}
+.tui-tabs--underline .tui-tabs__tab[data-active='true'] {
+  border-bottom-color: var(--tui-color-primary);
+}
+.tui-tabs--pills {
+  --_bg: var(--tui-color-secondary);
+  --_radius: var(--tui-radius-md);
+  --_px: var(--tui-space-1);
+  --_py: var(--tui-space-1);
+}
+.tui-tabs--pills .tui-tabs__tab {
+  border-radius: var(--tui-radius-sm);
+}
+.tui-tabs--pills .tui-tabs__tab[data-active='true'] {
+  background: var(--tui-color-background);
+  box-shadow: var(--tui-shadow-sm);
+}
+
+.tui-alert {
+  --_tone: var(--tui-color-info);
+  --_bg: color-mix(in oklab, var(--_tone) 10%, var(--tui-color-background));
+  --_bw: 1px;
+  --_border-color: color-mix(in oklab, var(--_tone) 35%, var(--tui-color-background));
+  --_radius: var(--tui-radius-md);
+  --_px: var(--tui-space-4);
+  --_py: var(--tui-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--tui-space-1);
+}
+.tui-alert--success { --_tone: var(--tui-color-success); }
+.tui-alert--warning { --_tone: var(--tui-color-warning); }
+.tui-alert--danger { --_tone: var(--tui-color-danger); }
+.tui-alert__title {
+  flex: none;
+  font-weight: var(--tui-font-weight-bold);
+  color: var(--tui-c-fg, color-mix(in oklab, var(--_tone) 75%, var(--tui-color-text)));
+}
+
+</style>
+</head>
+<body>
+<div class="tui-artboard" data-breakpoint="mobile" data-name="Mobile" style="position:relative;width:390px;height:1260px;overflow:hidden;background:var(--tui-color-background)"><div class="tui-group" data-name="Header" data-layout-direction="row" data-layout-gap="16" data-layout-align="center" style="position:absolute;left:16px;top:16px;width:358px;height:40px"><div data-node="Logo" data-component="Avatar" style="position:absolute;left:0;top:0;width:40px;height:40px"><span class="tui-c tui-surface tui-avatar tui-avatar--md tui-avatar--circle"><span class="tui-truncate">BC</span></span></div><div data-node="CTA" data-component="Button" style="position:absolute;left:238px;top:0;width:120px;height:40px"><button type="button" tabindex="-1" class="tui-c tui-surface tui-button tui-button--primary tui-button--md" data-state="default"><span class="tui-truncate">立即訂閱</span></button></div></div><div data-node="Hero" data-component="Card" style="position:absolute;left:16px;top:80px;width:358px;height:240px"><div class="tui-c tui-surface tui-card tui-card--default"><div class="tui-card__title tui-truncate">手沖咖啡訂閱</div><div class="tui-card__description">精品咖啡豆每月寄到家，從產地到杯子不超過 14 天。</div></div></div><div class="tui-group" data-name="Features" data-layout-direction="column" data-layout-gap="24" style="position:absolute;left:16px;top:344px;width:358px;height:564px"><div data-node="Feature 1" data-component="Card" style="position:absolute;left:0;top:0;width:358px;height:172px"><div class="tui-c tui-surface tui-card tui-card--outlined"><div class="tui-card__title tui-truncate">每月新豆</div><div class="tui-card__description">每月寄送兩款當季單品豆，附風味卡。</div></div></div><div data-node="Feature 2" data-component="Card" style="position:absolute;left:0;top:196px;width:358px;height:172px"><div class="tui-c tui-surface tui-card tui-card--outlined"><div class="tui-card__title tui-truncate">彈性暫停</div><div class="tui-card__description">出國或喝不完時，隨時暫停下個月的配送。</div></div></div><div data-node="Feature 3" data-component="Card" style="position:absolute;left:0;top:392px;width:358px;height:172px"><div class="tui-c tui-surface tui-card tui-card--outlined"><div class="tui-card__title tui-truncate">免運到府</div><div class="tui-card__description">台灣本島免運，週三烘焙、週四出貨。</div></div></div></div><div class="tui-group" data-name="Signup" data-layout-direction="column" data-layout-gap="12" style="position:absolute;left:16px;top:932px;width:358px;height:120px"><div data-node="Email" data-component="Input" style="position:absolute;left:0;top:0;width:358px;height:64px"><div class="tui-c tui-field tui-input" data-state="default"><span class="tui-field__label tui-truncate">Email</span><div class="tui-field__control tui-surface"><input class="tui-field__input" type="text" readOnly="" tabindex="-1" placeholder="you@example.com" value=""/></div></div></div><div data-node="Subscribe" data-component="Button" style="position:absolute;left:0;top:76px;width:358px;height:44px"><button type="button" tabindex="-1" class="tui-c tui-surface tui-button tui-button--primary tui-button--md" data-state="default"><span class="tui-truncate">訂閱電子報</span></button></div></div><div data-node="Notice" data-component="Alert" style="position:absolute;left:16px;top:1076px;width:358px;height:112px"><div class="tui-c tui-surface tui-alert tui-alert--warning" role="note"><div class="tui-alert__title tui-truncate">假期公告</div><div class="tui-alert__description">1/27～2/2 暫停出貨，2/3 起依序寄出。</div></div></div></div>
+</body>
+</html>

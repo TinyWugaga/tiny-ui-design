@@ -118,4 +118,4 @@ components:
 - [x] hidden node 不出現在 HTML 與 DESIGN.md 的 Screens 中。
 - [x] DESIGN.md 的 YAML 前置可被 YAML parser 解析，且 colors、typography、rounded、spacing、components 欄位符合規格 schema；若官方 linter 可用則通過 lint。
 - [x] DESIGN.md 章節順序符合規格；Layout 段落列出每個 group 的方向、間距與窄螢幕行為。
-- [ ] 驗證 Layout 資訊可用：把一組 desktop＋mobile artboard 的匯出結果交給 Claude Code，要求做成 responsive 頁面，產出在兩個寬度下的區塊排列與 artboard 設計一致（人工核對，記錄結果）。
+- [x] 驗證 Layout 資訊可用：把一組 desktop＋mobile artboard 的匯出結果交給 Claude Code，要求做成 responsive 頁面，產出在兩個寬度下的區塊排列與 artboard 設計一致（人工核對，記錄結果）。

@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bean Club — 手沖咖啡訂閱</title>
+<style>
+:root {
+  --color-primary: #171717;
+  --color-primary-foreground: #FAFAFA;
+  --color-secondary: #F5F5F5;
+  --color-secondary-foreground: #171717;
+  --color-background: #FFFFFF;
+  --color-surface: #FAFAFA;
+  --color-text: #0A0A0A;
+  --color-text-muted: #737373;
+  --color-border: #E5E5E5;
+  --color-warning: #D97706;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+  --text-sm: 13px;
+  --text-base: 16px;
+  --text-lg: 20px;
+
+  --page-px: 24px;
+  --page-pt: 20px;
+  --page-min-h: 1024px;
+  --section-gap: 32px;
+  --header-gap: 24px;
+  --header-to-hero: 40px;
+  --hero-h: 280px;
+  --feature-h: 200px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-size: var(--text-base);
+  line-height: 1.25;
+}
+button, input { font: inherit; color: inherit; letter-spacing: inherit; }
+
+.truncate { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.page {
+  max-width: 1440px;
+  min-height: var(--page-min-h);
+  margin: 0 auto;
+  padding: var(--page-pt) var(--page-px) 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+.header {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 480px) 1fr;
+  align-items: center;
+  column-gap: var(--header-gap);
+  height: 40px;
+}
+.header > [data-node="CTA"] { justify-self: end; }
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--color-secondary);
+  color: var(--color-secondary-foreground);
+  font-size: var(--text-base);
+  font-weight: 600;
+  text-transform: uppercase;
+  overflow: hidden;
+}
+
+.tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  height: 40px;
+  list-style: none;
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  overflow: hidden;
+}
+.tabs a {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-bottom: 2px solid transparent;
+  color: var(--color-text-muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+.tabs a[aria-current="page"] {
+  color: var(--color-text);
+  border-bottom-color: var(--color-primary);
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-primary-foreground);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  overflow: hidden;
+}
+.button:hover { background: color-mix(in oklab, var(--color-primary) 88%, var(--color-background)); }
+.button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.header .button { width: 120px; }
+
+/* Cards */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  min-width: 0;
+}
+.card--outlined { background: var(--color-background); box-shadow: none; }
+.card__title { flex: none; font-size: var(--text-lg); font-weight: 600; }
+.card__description, .alert__description {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.hero { margin-top: var(--header-to-hero); min-height: var(--hero-h); }
+
+.features {
+  display: flex;
+  align-items: stretch;
+  gap: 24px;
+  margin-top: var(--section-gap);
+}
+.features > .card { flex: 1 1 0; min-height: var(--feature-h); }
+
+/* Signup */
+.signup {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  margin-top: var(--section-gap);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 400px;
+  height: 64px;
+  font-size: var(--text-sm);
+}
+.field__label { flex: 0 1 auto; font-weight: 600; }
+.field__control {
+  flex: 1 0 auto;
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+}
+.field__control:focus-within {
+  border-color: var(--color-primary);
+  outline: 2px solid color-mix(in oklab, var(--color-primary) 30%, transparent);
+}
+.field__input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  appearance: none;
+}
+.field__input::placeholder { color: var(--color-text-muted); opacity: 1; }
+.signup .button { width: 160px; }
+
+/* Alert */
+.alert {
+  --tone: var(--color-warning);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 80px;
+  margin-top: var(--section-gap);
+  padding: 12px 16px;
+  border: 1px solid color-mix(in oklab, var(--tone) 35%, var(--color-background));
+  border-radius: var(--radius-md);
+  background: color-mix(in oklab, var(--tone) 10%, var(--color-background));
+}
+.alert__title { flex: none; font-weight: 600; color: color-mix(in oklab, var(--tone) 75%, var(--color-text)); }
+
+@media (max-width: 767px) {
+  :root {
+    --page-px: 16px;
+    --page-pt: 16px;
+    --page-min-h: 1260px;
+    --section-gap: 24px;
+    --header-gap: 16px;
+    --header-to-hero: 24px;
+    --hero-h: 240px;
+    --feature-h: 172px;
+  }
+  .header { display: flex; justify-content: space-between; }
+  .header > [data-node="Nav"] { display: none; }
+  .features { flex-direction: column; }
+  .features > .card { flex: none; }
+  .signup { flex-direction: column; align-items: stretch; gap: 12px; }
+  .field { width: auto; }
+  .signup .button { width: auto; height: 44px; }
+  .alert { min-height: 112px; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="header" data-name="Header">
+    <div class="avatar" data-node="Logo" role="img" aria-label="Bean Club"><span class="truncate">BC</span></div>
+    <nav data-node="Nav" aria-label="主要導覽">
+      <ul class="tabs">
+        <li style="display:flex"><a href="#" aria-current="page"><span class="truncate">方案</span></a></li>
+        <li style="display:flex"><a href="#"><span class="truncate">產地</span></a></li>
+        <li style="display:flex"><a href="#"><span class="truncate">常見問題</span></a></li>
+      </ul>
+    </nav>
+    <button type="button" class="button" data-node="CTA"><span class="truncate">立即訂閱</span></button>
+  </header>
+
+  <main style="display:contents">
+    <section class="card hero" data-node="Hero">
+      <h1 class="card__title truncate">手沖咖啡訂閱</h1>
+      <p class="card__description">精品咖啡豆每月寄到家，從產地到杯子不超過 14 天。</p>
+    </section>
+
+    <div class="features" data-name="Features">
+      <article class="card card--outlined" data-node="Feature 1">
+        <h2 class="card__title truncate">每月新豆</h2>
+        <p class="card__description">每月寄送兩款當季單品豆，附風味卡。</p>
+      </article>
+      <article class="card card--outlined" data-node="Feature 2">
+        <h2 class="card__title truncate">彈性暫停</h2>
+        <p class="card__description">出國或喝不完時，隨時暫停下個月的配送。</p>
+      </article>
+      <article class="card card--outlined" data-node="Feature 3">
+        <h2 class="card__title truncate">免運到府</h2>
+        <p class="card__description">台灣本島免運，週三烘焙、週四出貨。</p>
+      </article>
+    </div>
+
+    <form class="signup" data-name="Signup" onsubmit="return false">
+      <label class="field" data-node="Email">
+        <span class="field__label truncate">Email</span>
+        <span class="field__control"><input class="field__input" type="email" name="email" placeholder="you@example.com" autocomplete="email"></span>
+      </label>
+      <button type="submit" class="button" data-node="Subscribe"><span class="truncate">訂閱電子報</span></button>
+    </form>
+
+    <aside class="alert" data-node="Notice" role="note">
+      <h2 class="alert__title truncate" style="font-size:inherit">假期公告</h2>
+      <p class="alert__description">1/27～2/2 暫停出貨，2/3 起依序寄出。</p>
+    </aside>
+  </main>
+</div>
+</body>
+</html>

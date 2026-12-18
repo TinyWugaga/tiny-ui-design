@@ -1,6 +1,6 @@
 import { getComponent } from '../components/registry'
 import { resolveProps, type Props } from '../components/types'
-import { COLOR_KEYS, FONT_STACKS, type ColorKey, type ComponentNode, type LayoutHint, type Node, type Project, type StyleValue, type Theme } from '../model'
+import { COLOR_KEYS, FONT_STACKS, type Artboard, type ColorKey, type ComponentNode, type LayoutHint, type Node, type Project, type StyleValue, type Theme } from '../model'
 import { DENSITY_FACTOR, TEXT_STEPS } from '../theme/cssVars'
 import { hexToRgb, oklabToRgb, rgbToHex, rgbToOklab } from '../theme-gen/color'
 import type { ExportedArtboard } from './bundle'
@@ -224,6 +224,24 @@ function layoutTree(nodes: readonly Node[], depth: number): string[] {
   return out
 }
 
+const visibleNames = (a: Artboard) => new Set([...visibleNodes(a.nodes)].map((n) => n.name))
+
+/** Same-named elements across a page's artboards are one element; say which ones a narrower breakpoint drops. */
+function breakpointMapping(boards: Artboard[]): string[] {
+  if (boards.length < 2) return []
+  const sorted = boards.toSorted((a, b) => b.width - a.width)
+  const out = ['', `本頁有 ${sorted.length} 個斷點的畫板：${sorted.map((a) => `${md(a.name)}（${a.width}px）`).join('、')}。不同畫板中名稱相同的元素是同一個元素，實作時只寫一份，用 media query 切換排列。`]
+  const widest = visibleNames(sorted[0]!)
+  for (const a of sorted.slice(1)) {
+    const names = visibleNames(a)
+    const hidden = [...widest].filter((n) => !names.has(n))
+    const added = [...names].filter((n) => !widest.has(n))
+    if (hidden.length) out.push(`- ${md(a.name)}（${a.width}px）隱藏：${hidden.map(md).join('、')}`)
+    if (added.length) out.push(`- ${md(a.name)}（${a.width}px）才出現：${added.map(md).join('、')}`)
+  }
+  return out
+}
+
 function layoutSection(theme: Theme, artboards: ExportedArtboard[]): string {
   const { step, space } = scale(theme)
   const widths = [...new Map(artboards.map(({ artboard: a }) => [`${a.breakpoint}-${a.width}`, a])).values()].toSorted((a, b) => b.width - a.width)
@@ -249,6 +267,7 @@ function layoutSection(theme: Theme, artboards: ExportedArtboard[]): string {
     if (p.id !== page) {
       page = p.id
       out.push('', `#### ${md(p.name)}`)
+      out.push(...breakpointMapping(artboards.filter((x) => x.page.id === p.id).map((x) => x.artboard)))
     }
     out.push('', `${md(a.name)}（${a.breakpoint}，${a.width}×${a.height}，\`@${path}\`）：`, '')
     const tree = layoutTree(a.nodes, 0)

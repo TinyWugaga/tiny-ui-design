@@ -63,6 +63,9 @@ describe('DESIGN.md', () => {
     expect(doc).toContain('- desktop：1440px')
     expect(doc).toContain('- mobile：390px')
     expect(doc).not.toContain('Secret')
+    expect(doc).toContain('不同畫板中名稱相同的元素是同一個元素')
+    expect(doc).toContain('- Mobile（390px）隱藏：Header、Logo、Login、Promo、Sale')
+    expect(doc).toContain('- Mobile（390px）才出現：Login m')
     expect(doc).toContain('`@home/desktop-1440.html`')
   })
 

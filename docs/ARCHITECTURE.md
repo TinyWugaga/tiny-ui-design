@@ -4,47 +4,101 @@
 
 ## 概觀
 
-Tiny UI Design 是單人使用的前端 SPA，用 React + Vite 打造（ADR-001）。Theme 是一組 token（顏色、圓角、陰影、字型、間距），`themeToCssVars` 把它轉成 `--tui-*` CSS variables，畫布與匯出共用同一份轉換結果。專案文件（Project → Page → Artboard → Node）與 Theme 都以 zod schema 定義，存檔與匯入時以 schema 驗證（SPEC-001）。
+Tiny UI Design 是單人使用的前端 SPA，用 React + Vite 打造（ADR-001）。流程分成三段：
 
-平台相關能力（儲存、AI、下載）藏在 `Platform` 介面後面，打包時依 Vite mode 選擇實作：預設 mode 打包本機版，用 IndexedDB 儲存；`artifact` mode 打包成單一 HTML，不含 IndexedDB 程式碼（ADR-003）。AI 分析圖片的路線是本機以 `claude -p` 讀圖並回傳 structured output，已由 T-001 實測可行（ADR-002、SPEC-004）。
+1. 從參考圖片產生 theme：本機取色後交給 Claude Code CLI 判斷色彩角色與風格（ADR-002、SPEC-004）。
+2. 在畫布上用 12 個預設元件排版：元件樣式全部由 theme token 決定（SPEC-002、SPEC-003）。
+3. 匯出：每個 artboard 輸出一個 HTML，加上一份 DESIGN.md，打包成 zip（SPEC-005）。
 
-目前狀態：T-002 已完成，模型、theme 轉換與 platform 骨架已實作，首頁只顯示 Neutral theme 的 CSS variables 色票。元件庫、編輯器、圖片轉 theme 與匯出尚未實作。
+Theme 是一組 token（顏色、圓角、陰影、字型、間距），`themeToCssVars` 把它轉成 `--tui-*` CSS variables。畫布、元件庫頁與匯出 HTML 共用同一份轉換與同一份元件 CSS，所以畫面一致。專案文件（Project → Page → Artboard → Node）與 Theme 都以 zod schema 定義，存檔、匯入時用 schema 驗證（SPEC-001）。
+
+平台相關能力（儲存、AI、下載）藏在 `Platform` 介面後面，打包時依 Vite mode 選擇實作（ADR-003）：
+
+- 本機版：IndexedDB 儲存。AI 透過 dev server 上的 CLI 橋接（`bridge/`）呼叫 `claude -p`。
+- artifact 版：單一 HTML，不含 IndexedDB 與橋接程式碼。
 
 ## 主要元件
 
 ```mermaid
 flowchart LR
-  App[App 首頁] --> Theme[theme：themeToCssVars／Neutral]
-  App --> Platform[platform：Platform ports]
-  Theme --> Model[model：zod schema]
-  Platform --> Model
-  Platform -->|預設 mode| Local[platform/local：idb]
-  Platform -->|artifact mode| Artifact[platform/artifact：記憶體 stub]
+  Pages[pages：專案列表／編輯器／元件庫] --> Editor[editor：畫布、面板、指令]
+  Pages --> Export[export：HTML、DESIGN.md、zip]
+  Editor --> Store[store：zustand、undo／redo、autosave]
+  Editor --> Components[components：12 個元件與 CSS]
+  Editor --> ThemeGen[theme-gen：取色、AI 分析、預覽]
+  Export --> Components
+  Components --> Theme[theme：themeToCssVars]
+  Store --> Model[model：zod schema]
+  Theme --> Model
+  ThemeGen --> Platform[platform：Platform ports]
+  Store --> Platform
+  Export --> Platform
+  Platform -->|本機版| Local[platform/local：IndexedDB、cliAi]
+  Platform -->|artifact 版| Artifact[platform/artifact：stub]
+  Local -->|HTTP| Bridge[bridge：Vite 中介層]
+  Bridge -->|spawn| Claude[claude -p]
 ```
 
 | 元件 | 職責 | 相關卡片 |
 | --- | --- | --- |
-| `src/model` | Project、Page、Artboard、Node、Theme、StyleValue、LayoutHint 的 zod schema 與型別，`FONT_STACKS` | SPEC-001、T-002 |
-| `src/theme` | Neutral 預設 theme、`themeToCssVars`（色彩、圓角、陰影、字型、字級、間距） | SPEC-001、T-002 |
-| `src/platform` | `StoragePort`／`AiPort`／`DownloadPort` 介面；`#platform-impl` alias 在打包時指到 local 或 artifact | ADR-003、T-002 |
-| `src/platform/local` | IndexedDB 儲存（資料庫 `tiny-ui-design`）；AI 為 stub，待 T-015 接 CLI 橋接 | ADR-003、T-015 |
-| `src/platform/artifact` | 記憶體儲存與 AI stub，供單一 HTML 版打包 | ADR-003 |
+| `src/model` | Project、Page、Artboard、Node、Theme、LayoutHint 的 zod schema；群組正規化；專案與 theme 的 JSON 匯入匯出 | SPEC-001、T-002、T-010、T-012 |
+| `src/theme` | Neutral 預設 theme、`themeToCssVars` | SPEC-001、T-002 |
+| `src/components` | 12 個元件的 `Render`、props 定義與 CSS（`.tui-c`、`--tui-c-*` 覆寫） | SPEC-002、T-003～T-005 |
+| `src/store` | zustand 編輯器狀態、合併式 undo／redo、autosave | SPEC-003、T-006 |
+| `src/editor` | 畫布（平移縮放、拖放、吸附、縮放把手）、圖層與屬性面板、快捷鍵與指令、theme 編輯 | SPEC-003、T-007～T-013 |
+| `src/theme-gen` | 圖片前處理、OKLab k-means 取色、只取色 fallback、AI prompt 與 schema、預覽對話框 | SPEC-004、T-014、T-015 |
+| `bridge/` | dev server 中介層：來源檢查、暫存圖片、spawn `claude -p`、逾時與取消 | SPEC-004、T-015 |
+| `src/export` | 靜態 HTML（`renderToStaticMarkup`）、DESIGN.md 產生器、slug 與 zip 打包、匯出對話框 | SPEC-005、T-016、T-017 |
+| `src/platform` | `StoragePort`、`AiPort`、`DownloadPort`；`#platform-impl` alias 在打包時指到 local 或 artifact | ADR-003 |
+
+圖片轉 theme 的資料流：
+
+```mermaid
+sequenceDiagram
+  participant UI as ThemeFromImageDialog
+  participant TG as theme-gen
+  participant AI as cliAi（AiPort）
+  participant BR as bridge
+  participant CLI as claude -p
+  UI->>TG: 上傳圖片
+  TG->>TG: 縮圖、取色（palette）
+  TG->>AI: analyzeTheme（圖片、palette、AbortSignal）
+  AI->>BR: POST /api/analyze-theme
+  BR->>CLI: 暫存圖片 + prompt + JSON Schema
+  CLI-->>BR: structured_output
+  BR-->>AI: output（或錯誤碼）
+  AI-->>TG: ThemeDraft 原始資料
+  TG->>TG: zod 驗證；失敗時改用只取色
+  TG-->>UI: 預覽、對比警告、套用
+```
 
 ## 專案結構
 
 ```nodit-tree
 src/                  瀏覽器端程式
-  main.tsx            進入點
-  App.tsx             暫時的首頁：Neutral theme 色票與 platform 狀態
-  model/              zod schema、型別、FONT_STACKS，SPEC-001
-  theme/              Neutral theme、themeToCssVars 與 snapshot 測試
+  main.tsx            進入點與 hash 路由
+  pages/              專案列表、編輯器、元件庫頁
+  model/              zod schema、群組、JSON 匯入匯出，SPEC-001
+  theme/              Neutral theme、themeToCssVars
+  components/         12 個元件與 CSS，SPEC-002
+    library/          各元件的 Render 與 CSS
+  store/              編輯器狀態、undo／redo、autosave，SPEC-003
+  editor/             畫布、面板、吸附、指令，SPEC-003
+    canvas/           畫布、選取框、拖曳
+    panels/           元件、圖層、屬性、Theme 面板
+  theme-gen/          圖片轉 theme，SPEC-004
+  export/             HTML、DESIGN.md、zip，SPEC-005
   platform/           Platform ports 與兩套實作，ADR-003
-    local/            本機版：IndexedDB
-    artifact/         artifact 版：stub
-scripts/              一次性腳本
+    local/            IndexedDB、cliAi
+    artifact/         artifact 版 stub
+bridge/               dev server 的 claude -p 橋接，T-015
+  fixtures/           假 claude 指令與 stdout 樣本
+scripts/              spike 與驗證用腳本
   spike-cli.mjs       T-001 的 claude -p 讀圖 spike
-vite.config.ts        依 mode 切換 #platform-impl，artifact mode 加 singlefile
-docs/                 需求、ADR、Spec、Task 卡片與本文件
+  t018-sample.ts      T-018 的 desktop＋mobile 範例專案
+vite.config.ts        依 mode 切換實作；本機版掛 bridge，artifact 版用 singlefile
+docs/                 需求、ADR、Spec、Task、證據與本文件
+  evidence/           驗證留存（T-018 的 AI 產出與截圖）
 ```
 
 ## 相關決策
