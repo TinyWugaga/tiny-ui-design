@@ -63,7 +63,8 @@ export function UndoRedo() {
 }
 
 export function EditorPage({ projectId }: { projectId: string }) {
-  const [status, setStatus] = useState<'loading' | 'ready' | 'missing'>('loading')
+  const [status, setStatus] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading')
+  const [loadError, setLoadError] = useState('')
   const name = useEditor((s) => s.doc?.name)
   const [exporting, setExporting] = useState(false)
 
@@ -76,6 +77,10 @@ export function EditorPage({ projectId }: { projectId: string }) {
       useEditor.getState().loadProject(p)
       stop = startAutosave(useEditor, platform.storage)
       setStatus('ready')
+    }, (e: unknown) => {
+      if (!alive) return
+      setLoadError(e instanceof Error ? e.message : String(e))
+      setStatus('error')
     })
     return () => {
       alive = false
@@ -96,6 +101,7 @@ export function EditorPage({ projectId }: { projectId: string }) {
   )
 
   if (status === 'missing') return <p className="p-6 text-sm">找不到專案。<a className="underline" href="#/">回專案列表</a></p>
+  if (status === 'error') return <p className="p-6 text-sm text-red-600" data-testid="load-error">讀取專案失敗：{loadError}。<a className="underline" href="#/">回專案列表</a></p>
   if (status === 'loading') return <p className="p-6 text-sm text-zinc-500">讀取中…</p>
 
   return (

@@ -4,6 +4,8 @@ import { pickFile } from '../editor/files'
 import { platform } from '../platform'
 import { createProject } from '../store/factory'
 
+const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e))
+
 export function ProjectListPage() {
   const [projects, setProjects] = useState<ProjectMeta[] | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -12,8 +14,11 @@ export function ProjectListPage() {
   const refresh = useCallback(() => {
     platform.storage
       .listProjects()
-      .then((list) => setProjects([...list].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))))
-      .catch((e: unknown) => setError(String(e)))
+      .then((list) => {
+        setError(null)
+        setProjects([...list].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)))
+      })
+      .catch((e: unknown) => setError(`讀取專案失敗：${errorText(e)}`))
   }, [])
   useEffect(refresh, [refresh])
 
@@ -21,7 +26,11 @@ export function ProjectListPage() {
     const name = window.prompt('專案名稱', '未命名專案')?.trim()
     if (!name) return
     const p = createProject(name)
-    await platform.storage.saveProject(p)
+    try {
+      await platform.storage.saveProject(p)
+    } catch (e) {
+      return setError(`建立專案失敗：${errorText(e)}`)
+    }
     window.location.hash = `#/p/${p.id}`
   }
 
@@ -31,13 +40,21 @@ export function ProjectListPage() {
     const r = parseProjectJson(await file.text())
     if (!r.ok) return setImportError(`匯入「${file.name}」失敗：${r.error}`)
     setImportError(null)
-    await platform.storage.saveProject(r.value)
+    try {
+      await platform.storage.saveProject(r.value)
+    } catch (e) {
+      return setImportError(`匯入「${file.name}」失敗：${errorText(e)}`)
+    }
     refresh()
   }
 
   const remove = async (p: ProjectMeta) => {
     if (!window.confirm(`刪除「${p.name}」？此動作無法復原。`)) return
-    await platform.storage.deleteProject(p.id)
+    try {
+      await platform.storage.deleteProject(p.id)
+    } catch (e) {
+      return setError(`刪除失敗：${errorText(e)}`)
+    }
     refresh()
   }
 
@@ -54,7 +71,7 @@ export function ProjectListPage() {
         </button>
       </header>
       <main className="mx-auto max-w-3xl p-6">
-        {error && <p className="text-sm text-red-600">讀取專案失敗：{error}</p>}
+        {error && <p className="mb-3 text-sm text-red-600" data-testid="storage-error">{error}</p>}
         {importError && <p className="mb-3 text-sm text-red-600" data-testid="import-error">{importError}</p>}
         {projects === null && !error && <p className="text-sm text-zinc-500">讀取中…</p>}
         {projects?.length === 0 && <p className="text-sm text-zinc-500">還沒有專案，按右上角「新增專案」開始。</p>}

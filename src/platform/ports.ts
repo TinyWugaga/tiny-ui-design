@@ -14,6 +14,18 @@ export interface AiPort {
   analyzeTheme(input: { images: Blob[]; palette: PaletteEntry[] }, signal: AbortSignal): Promise<unknown>
 }
 
+export type StorageErrorCode = 'UNAVAILABLE' | 'NOT_CONFIRMED' | 'TIMEOUT' | 'TOO_LARGE' | 'QUOTA' | 'RATE_LIMITED' | 'CORRUPT' | 'INVALID' | 'UNKNOWN'
+
+/** Error thrown by StoragePort implementations; `message` is shown to the user as is. */
+export class StorageError extends Error {
+  constructor(
+    readonly code: StorageErrorCode,
+    message: string,
+  ) {
+    super(message)
+  }
+}
+
 export interface DownloadPort {
   save(filename: string, blob: Blob): Promise<void>
 }
