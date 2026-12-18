@@ -2,12 +2,21 @@ import { COMPONENTS } from '../../components/registry'
 import { COMPONENT_TYPES } from '../../model'
 import { addArtboard, addComponent } from '../actions'
 import { DND_MIME } from '../canvas/CanvasViewport'
+import { promptDialog } from '../../ui/dialogs'
+
+const SIZE = /^(\d+)\s*[x×*]\s*(\d+)$/i
 
 export function ComponentPanel() {
-  const onAddArtboard = (value: string) => {
+  const onAddArtboard = async (value: string) => {
     if (value === 'custom') {
-      const input = window.prompt('自訂尺寸（寬×高）', '1280×800')
-      const m = input?.match(/(\d+)\s*[x×*]\s*(\d+)/i)
+      const input = await promptDialog({
+        title: '自訂畫板尺寸',
+        label: '寬×高（px）',
+        defaultValue: '1280×800',
+        confirmLabel: '新增',
+        validate: (v) => (SIZE.test(v) ? null : '請輸入「寬×高」，例如 1280×800'),
+      })
+      const m = input?.match(SIZE)
       if (m) addArtboard({ width: Math.max(1, Number(m[1])), height: Math.max(1, Number(m[2])) })
     } else if (value === 'desktop' || value === 'tablet' || value === 'mobile') addArtboard(value)
   }
@@ -22,7 +31,7 @@ export function ComponentPanel() {
             ['mobile', 'Mobile'],
             ['custom', '自訂…'],
           ].map(([v, label]) => (
-            <button key={v} type="button" data-artboard-preset={v} className="rounded border border-zinc-200 px-2 py-1 text-xs hover:bg-zinc-50" onClick={() => onAddArtboard(v!)}>
+            <button key={v} type="button" data-artboard-preset={v} className="rounded border border-zinc-200 px-2 py-1 text-xs hover:bg-zinc-50" onClick={() => void onAddArtboard(v!)}>
               {label}
             </button>
           ))}

@@ -6,6 +6,7 @@ import { addTheme, canDeleteTheme, deleteTheme, duplicateTheme, editTheme, setAc
 import { activeTheme } from '../tree'
 import { ThemeFromImageDialog } from '../../theme-gen/ThemeFromImageDialog'
 import { NumberField, Row, Section, SelectField, TextField } from './fields'
+import { confirmDialog } from '../../ui/dialogs'
 
 const FONT_LABELS: Record<FontStackId, string> = {
   'system-sans': '系統無襯線',
@@ -136,7 +137,7 @@ export function ThemePanel() {
                 className="px-1 text-zinc-400 hover:text-red-600 disabled:opacity-30"
                 title={canDeleteTheme(doc, t.id) ? '刪除' : '預設 theme 不可刪除'}
                 disabled={!canDeleteTheme(doc, t.id)}
-                onClick={() => window.confirm(`刪除 theme「${t.name}」？`) && deleteTheme(t.id)}
+                onClick={() => void confirmDialog({ title: `刪除 theme「${t.name}」？`, danger: true }).then((ok) => ok && deleteTheme(t.id))}
               >
                 ✕
               </button>

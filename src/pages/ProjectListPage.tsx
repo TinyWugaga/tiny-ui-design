@@ -3,6 +3,7 @@ import { parseProjectJson, type ProjectMeta } from '../model'
 import { pickFile } from '../editor/files'
 import { platform } from '../platform'
 import { createProject } from '../store/factory'
+import { confirmDialog, promptDialog } from '../ui/dialogs'
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
@@ -23,7 +24,7 @@ export function ProjectListPage() {
   useEffect(refresh, [refresh])
 
   const create = async () => {
-    const name = window.prompt('專案名稱', '未命名專案')?.trim()
+    const name = await promptDialog({ title: '新增專案', label: '專案名稱', defaultValue: '未命名專案', confirmLabel: '建立' })
     if (!name) return
     const p = createProject(name)
     try {
@@ -49,7 +50,7 @@ export function ProjectListPage() {
   }
 
   const remove = async (p: ProjectMeta) => {
-    if (!window.confirm(`刪除「${p.name}」？此動作無法復原。`)) return
+    if (!(await confirmDialog({ title: `刪除「${p.name}」？`, message: '此動作無法復原。', danger: true }))) return
     try {
       await platform.storage.deleteProject(p.id)
     } catch (e) {
