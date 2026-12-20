@@ -5,6 +5,7 @@ import { startAutosave } from '../store/autosave'
 import { useEditor } from '../store/editor'
 import { createPage } from '../store/factory'
 import { Workspace } from '../editor/Workspace'
+import { DiagnosticsDialog } from '../diagnostics/DiagnosticsDialog'
 import { downloadText } from '../editor/files'
 import { projectFilename, serialize } from '../model'
 import { ExportDialog } from '../export/ExportDialog'
@@ -67,6 +68,7 @@ export function EditorPage({ projectId }: { projectId: string }) {
   const [loadError, setLoadError] = useState('')
   const name = useEditor((s) => s.doc?.name)
   const [exporting, setExporting] = useState(false)
+  const [diagnosing, setDiagnosing] = useState(false)
 
   useEffect(() => {
     let alive = true
@@ -134,6 +136,10 @@ export function EditorPage({ projectId }: { projectId: string }) {
       </div>
       <footer className="flex items-center gap-3 border-t border-zinc-200 bg-white px-3 py-1 text-xs">
         <SaveIndicator />
+        <button type="button" data-testid="open-diagnostics" className="text-zinc-500 hover:text-zinc-900" onClick={() => setDiagnosing(true)}>
+          診斷資訊
+        </button>
+        {diagnosing && <DiagnosticsDialog onClose={() => setDiagnosing(false)} />}
         <div className="ml-auto">
           <ZoomControls />
         </div>

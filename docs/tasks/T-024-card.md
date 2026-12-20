@@ -2,7 +2,7 @@
 id: T-024
 type: task
 title: 診斷資訊：錯誤記錄、複製與送出
-status: todo
+status: doing
 priority: medium
 assignee: claude
 milestone: MS-01

@@ -42,10 +42,27 @@ export interface DownloadPort {
   save(filename: string, blob: Blob): Promise<void>
 }
 
+export interface Capabilities {
+  db: boolean
+  user: boolean
+  sample: boolean
+  downloads: boolean
+  sampleImages: boolean
+}
+
+/** What the running build can do, for diagnostics (SPEC-006). */
+export interface EnvPort {
+  target: 'local' | 'artifact'
+  capabilities(): Promise<Capabilities>
+  /** Stores the latest diagnostics where the artifact owner can read them; null where there is no such place. */
+  sendDiagnostics: ((diagnostics: Record<string, unknown>) => Promise<void>) | null
+}
+
 export interface Platform {
   storage: StoragePort
   ai: AiPort
   download: DownloadPort
+  env: EnvPort
 }
 
 export type AiErrorCode = 'FORBIDDEN' | 'BAD_REQUEST' | 'CLAUDE_NOT_FOUND' | 'TIMEOUT' | 'CANCELLED' | 'CLI_ERROR' | 'INVALID_OUTPUT' | 'BRIDGE_DOWN' | 'RATE_LIMITED' | 'UNKNOWN'

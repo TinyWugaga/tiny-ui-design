@@ -15,6 +15,7 @@ export default defineConfig(({ mode }) => {
         '#platform-impl': fileURLToPath(new URL(`./src/platform/${target}/index.ts`, import.meta.url)),
       },
     },
+    define: { __BUILT_AT__: JSON.stringify(new Date().toISOString()) },
     server: { host: '127.0.0.1' },
     test: { css: true },
   }

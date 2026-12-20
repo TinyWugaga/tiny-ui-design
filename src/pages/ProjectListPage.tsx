@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { parseProjectJson, type ProjectMeta } from '../model'
 import { pickFile } from '../editor/files'
 import { platform } from '../platform'
+import { DiagnosticsDialog } from '../diagnostics/DiagnosticsDialog'
 import { createProject } from '../store/factory'
 import { confirmDialog, promptDialog } from '../ui/dialogs'
 
@@ -11,6 +12,7 @@ export function ProjectListPage() {
   const [projects, setProjects] = useState<ProjectMeta[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [importError, setImportError] = useState<string | null>(null)
+  const [diagnosing, setDiagnosing] = useState(false)
 
   const refresh = useCallback(() => {
     platform.storage
@@ -64,6 +66,10 @@ export function ProjectListPage() {
       <header className="flex items-center gap-4 border-b border-zinc-200 bg-white px-6 py-3">
         <h1 className="text-base font-semibold">Tiny UI Design</h1>
         <a href="#/library" className="text-sm text-zinc-500 hover:text-zinc-900">元件庫</a>
+        <button type="button" data-testid="open-diagnostics" className="text-sm text-zinc-500 hover:text-zinc-900" onClick={() => setDiagnosing(true)}>
+          診斷資訊
+        </button>
+        {diagnosing && <DiagnosticsDialog onClose={() => setDiagnosing(false)} />}
         <button type="button" data-testid="import-project" className="ml-auto rounded-md border border-zinc-300 px-3 py-1.5 text-sm hover:bg-zinc-100" onClick={importProject}>
           匯入 JSON…
         </button>
