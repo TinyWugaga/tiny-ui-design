@@ -2,7 +2,7 @@
 id: T-024
 type: task
 title: 診斷資訊：錯誤記錄、複製與送出
-status: doing
+status: done
 priority: medium
 assignee: claude
 milestone: MS-01
@@ -26,3 +26,13 @@ depends: [T-020, T-021, T-022]
 
 - 單元測試：三個 port 失敗時都會留下記錄；超過 50 筆時丟掉最舊的；診斷 JSON 不含節點的 props、文字或 theme 色值。
 - artifact 實測：觸發一個錯誤（例如在分析時取消），按「送給 Claude 檢查」之後，Claude 用 `db_list`（collection `diagnostics`）讀得到那筆錯誤；以 `asLevel: "interact"` 讀不到別人的診斷。
+
+## 實作紀錄
+
+- 程式在 b2fb516：`src/diagnostics/`（errorLog、diagnostics、DiagnosticsDialog）、`EnvPort`、`platform/index.ts` 用 `withErrorLog` 包住實作。
+- 與描述的差異：入口放在專案列表的標題列與編輯器左下角（專案沒有設定選單）；`sample.limits()` 只記錄 `sampleImages`（能不能送圖）；`CANCELLED`、`DECLINED`、`AbortError` 不記錄，所以「在分析時取消」不會留下錯誤。
+- 驗證（2026-12-20）：
+  - src 209 項測試、`tsc`、兩種 build 通過；本機版產物不含送出診斷的程式。
+  - 本機瀏覽器：故意觸發 AI 的 `BAD_REQUEST`，錯誤記錄與 `localStorage` 各 1 筆，對話框 JSON 不含專案名稱。
+  - artifact 實測：使用者送出後，`db_list diagnostics` 讀到 `diagnostics/u_Rjf8…`，`target: artifact`、四個 capability 都是 true、專案統計正確。這份的 `errors` 是空的（artifact 裡沒有方便觸發、又會被記錄的錯誤），錯誤寫入路徑由單元測試與本機實測涵蓋。
+  - 以 `asLevel: "interact"` 列出時，只看到 `db_whoami` 回報的自己那份；沒有第二個帳號，無法實際驗證讀不到別人的診斷，這點依賴 `db_rules_get` 確認過的 rules（`diagnostics` 為 owner、`diagnostics/{self}` 為 interact）。

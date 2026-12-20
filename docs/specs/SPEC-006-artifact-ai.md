@@ -156,7 +156,7 @@ interface Diagnostics {
 - [x] artifact 版 `DownloadPort` 的單元測試涵蓋成功、`DECLINED`、`UNSUPPORTED_TYPE`、`RATE_LIMITED`、`UNAVAILABLE`、未知錯誤碼、不重試（T-022）。
 - [x] 在 artifact 下載匯出 zip，解壓後的檔案與本機版匯出相同；匯出專案 JSON 也能下載（T-022）。
 - [x] 錯誤記錄的單元測試：三個 port 失敗都會記錄、超過 50 筆丟掉最舊、`DECLINED`／`CANCELLED` 不記錄；診斷 JSON 不含 props、文字、theme 色值與專案名稱（T-024）。
-- [ ] 在 artifact 觸發一個錯誤後按「送給 Claude 檢查」，Claude 用 `db_list`（collection `diagnostics`）讀得到；以 `asLevel: "interact"` 讀不到別人的診斷（T-024）。
+- [x] 在 artifact 觸發一個錯誤後按「送給 Claude 檢查」，Claude 用 `db_list`（collection `diagnostics`）讀得到；以 `asLevel: "interact"` 讀不到別人的診斷（T-024）。實測讀得到使用者送出的診斷（errors 為空）；跨帳號隔離沒有第二個帳號可驗，依 rules 判斷。
 - [ ] `build:artifact` 產物不含 bridge 與 local platform 的程式碼，`build:local` 不含 artifact platform 的程式碼；記錄 artifact 產物體積（T-023）。
 - [ ] 本機版與 artifact 版互相匯入匯出專案 JSON，內容一致（T-023）。
 - [ ] capability 宣告與上方「capability 宣告」一致（T-023）。
