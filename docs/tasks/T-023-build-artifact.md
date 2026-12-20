@@ -2,7 +2,7 @@
 id: T-023
 type: task
 title: build:artifact 發布與端到端驗收
-status: todo
+status: done
 priority: medium
 assignee: claude
 milestone: MS-01
@@ -24,3 +24,14 @@ depends: [T-020, T-021, T-022, T-024]
 - 更新 `docs/ARCHITECTURE.md`：artifact platform 的實作與 capability。
 
 完成條件：上述每一步都有截圖或紀錄放在 `docs/evidence/T-023/`；MS-01 的完成條件逐條勾選。
+
+## 實作紀錄
+
+- 程式沒有改動，產物與 b2fb516 相同；artifact 沿用 version 1797764343-1b1c（線上檔案與這次 build 只差 `__BUILT_AT__`）。
+- 檢查與紀錄都在 `docs/evidence/T-023/README.md`：產物內容與體積、capability 宣告、JSON 互導（附 `compare.mjs` 與兩份 JSON）、端到端流程。
+- 與描述的差異：
+  - 本機版的匯出 JSON 用本機版的 `serialize` 直接產生，沒有經過下載按鈕；下載按鈕本身在 T-022 驗過。
+  - 端到端流程沒有截圖，以使用者回報與下載到的 zip 為紀錄。
+  - 診斷一項沿用 T-024 的實測（送出的診斷 errors 為空）。
+- `docs/ARCHITECTURE.md` 已補上 artifact platform、diagnostics、頁內對話框與 ADR-004。
+- MS-01 的「zip 被拒時逐檔下載」改成「告知並停止」，與 SPEC-006、T-022 一致。

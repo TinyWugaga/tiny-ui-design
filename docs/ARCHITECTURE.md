@@ -15,7 +15,9 @@ Theme 是一組 token（顏色、圓角、陰影、字型、間距），`themeTo
 平台相關能力（儲存、AI、下載）藏在 `Platform` 介面後面，打包時依 Vite mode 選擇實作（ADR-003）：
 
 - 本機版：IndexedDB 儲存。AI 透過 dev server 上的 CLI 橋接（`bridge/`）呼叫 `claude -p`。
-- artifact 版：單一 HTML，不含 IndexedDB 與橋接程式碼。
+- artifact 版：單一 HTML，不含 IndexedDB 與橋接程式碼。儲存用 artifact 的 `db`（每個 artboard 一份文件，ADR-004），AI 用 `sample`，下載用 `downloads`；宣告的 capability 為 `db`（含 diagnostics rules）、`user`、`sample`（`images: true`）、`downloads`（SPEC-006）。
+
+兩版都會把 port 的失敗記進錯誤記錄（`localStorage`，最近 50 筆）。使用者可從「診斷資訊」複製環境、專案統計與錯誤記錄；artifact 版還能寫到 `diagnostics/<uid>` 讓擁有者讀取（SPEC-006、T-024）。
 
 ## 主要元件
 
@@ -34,7 +36,9 @@ flowchart LR
   Store --> Platform
   Export --> Platform
   Platform -->|本機版| Local[platform/local：IndexedDB、cliAi]
-  Platform -->|artifact 版| Artifact[platform/artifact：stub]
+  Platform -->|artifact 版| Artifact[platform/artifact：db、sample、downloads]
+  Platform --> Diag[diagnostics：錯誤記錄、診斷資訊]
+  Artifact -->|window.claude.use| Runtime[artifact runtime]
   Local -->|HTTP| Bridge[bridge：Vite 中介層]
   Bridge -->|spawn| Claude[claude -p]
 ```
@@ -49,7 +53,9 @@ flowchart LR
 | `src/theme-gen` | 圖片前處理、OKLab k-means 取色、只取色 fallback、AI prompt 與 schema、預覽對話框 | SPEC-004、T-014、T-015 |
 | `bridge/` | dev server 中介層：來源檢查、暫存圖片、spawn `claude -p`、逾時與取消 | SPEC-004、T-015 |
 | `src/export` | 靜態 HTML（`renderToStaticMarkup`）、DESIGN.md 產生器、slug 與 zip 打包、匯出對話框 | SPEC-005、T-016、T-017 |
-| `src/platform` | `StoragePort`、`AiPort`、`DownloadPort`；`#platform-impl` alias 在打包時指到 local 或 artifact | ADR-003 |
+| `src/platform` | `StoragePort`、`AiPort`、`DownloadPort`、`EnvPort`；`#platform-impl` alias 在打包時指到 local 或 artifact；`platform/index.ts` 用錯誤記錄包住實作 | ADR-003、ADR-004、SPEC-006、T-020～T-022 |
+| `src/diagnostics` | port 錯誤的 ring buffer、診斷 JSON（不含設計內容）、診斷對話框 | SPEC-006、T-024 |
+| `src/ui` | 頁內對話框（取代 `window.prompt`／`confirm`／`alert`，artifact sandbox 不支援） | SPEC-006、T-025 |
 
 圖片轉 theme 的資料流：
 
@@ -90,7 +96,9 @@ src/                  瀏覽器端程式
   export/             HTML、DESIGN.md、zip，SPEC-005
   platform/           Platform ports 與兩套實作，ADR-003
     local/            IndexedDB、cliAi
-    artifact/         artifact 版 stub
+    artifact/         db 儲存、sample AI、downloads、EnvPort，SPEC-006
+  diagnostics/        錯誤記錄與診斷資訊，T-024
+  ui/                 頁內對話框，T-025
 bridge/               dev server 的 claude -p 橋接，T-015
   fixtures/           假 claude 指令與 stdout 樣本
 scripts/              spike 與驗證用腳本
@@ -98,7 +106,7 @@ scripts/              spike 與驗證用腳本
   t018-sample.ts      T-018 的 desktop＋mobile 範例專案
 vite.config.ts        依 mode 切換實作；本機版掛 bridge，artifact 版用 singlefile
 docs/                 需求、ADR、Spec、Task、證據與本文件
-  evidence/           驗證留存（T-018 的 AI 產出與截圖）
+  evidence/           驗證留存（T-018 的 AI 產出與截圖、T-023 的端到端紀錄）
 ```
 
 ## 相關決策
@@ -106,3 +114,4 @@ docs/                 需求、ADR、Spec、Task、證據與本文件
 - ADR-001：React + DOM 渲染畫布，元件用純 CSS + `--tui-*` CSS variables，Tailwind 只用在編輯器外框。
 - ADR-002：圖片轉 theme 採本機取色 + Claude 判斷色彩角色與風格，本機走 Claude Code CLI。
 - ADR-003：以 `Platform` 介面與 Vite build mode 切換本機版與 artifact 版實作。
+- ADR-004：artifact 版把專案 meta 與每個 artboard 分成不同的 db 文件，路徑在 `data/users/<uid>/` 底下。
