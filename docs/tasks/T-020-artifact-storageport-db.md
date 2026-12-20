@@ -6,7 +6,7 @@ status: done
 priority: high
 assignee: claude
 milestone: MS-01
-implements: [ADR-003, ADR-004]
+implements: [ADR-003, ADR-004, SPEC-006]
 depends: [T-019, T-025]
 ---
 

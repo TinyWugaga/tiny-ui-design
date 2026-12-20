@@ -6,13 +6,13 @@ status: todo
 priority: medium
 assignee: claude
 milestone: MS-01
-implements: [ADR-003]
+implements: [ADR-003, SPEC-006]
 depends: [T-019]
 ---
 
 ## Description
 
-用 artifact 的 `downloads` capability 實作 `DownloadPort`，取代目前直接用 `anchorDownload` 的做法（artifact 的 iframe 裡用 `<a download>` 不一定有效）。
+依 SPEC-006 的「DownloadPort（downloads）」，用 artifact 的 `downloads` capability 實作 `DownloadPort`，取代目前直接用 `anchorDownload` 的做法（artifact 的 iframe 裡用 `<a download>` 不一定有效）。
 
 預定做法：
 

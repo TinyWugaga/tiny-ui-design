@@ -22,7 +22,7 @@ adr_rev:
 
 不涵蓋：
 
-- artifact 版 `AiPort`（`sample` capability，後續里程碑）。
+- artifact 版 `AiPort`（`sample` capability），見 SPEC-006。
 - API key 路徑、web font、dark mode。
 
 ## Design
@@ -97,7 +97,7 @@ flowchart LR
 7. 解析 stdout 的 JSON（單一物件）：`is_error` 為 `true` 或 `subtype` 不是 `success` 時回 `CLI_ERROR`；否則取 **`structured_output`**（已是物件，不必再 parse）；不是物件時回 `INVALID_OUTPUT`。橋接只轉送，ThemeDraft 的 zod 驗證由前端 `analyzeImages()` 負責，失敗時前端以 `INVALID_OUTPUT` 顯示並改用只取色。`result` 欄位是同一份內容的 JSON 字串，不使用。
 8. 刪除暫存資料夾後才送出回應（成功或失敗都一樣）。
 
-錯誤碼：`FORBIDDEN`、`BAD_REQUEST`、`CLAUDE_NOT_FOUND`、`TIMEOUT`、`CANCELLED`、`CLI_ERROR`（附 stderr 最後 20 行）、`INVALID_OUTPUT`。前端依錯誤碼顯示對應訊息，例如 `CLAUDE_NOT_FOUND` 提示安裝並登入 Claude Code。
+錯誤碼：`FORBIDDEN`、`BAD_REQUEST`、`CLAUDE_NOT_FOUND`、`TIMEOUT`、`CANCELLED`、`CLI_ERROR`（附 stderr 最後 20 行）、`INVALID_OUTPUT`。前端依錯誤碼顯示對應訊息，例如 `CLAUDE_NOT_FOUND` 提示安裝並登入 Claude Code。artifact 版另有 `RATE_LIMITED`，錯誤對應見 SPEC-006。
 
 #### Spike 實測（T-001，2026-12-14，Claude Code 2.1.341）
 
