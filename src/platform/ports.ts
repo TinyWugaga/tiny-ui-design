@@ -26,6 +26,18 @@ export class StorageError extends Error {
   }
 }
 
+export type DownloadErrorCode = 'DECLINED' | 'UNSUPPORTED_TYPE' | 'RATE_LIMITED' | 'UNAVAILABLE' | 'UNKNOWN'
+
+/** Error thrown by DownloadPort implementations; `DECLINED` means the user said no and is not a failure. */
+export class DownloadError extends Error {
+  constructor(
+    readonly code: DownloadErrorCode,
+    message: string,
+  ) {
+    super(message)
+  }
+}
+
 export interface DownloadPort {
   save(filename: string, blob: Blob): Promise<void>
 }

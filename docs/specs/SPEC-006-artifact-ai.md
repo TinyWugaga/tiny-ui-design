@@ -2,7 +2,7 @@
 id: SPEC-006
 type: spec
 title: Artifact 平台實作：儲存、AI、下載與診斷
-status: draft
+status: approved
 date: 2026-12-20
 implements: [ADR-003, ADR-004]
 adr_rev:
@@ -86,15 +86,16 @@ class DownloadError extends Error { constructor(readonly code: DownloadErrorCode
 | downloads 錯誤碼 | `DownloadErrorCode` | 呼叫端行為 |
 | --- | --- | --- |
 | `declined` | `DECLINED` | 不算失敗，不顯示錯誤，不重試；匯出對話框保持開啟 |
-| `rejected_extension`、`extension_not_enabled` | `UNSUPPORTED_TYPE` | 匯出對話框改走逐檔退路（見下） |
+| `rejected_extension`、`extension_not_enabled` | `UNSUPPORTED_TYPE` | 顯示這個檢視不允許下載 zip，不重試、不改用其他格式 |
 | `rate_limited` | `RATE_LIMITED` | 顯示稍後再試 |
 | `use()` 為 null、`unavailable`、`host_unavailable`、`not_granted`、`capability_*` | `UNAVAILABLE` | 顯示「這個環境無法下載」，提示改用其他檢視 |
-| 其他（`too_large`、`bad_request` 等） | `UNKNOWN` | 顯示原始訊息 |
+| `too_large`、`bad_request`、`transform_error`、`request_unknown`、`not_signed` | `UNKNOWN` | 顯示原始訊息 |
+| 不認得的錯誤碼 | `UNAVAILABLE` | 依 runtime contract，未知錯誤碼視為 `unavailable` |
 
 - `save` 只在使用者點擊後呼叫，傳 `Blob`（不讀進記憶體、不轉移）。
 - 本機版 `anchorDownload` 不丟錯，行為不變。
-- 逐檔退路：`ExportDialog` 收到 `UNSUPPORTED_TYPE` 時，依 `ExportBundle.files` 逐一呼叫 `save`（`.html`、`.md`，檔名用 `path` 的最後一段，重名時保留 bundle 已產生的後綴）；任一檔被拒（`DECLINED`）就停止並顯示已下載幾個。T-019 實測 `.zip` 可下載，這條路徑只在平台關閉 zip 時才會走到。
-- `src/editor/files.ts` 的 JSON 下載只處理錯誤訊息，不需要退路。
+- 不做逐檔退路：`.zip` 在 downloads 的允許清單裡；`extension_not_enabled` 會同時關掉 `zip` 與 `html`，runtime contract 也要求這時告知使用者並停止，不準備替代格式（2026-12-20 以 `describe_capabilities` 查閱 0.2.111）。
+- `src/editor/files.ts` 的 JSON 下載失敗時用頁內通知對話框顯示訊息（`noticeDialog`，沒有取消鈕），`DECLINED` 不顯示。
 
 ### 頁內對話框
 
@@ -152,7 +153,7 @@ interface Diagnostics {
 - [x] `src` 內沒有 `window.prompt`／`confirm`／`alert`；新增專案、刪除專案、刪除 theme、自訂畫板尺寸、刪除含元件的畫板都改用頁內對話框，本機瀏覽器走過一次（T-025）。
 - [x] artifact 版 `AiPort` 的單元測試涵蓋成功、各錯誤碼對應、取消、不重試、status 降級（T-021）。
 - [x] 在 artifact 用參考圖執行「從圖片產生 theme」，得到附 rationale 的 Claude 判讀結果（T-021，使用者實測）。
-- [ ] artifact 版 `DownloadPort` 的單元測試涵蓋成功、`DECLINED`、`UNSUPPORTED_TYPE`、`UNAVAILABLE`；`ExportDialog` 的逐檔退路有測試（T-022）。
+- [x] artifact 版 `DownloadPort` 的單元測試涵蓋成功、`DECLINED`、`UNSUPPORTED_TYPE`、`RATE_LIMITED`、`UNAVAILABLE`、未知錯誤碼、不重試（T-022）。
 - [ ] 在 artifact 下載匯出 zip，解壓後的檔案與本機版匯出相同；匯出專案 JSON 也能下載（T-022）。
 - [ ] 錯誤記錄的單元測試：三個 port 失敗都會記錄、超過 50 筆丟掉最舊、`DECLINED`／`CANCELLED` 不記錄；診斷 JSON 不含 props、文字、theme 色值與專案名稱（T-024）。
 - [ ] 在 artifact 觸發一個錯誤後按「送給 Claude 檢查」，Claude 用 `db_list`（collection `diagnostics`）讀得到；以 `asLevel: "interact"` 讀不到別人的診斷（T-024）。

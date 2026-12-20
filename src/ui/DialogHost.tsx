@@ -63,9 +63,11 @@ function DialogView() {
           </div>
         )}
         <footer className={`flex justify-end gap-2 px-4 py-3 ${req.kind === 'prompt' || req.message ? 'border-t border-zinc-200' : ''}`}>
-          <button type="button" data-testid="dialog-cancel" className="rounded px-3 py-1 text-sm hover:bg-zinc-100" onClick={() => answer(null)}>
-            取消
-          </button>
+          {!(req.kind === 'confirm' && req.notice) && (
+            <button type="button" data-testid="dialog-cancel" className="rounded px-3 py-1 text-sm hover:bg-zinc-100" onClick={() => answer(null)}>
+              取消
+            </button>
+          )}
           <button
             ref={confirmRef}
             type="submit"

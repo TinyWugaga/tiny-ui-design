@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Id } from '../model'
 import { platform } from '../platform'
 import { useEditor } from '../store/editor'
+import { DownloadError } from '../platform/ports'
 import { buildExport, slugify, zipBundle } from './bundle'
 
 export function ExportDialog({ onClose }: { onClose: () => void }) {
@@ -21,10 +22,12 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
   const run = async () => {
     try {
       const bundle = buildExport(doc, { artboardIds: selected, name })
+      setError(null)
       const zip = zipBundle(bundle)
       await platform.download.save(`${bundle.root}.zip`, new Blob([zip as BlobPart], { type: 'application/zip' }))
       onClose()
     } catch (e) {
+      if (e instanceof DownloadError && e.code === 'DECLINED') return
       setError(e instanceof Error ? e.message : String(e))
     }
   }

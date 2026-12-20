@@ -7,6 +7,8 @@ export interface ConfirmRequest {
   message?: string
   confirmLabel?: string
   danger?: boolean
+  /** Information only: no cancel button. */
+  notice?: boolean
 }
 
 export interface PromptRequest {
@@ -46,6 +48,8 @@ function open(req: DialogRequest): Promise<boolean | string | null> {
 }
 
 export const confirmDialog = (req: Omit<ConfirmRequest, 'kind'>) => open({ kind: 'confirm', ...req }) as Promise<boolean>
+
+export const noticeDialog = (title: string, message?: string) => confirmDialog({ title, message, confirmLabel: '知道了', notice: true }).then(() => undefined)
 
 export const promptDialog = (req: Omit<PromptRequest, 'kind'>) => open({ kind: 'prompt', ...req }) as Promise<string | null>
 
