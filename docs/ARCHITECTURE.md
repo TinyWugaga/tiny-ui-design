@@ -23,7 +23,7 @@ Theme 是一組 token（顏色、圓角、陰影、字型、間距），`themeTo
 
 ```mermaid
 flowchart LR
-  Pages[pages：專案列表／編輯器／元件庫] --> Editor[editor：畫布、面板、指令]
+  Pages[pages：專案列表／編輯器（畫布、元件庫）] --> Editor[editor：畫布、面板、指令]
   Pages --> Export[export：HTML、DESIGN.md、zip]
   Editor --> Store[store：zustand、undo／redo、autosave]
   Editor --> Components[components：12 個元件與 CSS]
@@ -55,7 +55,7 @@ flowchart LR
 | `src/export` | 靜態 HTML（`renderToStaticMarkup`）、DESIGN.md 產生器、slug 與 zip 打包、匯出對話框 | SPEC-005、T-016、T-017 |
 | `src/platform` | `StoragePort`、`AiPort`、`DownloadPort`、`EnvPort`；`#platform-impl` alias 在打包時指到 local 或 artifact；`platform/index.ts` 用錯誤記錄包住實作 | ADR-003、ADR-004、SPEC-006、T-020～T-022 |
 | `src/diagnostics` | port 錯誤的 ring buffer、診斷 JSON（不含設計內容）、診斷對話框 | SPEC-006、T-024 |
-| `src/ui` | 頁內對話框（取代 `window.prompt`／`confirm`／`alert`，artifact sandbox 不支援） | SPEC-006、T-025 |
+| `src/ui` | 頁內對話框（取代 `window.prompt`／`confirm`／`alert`，artifact sandbox 不支援）；外殼共用的 `RetroDialog`、`StudioHeader`、內嵌 SVG icon | SPEC-006、T-025、SPEC-007、T-026 |
 
 圖片轉 theme 的資料流：
 
@@ -82,8 +82,9 @@ sequenceDiagram
 
 ```nodit-tree
 src/                  瀏覽器端程式
-  main.tsx            進入點與 hash 路由
-  pages/              專案列表、編輯器、元件庫頁
+  main.tsx            進入點
+  useHashRoute.ts     hash 路由與 parseRoute
+  pages/              專案列表、編輯器（畫布／元件庫／元件詳細三個子畫面），ADR-005
   model/              zod schema、群組、JSON 匯入匯出，SPEC-001
   theme/              Neutral theme、themeToCssVars
   components/         12 個元件與 CSS，SPEC-002
@@ -98,7 +99,7 @@ src/                  瀏覽器端程式
     local/            IndexedDB、cliAi
     artifact/         db 儲存、sample AI、downloads、EnvPort，SPEC-006
   diagnostics/        錯誤記錄與診斷資訊，T-024
-  ui/                 頁內對話框，T-025
+  ui/                 頁內對話框、RetroDialog、StudioHeader、icon，T-025、T-026
 bridge/               dev server 的 claude -p 橋接，T-015
   fixtures/           假 claude 指令與 stdout 樣本
 scripts/              spike 與驗證用腳本

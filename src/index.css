@@ -1,1 +1,116 @@
 @import "tailwindcss";
+
+@theme {
+  --color-retro-cobalt: #23479b;
+  --color-retro-cobalt-deep: #00184a;
+  --color-retro-pink: #f3c9d8;
+  --color-retro-pink-soft: #fcecf1;
+  --color-retro-lavender: #dde3f3;
+  --color-retro-surface: #faf8ff;
+  --color-retro-surface-low: #f4f3fb;
+  --color-retro-ink: #1a1b21;
+  --color-retro-muted: #444652;
+  --color-retro-subtle: #747683;
+  --color-retro-outline: #c4c6d3;
+  --color-retro-error: #ba1a1a;
+  --color-retro-error-soft: #ffdad6;
+  --color-retro-success: #15803d;
+
+  --font-display: "Space Grotesk", "Noto Sans TC", system-ui, sans-serif;
+  --font-sans: "Geist", system-ui, -apple-system, "Segoe UI", "Noto Sans TC", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  --shadow-retro: 4px 4px 0 #23479b;
+  --shadow-retro-sm: 2px 2px 0 #23479b;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("../node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-600-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("../node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("../node_modules/@fontsource/geist/files/geist-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("../node_modules/@fontsource/geist/files/geist-latin-600-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("../node_modules/@fontsource/geist-mono/files/geist-mono-latin-500-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@layer base {
+  body {
+    @apply bg-retro-surface font-sans text-retro-ink antialiased;
+  }
+}
+
+@utility retro-panel {
+  @apply rounded-xs border border-retro-cobalt bg-white;
+}
+
+@utility retro-btn {
+  @apply inline-flex items-center justify-center gap-1 rounded-xs border border-retro-cobalt bg-white px-3 py-1.5 text-[13px] leading-[18px] font-semibold text-retro-cobalt shadow-retro-sm transition-colors duration-100 hover:bg-retro-lavender disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none;
+}
+
+@utility retro-btn-primary {
+  @apply inline-flex items-center justify-center gap-1 rounded-xs border border-retro-cobalt bg-retro-cobalt px-3 py-1.5 text-[13px] leading-[18px] font-semibold text-white shadow-retro-sm transition-colors duration-100 hover:bg-retro-cobalt-deep disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none;
+}
+
+@utility retro-btn-danger {
+  @apply inline-flex items-center justify-center gap-1 rounded-xs border border-retro-cobalt bg-retro-error px-3 py-1.5 text-[13px] leading-[18px] font-semibold text-white shadow-retro-sm transition-colors duration-100 hover:bg-[#93000a];
+}
+
+@utility retro-btn-ghost {
+  @apply inline-flex items-center justify-center gap-1 rounded-xs px-2 py-1 text-[13px] leading-[18px] font-semibold text-retro-cobalt transition-colors duration-100 hover:bg-retro-lavender disabled:opacity-30 disabled:hover:bg-transparent;
+}
+
+@utility retro-chip {
+  @apply inline-flex items-center gap-1 rounded-xs border border-retro-cobalt bg-retro-lavender px-1.5 py-0.5 font-mono text-xs font-medium text-retro-cobalt;
+}
+
+@utility retro-input {
+  @apply rounded-xs border border-retro-cobalt bg-white px-2 py-1 text-sm text-retro-ink placeholder:text-retro-subtle focus:ring-2 focus:ring-retro-cobalt focus:outline-none;
+}
+
+@utility retro-label {
+  @apply text-xs font-semibold tracking-[0.03em] text-retro-muted;
+}
+
+@utility retro-grid-bg {
+  background-color: var(--color-retro-pink);
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.72) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.72) 1px, transparent 1px);
+  background-size: 24px 24px;
+}

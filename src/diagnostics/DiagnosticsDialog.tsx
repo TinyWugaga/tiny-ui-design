@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { errorLog, platform } from '../platform'
 import { useEditor } from '../store/editor'
 import { buildDiagnostics, type Diagnostics } from './diagnostics'
+import { DialogFooter, RetroDialog } from '../ui/RetroDialog'
 
 type Status = { kind: 'idle' } | { kind: 'busy' } | { kind: 'ok'; text: string } | { kind: 'error'; text: string }
 
@@ -55,37 +56,34 @@ export function DiagnosticsDialog({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" data-testid="diagnostics-dialog" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-labelledby="diagnostics-title" className="flex max-h-[90vh] w-[560px] max-w-[calc(100vw-32px)] flex-col rounded-lg bg-white text-zinc-900 shadow-xl">
-        <header id="diagnostics-title" className="border-b border-zinc-200 px-4 py-3 text-sm font-semibold">診斷資訊</header>
-        <div className="flex min-h-0 flex-col gap-2 p-4 text-xs">
-          <p className="text-zinc-600">內容只有執行環境、專案的頁數與元件數，以及最近 50 筆錯誤，不含專案名稱與設計內容。</p>
-          <textarea
-            ref={textRef}
-            readOnly
-            data-testid="diagnostics-json"
-            className="h-64 min-h-0 w-full resize-none rounded border border-zinc-300 p-2 font-mono text-[11px]"
-            value={diag ? json : '讀取中…'}
-            onFocus={(e) => e.currentTarget.select()}
-          />
-          {platform.env.sendDiagnostics && <p className="text-zinc-500">「送給 Claude 檢查」會把上方內容存進這個 artifact，artifact 擁有者看得到這份資訊。</p>}
-          {status.kind === 'ok' && <p className="text-green-700" data-testid="diagnostics-status">{status.text}</p>}
-          {status.kind === 'error' && <p className="text-red-600" data-testid="diagnostics-status">{status.text}</p>}
-        </div>
-        <footer className="flex justify-end gap-2 border-t border-zinc-200 px-4 py-3">
-          <button type="button" className="rounded px-3 py-1 text-sm hover:bg-zinc-100" onClick={onClose}>
-            關閉
-          </button>
-          <button type="button" data-testid="diagnostics-copy" className="rounded border border-zinc-300 px-3 py-1 text-sm hover:bg-zinc-100 disabled:opacity-40" disabled={!diag} onClick={() => void copy()}>
-            複製
-          </button>
-          {platform.env.sendDiagnostics && (
-            <button type="button" data-testid="diagnostics-send" className="rounded bg-zinc-900 px-3 py-1 text-sm text-white disabled:opacity-40" disabled={!diag || status.kind === 'busy'} onClick={() => void send()}>
-              {status.kind === 'busy' ? '送出中…' : '送給 Claude 檢查'}
-            </button>
-          )}
-        </footer>
+    <RetroDialog title="diagnostics.json — 診斷資訊" testId="diagnostics-dialog" className="w-[560px]" closeOnBackdrop onClose={onClose}>
+      <div className="flex min-h-0 flex-col gap-2 p-4 text-xs">
+        <p className="text-retro-muted">內容只有執行環境、專案的頁數與元件數，以及最近 50 筆錯誤，不含專案名稱與設計內容。</p>
+        <textarea
+          ref={textRef}
+          readOnly
+          data-testid="diagnostics-json"
+          className="h-64 min-h-0 w-full resize-none rounded-xs border border-retro-cobalt bg-retro-surface-low p-2 font-mono text-[11px]"
+          value={diag ? json : '讀取中…'}
+          onFocus={(e) => e.currentTarget.select()}
+        />
+        {platform.env.sendDiagnostics && <p className="text-retro-muted">「送給 Claude 檢查」會把上方內容存進這個 artifact，artifact 擁有者看得到這份資訊。</p>}
+        {status.kind === 'ok' && <p className="text-retro-success" data-testid="diagnostics-status">{status.text}</p>}
+        {status.kind === 'error' && <p className="text-retro-error" data-testid="diagnostics-status">{status.text}</p>}
       </div>
-    </div>
+      <DialogFooter>
+        <button type="button" className="retro-btn" onClick={onClose}>
+          關閉
+        </button>
+        <button type="button" data-testid="diagnostics-copy" className="retro-btn" disabled={!diag} onClick={() => void copy()}>
+          複製
+        </button>
+        {platform.env.sendDiagnostics && (
+          <button type="button" data-testid="diagnostics-send" className="retro-btn-primary" disabled={!diag || status.kind === 'busy'} onClick={() => void send()}>
+            {status.kind === 'busy' ? '送出中…' : '送給 Claude 檢查'}
+          </button>
+        )}
+      </DialogFooter>
+    </RetroDialog>
   )
 }

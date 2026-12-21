@@ -5,6 +5,8 @@ import { platform } from '../platform'
 import { DiagnosticsDialog } from '../diagnostics/DiagnosticsDialog'
 import { createProject } from '../store/factory'
 import { confirmDialog, promptDialog } from '../ui/dialogs'
+import { StudioHeader } from '../ui/StudioHeader'
+import { AddIcon, DeleteIcon, FolderIcon, UploadIcon } from '../ui/icons'
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
@@ -62,37 +64,53 @@ export function ProjectListPage() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900">
-      <header className="flex items-center gap-4 border-b border-zinc-200 bg-white px-6 py-3">
-        <h1 className="text-base font-semibold">Tiny UI Design</h1>
-        <a href="#/library" className="text-sm text-zinc-500 hover:text-zinc-900">元件庫</a>
-        <button type="button" data-testid="open-diagnostics" className="text-sm text-zinc-500 hover:text-zinc-900" onClick={() => setDiagnosing(true)}>
-          診斷資訊
-        </button>
-        {diagnosing && <DiagnosticsDialog onClose={() => setDiagnosing(false)} />}
-        <button type="button" data-testid="import-project" className="ml-auto rounded-md border border-zinc-300 px-3 py-1.5 text-sm hover:bg-zinc-100" onClick={importProject}>
-          匯入 JSON…
-        </button>
-        <button type="button" data-testid="new-project" className="rounded-md bg-zinc-900 px-3 py-1.5 text-sm text-white" onClick={create}>
-          新增專案
-        </button>
-      </header>
-      <main className="mx-auto max-w-3xl p-6">
-        {error && <p className="mb-3 text-sm text-red-600" data-testid="storage-error">{error}</p>}
-        {importError && <p className="mb-3 text-sm text-red-600" data-testid="import-error">{importError}</p>}
-        {projects === null && !error && <p className="text-sm text-zinc-500">讀取中…</p>}
-        {projects?.length === 0 && <p className="text-sm text-zinc-500">還沒有專案，按右上角「新增專案」開始。</p>}
-        <ul className="divide-y divide-zinc-200 rounded-lg border border-zinc-200 bg-white">
-          {projects?.map((p) => (
-            <li key={p.id} className="flex items-center gap-3 px-4 py-3" data-project-id={p.id}>
-              <a href={`#/p/${p.id}`} className="font-medium hover:underline">{p.name}</a>
-              <span className="text-xs text-zinc-400">{new Date(p.updatedAt).toLocaleString()}</span>
-              <button type="button" className="ml-auto text-sm text-zinc-500 hover:text-red-600" onClick={() => remove(p)}>
-                刪除
-              </button>
-            </li>
-          ))}
-        </ul>
+    <div className="flex min-h-screen flex-col">
+      <StudioHeader
+        actions={
+          <>
+            <button type="button" data-testid="open-diagnostics" className="retro-btn-ghost" onClick={() => setDiagnosing(true)}>
+              診斷資訊
+            </button>
+            <button type="button" data-testid="import-project" className="retro-btn" onClick={importProject}>
+              <UploadIcon size={16} />
+              匯入 JSON
+            </button>
+            <button type="button" data-testid="new-project" className="retro-btn-primary" onClick={create}>
+              <AddIcon size={16} />
+              新增專案
+            </button>
+          </>
+        }
+      />
+      {diagnosing && <DiagnosticsDialog onClose={() => setDiagnosing(false)} />}
+      <main className="retro-grid-bg flex-1 p-6">
+        <section className="retro-panel mx-auto max-w-3xl overflow-hidden shadow-retro">
+          <header className="flex items-center justify-between border-b border-retro-cobalt bg-retro-lavender px-4 py-2">
+            <h1 className="font-mono text-xs font-medium text-retro-cobalt">projects/</h1>
+            {projects && <span className="font-mono text-xs text-retro-cobalt tabular-nums">{projects.length} 個專案</span>}
+          </header>
+          <div className="flex flex-col gap-2 p-4">
+            {error && <p className="text-sm text-retro-error" data-testid="storage-error">{error}</p>}
+            {importError && <p className="text-sm text-retro-error" data-testid="import-error">{importError}</p>}
+            {projects === null && !error && <p className="text-sm text-retro-muted">讀取中…</p>}
+            {projects?.length === 0 && <p className="text-sm text-retro-muted">還沒有專案，按右上角「新增專案」開始。</p>}
+            {!!projects?.length && (
+              <ul className="divide-y divide-retro-outline rounded-xs border border-retro-cobalt">
+                {projects.map((p) => (
+                  <li key={p.id} className="flex items-center gap-3 px-3 py-2.5 hover:bg-retro-pink-soft" data-project-id={p.id}>
+                    <FolderIcon size={18} className="shrink-0 text-retro-cobalt" />
+                    <a href={`#/p/${p.id}`} className="font-semibold text-retro-ink hover:text-retro-cobalt hover:underline">{p.name}</a>
+                    <span className="font-mono text-xs text-retro-subtle tabular-nums">{new Date(p.updatedAt).toLocaleString()}</span>
+                    <button type="button" className="ml-auto inline-flex items-center gap-1 rounded-xs px-2 py-1 text-xs font-semibold text-retro-muted hover:bg-retro-error-soft hover:text-retro-error" onClick={() => remove(p)}>
+                      <DeleteIcon size={14} />
+                      刪除
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
       </main>
     </div>
   )

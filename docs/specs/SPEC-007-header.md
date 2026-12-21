@@ -147,9 +147,9 @@ adr_rev:
 
 - [ ] `npm run typecheck` 與 `npm test` 通過。
 - [ ] 本機瀏覽器開啟 `#/`、`#/p/:id`、`#/p/:id/library`、`#/p/:id/library/Card`，四個畫面都套用 Space Grotesk、Geist 字型與鈷藍框線（用 computed style 檢查 `font-family`）。
-- [ ] Network 面板沒有對 `fonts.googleapis.com` 或其他外部字型、icon 來源的請求。
-- [ ] 在 header 點「元件庫」與「畫布」可以來回切換，網址跟著變；畫布的 zoom 與選取在切換後維持不變。
-- [ ] 開啟 `#/library` 會導回 `#/`。
+- [x] Network 面板沒有對 `fonts.googleapis.com` 或其他外部字型、icon 來源的請求。
+- [x] 在 header 點「元件庫」與「畫布」可以來回切換，網址跟著變；畫布的 zoom 與選取在切換後維持不變。
+- [x] 開啟 `#/library` 會導回 `#/`。
 - [ ] 畫布左欄搜尋「in」時只列出 label 或 type 含「in」的元件；清空搜尋後全部顯示。
 - [ ] 選取一個元件後：點背景色票 primary，節點的 `overrides.background` 變成 `{ token: 'colors.primary' }`；點「硬邊 4px」，`shadow` 變成 `{ raw: '4px 4px 0 var(--tui-color-primary)' }`；把圓角滑桿從 0 拖到 16，history 只增加一筆；按 undo 可以還原。
 - [ ] 右欄刪除鈕可以刪除選取的節點，undo 可以還原。
