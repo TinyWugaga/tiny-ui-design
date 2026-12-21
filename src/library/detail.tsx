@@ -74,7 +74,7 @@ export const DESCRIPTIONS: Record<ComponentType, string> = {
   Checkbox: '勾選或取消單一選項，可用於多選清單。',
   Radio: '在一組互斥選項中選擇其一。',
   Switch: '即時切換開關狀態的設定控制。',
-  Card: '承載標題與內容的容器，用來分組相關資訊。',
+  Card: '承載標題與內容的容器，用來分組相關資訊；window 樣式帶標題列與底部按鈕列。',
   Badge: '標示狀態、分類或數量的小型標籤。',
   Avatar: '以圖片或縮寫代表使用者或對象。',
   Tabs: '在同一區域切換多個並列的內容分頁。',

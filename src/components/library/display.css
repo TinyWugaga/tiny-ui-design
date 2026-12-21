@@ -18,6 +18,64 @@
   --_bw: 0;
   --_shadow: var(--tui-shadow-md);
 }
+.tui-card--window {
+  --_shadow: var(--tui-space-1) var(--tui-space-1) 0 var(--tui-color-border);
+  --_px: var(--tui-space-4);
+  --_py: var(--tui-space-4);
+  gap: 0;
+  padding: 0;
+}
+.tui-card__chrome {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--tui-space-2);
+  padding: var(--tui-space-2) var(--tui-space-3);
+  background: color-mix(in oklab, var(--tui-color-secondary) 50%, var(--tui-color-surface));
+  border-bottom: 1px solid var(--tui-c-border-color, var(--tui-color-border));
+}
+.tui-card__chrome .tui-card__title {
+  flex: 1 1 auto;
+  font-family: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  font-size: var(--tui-text-sm);
+}
+.tui-card__controls {
+  flex: none;
+  display: flex;
+  gap: var(--tui-space-1);
+}
+.tui-card__control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--tui-color-border);
+  background: var(--tui-color-surface);
+  font-size: var(--tui-text-sm);
+  line-height: 1;
+}
+.tui-card__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tui-space-2);
+  padding: var(--tui-c-py, var(--_py)) var(--tui-c-px, var(--_px));
+}
+.tui-card__actions {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--tui-space-2);
+  margin-top: auto;
+}
+.tui-card__actions > .tui-button {
+  flex: none;
+  width: auto;
+  height: auto;
+  --_py: var(--tui-space-1);
+}
 .tui-card__title {
   flex: none;
   font-family: var(--tui-font-family-heading);

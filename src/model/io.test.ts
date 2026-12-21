@@ -47,6 +47,23 @@ describe('project JSON', () => {
     expect(parseProjectJson('{oops').ok).toBe(false)
   })
 
+  it('accepts a legacy project whose Card has no window props', () => {
+    const p = sample()
+    p.pages[0]!.artboards[0]!.nodes.push({ id: 'k', name: 'Old card', kind: 'component', component: 'Card', x: 0, y: 100, width: 320, height: 180, props: { title: 'Hi', variant: 'outlined' }, overrides: {} })
+    expect(parseProjectJson(serialize(p)).ok).toBe(true)
+  })
+
+  it('keeps Card window props through save and reload', () => {
+    const p = sample()
+    const props = { title: 'Dialog', variant: 'window', showControls: false, actions: '略過, 套用' }
+    p.pages[0]!.artboards[0]!.nodes.push({ id: 'w', name: 'Win', kind: 'component', component: 'Card', x: 0, y: 100, width: 320, height: 200, props, overrides: { shadow: { token: 'shadow.lg' } } })
+    const r = parseProjectJson(serialize(p))
+    expect(r.ok).toBe(true)
+    if (!r.ok) return
+    const node = r.value.pages[0]!.artboards[0]!.nodes.find((n) => n.name === 'Win')
+    expect(node).toMatchObject({ props, overrides: { shadow: { token: 'shadow.lg' } } })
+  })
+
   it('makes safe filenames', () => {
     expect(safeFilename('a/b:c*?')).toBe('a_b_c__')
     expect(projectFilename(sample())).toBe('Demo.tui.json')

@@ -75,6 +75,20 @@ describe('DESIGN.md', () => {
     expect(doc).toContain('override：background = `colors.primary-foreground`、paddingX = 32')
   })
 
+  it('describes the Card window variant with its chrome and action buttons', () => {
+    const p = sample()
+    p.pages[0]!.artboards[0]!.nodes.push(comp('Dialog', 'Card', 24, 400, { props: { variant: 'window', showControls: false, actions: '略過, 套用' } }))
+    const d = designOf(p)
+    const yaml = parse(d.split('---\n')[1]!)
+    expect(yaml.components['card-window']).toMatchObject({ backgroundColor: '{colors.surface}', textColor: '{colors.text}' })
+    expect(yaml.components['card-window-chrome'].backgroundColor).toMatch(/^#[0-9A-F]{6}$/i)
+    expect(yaml.components['button-sm']).toMatchObject({ rounded: '{rounded.sm}' })
+    expect(yaml.components['button-outline']).toBeDefined()
+    expect(yaml.components['button-primary']).toBeDefined()
+    expect(d).toContain('variant: 「window」；showControls: false；actions: 「略過, 套用」）')
+    expect(lint(d).findings.filter((f) => f.severity === 'error')).toEqual([])
+  })
+
   it('mixes colors like CSS color-mix in oklab', () => {
     expect(mixOklab('#FF0000', '#0000FF', 1)).toBe('#FF0000')
     expect(mixOklab('#FF0000', '#0000FF', 0)).toBe('#0000FF')

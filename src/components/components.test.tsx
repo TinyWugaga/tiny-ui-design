@@ -91,3 +91,38 @@ describe('component CSS has no hard-coded design values', () => {
     expect(problems).toEqual([])
   })
 })
+
+describe('Card window variant and actions', () => {
+  const card = COMPONENTS.Card as ComponentDef
+
+  it.each([
+    ['window with controls', { variant: 'window' }],
+    ['window without controls', { variant: 'window', showControls: false }],
+    ['window with actions', { variant: 'window', actions: '略過, 套用' }],
+    ['outlined with actions', { variant: 'outlined', actions: 'Cancel, Save' }],
+  ])('%s', (_name, props) => {
+    expect(render(card, props)).toMatchSnapshot()
+  })
+
+  it('shows title-bar controls only on window and only when showControls is on', () => {
+    expect(render(card, { variant: 'window' })).toContain('tui-card__controls')
+    expect(render(card, { variant: 'window', showControls: false })).not.toContain('tui-card__controls')
+    expect(render(card, { variant: 'default', showControls: true })).not.toContain('tui-card__controls')
+    expect(render(card, { variant: 'default' })).not.toContain('tui-card__chrome')
+  })
+
+  it('renders actions as sm outline buttons with the last one primary', () => {
+    const html = render(card, { variant: 'window', actions: ' 略過 , , 套用 ' })
+    const buttons = [...html.matchAll(/<button[^>]*class="([^"]+)"[^>]*>.*?<\/button>/g)].map((m) => m[1])
+    expect(buttons).toHaveLength(2)
+    expect(buttons[0]).toContain('tui-button--outline')
+    expect(buttons[1]).toContain('tui-button--primary')
+    for (const b of buttons) expect(b).toContain('tui-button--sm')
+    expect(html).toMatch(/略過[\s\S]*套用/)
+  })
+
+  it('omits the actions row when actions is blank', () => {
+    expect(render(card, { variant: 'window', actions: ' , ' })).not.toContain('tui-card__actions')
+    expect(render(card)).not.toContain('tui-card__actions')
+  })
+})

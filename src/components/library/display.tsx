@@ -1,10 +1,14 @@
 import { overridesToVars } from '../style'
 import { resolveProps, type ComponentDef, type PropDef } from '../types'
 
+export const splitList = (s: unknown) => String(s ?? '').split(',').map((x) => x.trim()).filter(Boolean)
+
 const cardProps = [
   { key: 'title', label: '標題', kind: 'text', default: 'Card title' },
   { key: 'description', label: '內容', kind: 'text', default: 'A short description that explains what this card is about.' },
-  { key: 'variant', label: '樣式', kind: 'select', options: ['default', 'outlined', 'elevated'], default: 'default' },
+  { key: 'variant', label: '樣式', kind: 'select', options: ['default', 'outlined', 'elevated', 'window'], default: 'default' },
+  { key: 'showControls', label: '視窗控制鈕', kind: 'boolean', default: true },
+  { key: 'actions', label: '按鈕（逗號分隔）', kind: 'text', default: '' },
 ] as const satisfies readonly PropDef[]
 export const CardDef: ComponentDef = {
   type: 'Card',
@@ -14,10 +18,44 @@ export const CardDef: ComponentDef = {
   props: cardProps,
   Render({ props, overrides }) {
     const p = resolveProps(cardProps, props)
+    const isWindow = p.variant === 'window'
+    const actions = splitList(p.actions)
+    const title = p.title !== '' && <div className="tui-card__title tui-truncate">{String(p.title)}</div>
+    const description = p.description !== '' && <div className="tui-card__description">{String(p.description)}</div>
+    const actionRow = actions.length > 0 && (
+      <div className="tui-card__actions">
+        {actions.map((a, i) => (
+          <button key={i} type="button" tabIndex={-1} className={`tui-c tui-surface tui-button tui-button--${i === actions.length - 1 ? 'primary' : 'outline'} tui-button--sm`}>
+            <span className="tui-truncate">{a}</span>
+          </button>
+        ))}
+      </div>
+    )
     return (
       <div className={`tui-c tui-surface tui-card tui-card--${p.variant}`} style={overridesToVars(overrides)}>
-        {p.title !== '' && <div className="tui-card__title tui-truncate">{String(p.title)}</div>}
-        {p.description !== '' && <div className="tui-card__description">{String(p.description)}</div>}
+        {isWindow ? (
+          <>
+            <div className="tui-card__chrome">
+              {title}
+              {p.showControls === true && (
+                <span className="tui-card__controls" aria-hidden="true">
+                  <span className="tui-card__control">_</span>
+                  <span className="tui-card__control">×</span>
+                </span>
+              )}
+            </div>
+            <div className="tui-card__body">
+              {description}
+              {actionRow}
+            </div>
+          </>
+        ) : (
+          <>
+            {title}
+            {description}
+            {actionRow}
+          </>
+        )}
       </div>
     )
   },

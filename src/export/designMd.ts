@@ -1,3 +1,4 @@
+import { splitList } from '../components/library/display'
 import { getComponent } from '../components/registry'
 import { resolveProps, type Props } from '../components/types'
 import { COLOR_KEYS, FONT_STACKS, type Artboard, type ColorKey, type ComponentNode, type LayoutHint, type Node, type Project, type StyleValue, type Theme } from '../model'
@@ -43,6 +44,24 @@ const SPACING_LEVELS = { xs: 1, sm: 2, md: 4, lg: 6, xl: 8 } as const
 
 type Tokens = Partial<Record<'backgroundColor' | 'textColor' | 'typography' | 'rounded' | 'padding' | 'size', string>>
 
+function buttonTokens(v: string, size: string, space: (n: number) => number): Record<string, Tokens> {
+  const colors: Record<string, Tokens> = {
+    primary: { backgroundColor: ref('colors.primary'), textColor: ref('colors.primaryForeground') },
+    secondary: { backgroundColor: ref('colors.secondary'), textColor: ref('colors.secondaryForeground') },
+    outline: { backgroundColor: ref('colors.background'), textColor: ref('colors.text') },
+    ghost: { backgroundColor: 'transparent', textColor: ref('colors.text') },
+    destructive: { backgroundColor: ref('colors.danger'), textColor: ref('colors.primaryForeground') },
+  }
+  const sizes: Record<string, Tokens> = {
+    sm: { rounded: ref('rounded.sm'), padding: px(space(3)), typography: ref('typography.label') },
+    md: { rounded: ref('rounded.md'), padding: px(space(4)), typography: ref('typography.label') },
+    lg: { rounded: ref('rounded.lg'), padding: px(space(6)), typography: ref('typography.label-lg') },
+  }
+  const out: Record<string, Tokens> = { [`button-${v}`]: { ...colors[v], ...sizes.md } }
+  if (size !== 'md') out[`button-${size}`] = sizes[size]!
+  return out
+}
+
 /** Component tokens per variant, kept in step with src/components/library/*.css. Keys follow the DESIGN.md `<component>-<variant>` convention. */
 function componentTokens(node: ComponentNode, theme: Theme): Record<string, Tokens> {
   const p = resolveProps(getComponent(node.component).props, node.props)
@@ -53,24 +72,8 @@ function componentTokens(node: ComponentNode, theme: Theme): Record<string, Toke
     ...(fg !== undefined ? { textColor: mixOklab(c[k], c.text, fg) ?? ref(`colors.${k}`) } : { textColor: ref('colors.text') }),
   })
   switch (node.component) {
-    case 'Button': {
-      const v = String(p.variant)
-      const colors: Record<string, Tokens> = {
-        primary: { backgroundColor: ref('colors.primary'), textColor: ref('colors.primaryForeground') },
-        secondary: { backgroundColor: ref('colors.secondary'), textColor: ref('colors.secondaryForeground') },
-        outline: { backgroundColor: ref('colors.background'), textColor: ref('colors.text') },
-        ghost: { backgroundColor: 'transparent', textColor: ref('colors.text') },
-        destructive: { backgroundColor: ref('colors.danger'), textColor: ref('colors.primaryForeground') },
-      }
-      const sizes: Record<string, Tokens> = {
-        sm: { rounded: ref('rounded.sm'), padding: px(space(3)), typography: ref('typography.label') },
-        md: { rounded: ref('rounded.md'), padding: px(space(4)), typography: ref('typography.label') },
-        lg: { rounded: ref('rounded.lg'), padding: px(space(6)), typography: ref('typography.label-lg') },
-      }
-      const out: Record<string, Tokens> = { [`button-${v}`]: { ...colors[v], ...sizes.md } }
-      if (p.size !== 'md') out[`button-${p.size}`] = sizes[String(p.size)]!
-      return out
-    }
+    case 'Button':
+      return buttonTokens(String(p.variant), String(p.size), space)
     case 'Input':
     case 'Textarea':
     case 'Select':
@@ -85,7 +88,16 @@ function componentTokens(node: ComponentNode, theme: Theme): Record<string, Toke
       return { switch: { backgroundColor: ref('colors.primary'), textColor: ref('colors.text'), rounded: ref('rounded.full'), typography: ref('typography.small') } }
     case 'Card': {
       const bg = p.variant === 'outlined' ? 'colors.background' : 'colors.surface'
-      return { [`card-${p.variant}`]: { backgroundColor: ref(bg), textColor: ref('colors.text'), rounded: ref('rounded.lg'), padding: px(space(5)) } }
+      const out: Record<string, Tokens> = {
+        [`card-${p.variant}`]: { backgroundColor: ref(bg), textColor: ref('colors.text'), rounded: ref('rounded.lg'), padding: px(space(p.variant === 'window' ? 4 : 5)) },
+      }
+      if (p.variant === 'window') out['card-window-chrome'] = { backgroundColor: mixOklab(c.secondary, c.surface, 0.5) ?? ref('colors.secondary'), textColor: ref('colors.text'), typography: ref('typography.small'), padding: px(space(2)) }
+      const actions = splitList(p.actions)
+      if (actions.length) {
+        if (actions.length > 1) Object.assign(out, buttonTokens('outline', 'sm', space))
+        Object.assign(out, buttonTokens('primary', 'sm', space))
+      }
+      return out
     }
     case 'Badge': {
       const v = String(p.variant)
