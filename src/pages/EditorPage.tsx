@@ -11,6 +11,7 @@ import { projectFilename, serialize } from '../model'
 import { ExportDialog } from '../export/ExportDialog'
 import { ZoomControls } from '../editor/panels/ZoomControls'
 import { activeTheme } from '../editor/tree'
+import { selectionSummary } from '../editor/quickStyle'
 import { MoreMenu, StudioHeader, ViewSwitch } from '../ui/StudioHeader'
 import { CodeIcon, RedoIcon, UndoIcon } from '../ui/icons'
 import type { Route } from '../useHashRoute'
@@ -54,6 +55,19 @@ function PageTabs() {
         ＋
       </button>
     </nav>
+  )
+}
+
+function SelectionSummary() {
+  const text = useEditor((s) => {
+    const sum = s.doc ? selectionSummary(s.doc, s.ui.selection) : null
+    return sum ? `${sum.name} (${Math.round(sum.x)}, ${Math.round(sum.y)})` : null
+  })
+  if (!text) return null
+  return (
+    <span className="max-w-64 truncate font-mono text-xs text-retro-muted" data-testid="selection-summary" title={text}>
+      已選取：<span className="font-medium text-retro-cobalt">{text}</span>
+    </span>
   )
 }
 
@@ -156,6 +170,7 @@ export function EditorPage({ projectId, route }: { projectId: string; route: Edi
           <div className="flex shrink-0 items-center gap-3 border-b border-retro-cobalt bg-white px-3 py-1" data-testid="canvas-toolbar">
             <PageTabs />
             <div className="ml-auto flex items-center gap-3">
+              <SelectionSummary />
               <SaveIndicator />
               <UndoRedo />
               <ZoomControls />

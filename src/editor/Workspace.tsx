@@ -13,15 +13,15 @@ export function Workspace({ right }: { right?: React.ReactNode }) {
     }, []),
   )
   return (
-    <div className="absolute inset-0 grid grid-cols-[200px_1fr_280px]">
+    <div className="absolute inset-0 grid grid-cols-[232px_1fr_296px]">
       <ComponentStyles />
-      <aside className="min-h-0 border-r border-zinc-200 bg-white">
+      <aside className="min-h-0 border-r border-retro-cobalt bg-white">
         <LeftPanel />
       </aside>
       <div className="relative min-h-0">
         <CanvasViewport />
       </div>
-      <aside className="min-h-0 border-l border-zinc-200 bg-white" data-testid="right-panel">
+      <aside className="min-h-0 border-l border-retro-cobalt bg-white" data-testid="right-panel">
         {right ?? <RightPanel />}
       </aside>
     </div>

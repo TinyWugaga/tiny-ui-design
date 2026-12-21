@@ -150,10 +150,10 @@ adr_rev:
 - [x] Network 面板沒有對 `fonts.googleapis.com` 或其他外部字型、icon 來源的請求。
 - [x] 在 header 點「元件庫」與「畫布」可以來回切換，網址跟著變；畫布的 zoom 與選取在切換後維持不變。
 - [x] 開啟 `#/library` 會導回 `#/`。
-- [ ] 畫布左欄搜尋「in」時只列出 label 或 type 含「in」的元件；清空搜尋後全部顯示。
-- [ ] 選取一個元件後：點背景色票 primary，節點的 `overrides.background` 變成 `{ token: 'colors.primary' }`；點「硬邊 4px」，`shadow` 變成 `{ raw: '4px 4px 0 var(--tui-color-primary)' }`；把圓角滑桿從 0 拖到 16，history 只增加一筆；按 undo 可以還原。
-- [ ] 右欄刪除鈕可以刪除選取的節點，undo 可以還原。
-- [ ] 子工具列會顯示選取節點的名稱與座標，拖曳時座標即時更新。
+- [x] 畫布左欄搜尋「in」時只列出 label 或 type 含「in」的元件；清空搜尋後全部顯示。
+- [x] 選取一個元件後：點背景色票 primary，節點的 `overrides.background` 變成 `{ token: 'colors.primary' }`；點「硬邊 4px」，`shadow` 變成 `{ raw: '4px 4px 0 var(--tui-color-primary)' }`；把圓角滑桿從 0 拖到 16，history 只增加一筆；按 undo 可以還原。
+- [x] 右欄刪除鈕可以刪除選取的節點，undo 可以還原。
+- [x] 子工具列會顯示選取節點的名稱與座標，拖曳時座標即時更新。
 - [ ] 元件庫的分類「表單控制」只顯示 6 個表單元件；在這個分類下搜尋「switch」只剩 Switch。
 - [ ] 元件庫點色票會切換 active theme，卡片預覽與 header 的主題標籤跟著改變；undo 可以還原。
 - [ ] 元件庫的 Button 卡片按「加入畫布」後回到畫布，目前畫板多一個被選取的 Button。
