@@ -15,6 +15,7 @@ import { selectionSummary } from '../editor/quickStyle'
 import { MoreMenu, StudioHeader, ViewSwitch } from '../ui/StudioHeader'
 import { CodeIcon, RedoIcon, UndoIcon } from '../ui/icons'
 import type { Route } from '../useHashRoute'
+import { LibraryView } from '../library/LibraryView'
 
 type EditorRoute = Extract<Route, { page: 'editor' }>
 
@@ -180,10 +181,12 @@ export function EditorPage({ projectId, route }: { projectId: string; route: Edi
             <Workspace />
           </div>
         </>
+      ) : route.view === 'library' ? (
+        <LibraryView projectId={projectId} />
       ) : (
-        <main className="retro-grid-bg min-h-0 flex-1 overflow-y-auto p-6" data-testid={route.view === 'library' ? 'library-view' : 'detail-view'}>
+        <main className="retro-grid-bg min-h-0 flex-1 overflow-y-auto p-6" data-testid="detail-view">
           <div className="retro-panel mx-auto max-w-3xl p-6 text-sm text-retro-muted shadow-retro">
-            {route.view === 'library' ? '元件庫改版中（T-028）。' : `元件詳細：${route.type}（T-029）。`}
+            {`元件詳細：${route.type}（T-029）。`}
           </div>
         </main>
       )}

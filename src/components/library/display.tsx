@@ -9,6 +9,7 @@ const cardProps = [
 export const CardDef: ComponentDef = {
   type: 'Card',
   label: '卡片',
+  category: 'containment',
   defaultSize: { width: 320, height: 180 },
   props: cardProps,
   Render({ props, overrides }) {
@@ -29,6 +30,7 @@ const badgeProps = [
 export const BadgeDef: ComponentDef = {
   type: 'Badge',
   label: '徽章',
+  category: 'display',
   defaultSize: { width: 72, height: 24 },
   props: badgeProps,
   Render({ props, overrides }) {
@@ -49,6 +51,7 @@ const avatarProps = [
 export const AvatarDef: ComponentDef = {
   type: 'Avatar',
   label: '頭像',
+  category: 'display',
   defaultSize: { width: 40, height: 40 },
   props: avatarProps,
   Render({ props, overrides }) {
@@ -69,6 +72,7 @@ const tabsProps = [
 export const TabsDef: ComponentDef = {
   type: 'Tabs',
   label: '分頁',
+  category: 'navigation',
   defaultSize: { width: 320, height: 40 },
   props: tabsProps,
   Render({ props, overrides }) {
@@ -94,6 +98,7 @@ const alertProps = [
 export const AlertDef: ComponentDef = {
   type: 'Alert',
   label: '提示訊息',
+  category: 'feedback',
   defaultSize: { width: 360, height: 80 },
   props: alertProps,
   Render({ props, overrides }) {

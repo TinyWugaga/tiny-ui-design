@@ -8,7 +8,7 @@ import { ThemeFromImageDialog } from '../../theme-gen/ThemeFromImageDialog'
 import { NumberField, Row, Section, SelectField, TextField } from './fields'
 import { confirmDialog } from '../../ui/dialogs'
 
-const FONT_LABELS: Record<FontStackId, string> = {
+export const FONT_LABELS: Record<FontStackId, string> = {
   'system-sans': '系統無襯線',
   humanist: '人文無襯線',
   geometric: '幾何無襯線',

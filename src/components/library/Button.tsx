@@ -11,6 +11,7 @@ const props = [
 export const ButtonDef: ComponentDef = {
   type: 'Button',
   label: '按鈕',
+  category: 'actions',
   defaultSize: { width: 120, height: 40 },
   props,
   Render({ props: raw, overrides }) {

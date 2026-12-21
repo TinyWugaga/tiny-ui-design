@@ -54,6 +54,7 @@ flowchart LR
 | `bridge/` | dev server 中介層：來源檢查、暫存圖片、spawn `claude -p`、逾時與取消 | SPEC-004、T-015 |
 | `src/export` | 靜態 HTML（`renderToStaticMarkup`）、DESIGN.md 產生器、slug 與 zip 打包、匯出對話框 | SPEC-005、T-016、T-017 |
 | `src/platform` | `StoragePort`、`AiPort`、`DownloadPort`、`EnvPort`；`#platform-impl` alias 在打包時指到 local 或 artifact；`platform/index.ts` 用錯誤記錄包住實作 | ADR-003、ADR-004、SPEC-006、T-020～T-022 |
+| `src/library` | 編輯器的元件庫子畫面：風格解析面板（色票切換 theme、風格摘要）、分類目錄、搜尋、元件卡片、加入畫布；`ComponentMatrix`（所有組合） | SPEC-007、T-028 |
 | `src/diagnostics` | port 錯誤的 ring buffer、診斷 JSON（不含設計內容）、診斷對話框 | SPEC-006、T-024 |
 | `src/ui` | 頁內對話框（取代 `window.prompt`／`confirm`／`alert`，artifact sandbox 不支援）；外殼共用的 `RetroDialog`、`StudioHeader`、內嵌 SVG icon | SPEC-006、T-025、SPEC-007、T-026 |
 
@@ -87,12 +88,13 @@ src/                  瀏覽器端程式
   pages/              專案列表、編輯器（畫布／元件庫／元件詳細三個子畫面），ADR-005
   model/              zod schema、群組、JSON 匯入匯出，SPEC-001
   theme/              Neutral theme、themeToCssVars
-  components/         12 個元件與 CSS，SPEC-002
+  components/         12 個元件與 CSS、分類定義，SPEC-002
     library/          各元件的 Render 與 CSS
   store/              編輯器狀態、undo／redo、autosave，SPEC-003
   editor/             畫布、面板、吸附、指令，SPEC-003
     canvas/           畫布、選取框、拖曳
     panels/           元件、圖層、屬性、Theme 面板
+  library/            元件庫子畫面、分類過濾、加入畫布、ComponentMatrix，T-028
   theme-gen/          圖片轉 theme，SPEC-004
   export/             HTML、DESIGN.md、zip，SPEC-005
   platform/           Platform ports 與兩套實作，ADR-003

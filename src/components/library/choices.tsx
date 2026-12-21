@@ -25,6 +25,7 @@ function makeChoice(type: ComponentType, label: string, labelDefault: string, ch
   return {
     type,
     label,
+    category: 'forms',
     defaultSize: { width: 160, height: 24 },
     props,
     Render({ props: raw, overrides }) {
