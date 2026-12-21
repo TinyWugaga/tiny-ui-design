@@ -2,7 +2,7 @@
 id: SPEC-007
 type: spec
 title: 外殼改版：全域 header、專案內元件庫、畫布與屬性面板
-status: draft
+status: approved
 date: 2026-12-21
 implements: [ADR-005]
 adr_rev:

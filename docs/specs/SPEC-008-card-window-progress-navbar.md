@@ -2,7 +2,7 @@
 id: SPEC-008
 type: spec
 title: 新元件：Card window 變體、Progress、Navbar
-status: draft
+status: approved
 date: 2026-12-21
 implements: [ADR-006]
 adr_rev:
