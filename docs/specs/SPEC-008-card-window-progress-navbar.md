@@ -72,12 +72,12 @@ adr_rev:
 
 ## Acceptance Criteria
 
-- [ ] `npm run typecheck` 與 `npm test` 通過，新元件與 Card `window` 變體都有 snapshot 測試。
-- [ ] 舊版專案 JSON（只含原本 12 種元件）仍能通過 `parseProjectJson`。
-- [ ] 含 Progress、Navbar 與 Card `window` 的專案存檔後重新載入，所有 props 都保留。
+- [x] `npm run typecheck` 與 `npm test` 通過，新元件與 Card `window` 變體都有 snapshot 測試。
+- [x] 舊版專案 JSON（只含原本 12 種元件）仍能通過 `parseProjectJson`。
+- [x] 含 Progress、Navbar 與 Card `window` 的專案存檔後重新載入，所有 props 都保留。
 - [x] 本機瀏覽器：從左欄加入 Progress，把 `value` 改成 150，顯示 100%；切換 `variant` 會改變填滿色。
 - [x] 本機瀏覽器：Card 改成 `window`、把 `actions` 設為「略過, 套用」，畫面出現標題列控制鈕與兩顆按鈕，最後一顆是 primary。
-- [ ] 本機瀏覽器：Navbar 把 `activeIndex` 改成 2，第 3 個連結有 `aria-current="page"`；`cta` 清空後按鈕消失；`filled` 變體的底色是 theme primary。
-- [ ] 匯出 zip 後，在瀏覽器直接開啟 HTML，三種元件的外觀與畫布一致（截圖比對），而且 HTML 只含用到的元件 CSS。
-- [ ] DESIGN.md 列出新元件。
-- [ ] 元件庫的「狀態回饋」分類含 Progress，「導覽」分類含 Navbar。
+- [x] 本機瀏覽器：Navbar 把 `activeIndex` 改成 2，第 3 個連結有 `aria-current="page"`；`cta` 清空後按鈕消失；`filled` 變體的底色是 theme primary。
+- [x] 匯出 zip 後，在瀏覽器直接開啟 HTML，三種元件的外觀與畫布一致（截圖比對），而且 HTML 只含用到的元件 CSS。
+- [x] DESIGN.md 列出新元件。
+- [x] 元件庫的「狀態回饋」分類含 Progress，「導覽」分類含 Navbar。

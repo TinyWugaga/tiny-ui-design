@@ -38,4 +38,17 @@ describe('component CSS in exported HTML', () => {
     expect(css).toContain('.tui-progress__fill')
     for (const f of ['button', 'field', 'choice']) expect(has(css, f)).toBe(false)
   })
+
+  it('ships Button CSS with a Navbar only when it has a CTA', () => {
+    const navbar = (props: ComponentNode['props']): ComponentNode => ({ ...card({}), component: 'Navbar', props })
+    const withCta = usedComponentTypes([board(navbar({}))])
+    expect([...withCta].sort()).toEqual(['Button', 'Navbar'])
+    const css = componentCss(withCta)
+    expect(css).toContain('.tui-navbar__links')
+    expect(has(css, 'button')).toBe(true)
+    for (const f of ['field', 'choice']) expect(has(css, f)).toBe(false)
+    const without = usedComponentTypes([board(navbar({ cta: '' }))])
+    expect([...without]).toEqual(['Navbar'])
+    expect(has(componentCss(without), 'button')).toBe(false)
+  })
 })

@@ -20,6 +20,7 @@ const CSS_FILE_OF: Record<ComponentType, string> = {
   Tabs: 'display',
   Alert: 'display',
   Progress: 'display',
+  Navbar: 'display',
 }
 
 /** Minimal reset matching what the editor canvas inherits (Tailwind preflight) so the export renders identically. */
@@ -45,6 +46,7 @@ export function* visibleNodes(nodes: readonly Node[]): Generator<Node> {
 /** Component types a node renders inside itself, so their CSS ships even when no such node is on the artboard. */
 const NESTED_TYPES: Partial<Record<ComponentType, (n: ComponentNode) => ComponentType[]>> = {
   Card: (n) => (splitList(n.props.actions).length ? ['Button'] : []),
+  Navbar: (n) => ((typeof n.props.cta === 'string' ? n.props.cta : 'Get started').trim() ? ['Button'] : []),
 }
 
 export function usedComponentTypes(artboards: readonly Artboard[]): Set<ComponentType> {

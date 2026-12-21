@@ -182,3 +182,40 @@ export const ProgressDef: ComponentDef = {
     )
   },
 }
+
+const navbarProps = [
+  { key: 'brand', label: '品牌', kind: 'text', default: 'Brand' },
+  { key: 'links', label: '連結（逗號分隔）', kind: 'text', default: 'Home, Work, About, Contact' },
+  { key: 'activeIndex', label: '目前頁面', kind: 'number', default: 0, min: 0 },
+  { key: 'cta', label: '行動按鈕（空白不顯示）', kind: 'text', default: 'Get started' },
+  { key: 'variant', label: '樣式', kind: 'select', options: ['default', 'filled'], default: 'default' },
+] as const satisfies readonly PropDef[]
+export const NavbarDef: ComponentDef = {
+  type: 'Navbar',
+  label: '導覽列',
+  category: 'navigation',
+  defaultSize: { width: 640, height: 56 },
+  props: navbarProps,
+  Render({ props, overrides }) {
+    const p = resolveProps(navbarProps, props)
+    const links = splitList(p.links)
+    const cta = String(p.cta).trim()
+    return (
+      <nav className={`tui-c tui-surface tui-navbar tui-navbar--${p.variant}`} style={overridesToVars(overrides)}>
+        {p.brand !== '' && <span className="tui-navbar__brand tui-truncate">{String(p.brand)}</span>}
+        <div className="tui-navbar__links">
+          {links.map((link, i) => (
+            <a key={i} className="tui-navbar__link" aria-current={i === Number(p.activeIndex) ? 'page' : undefined}>
+              {link}
+            </a>
+          ))}
+        </div>
+        {cta !== '' && (
+          <button type="button" tabIndex={-1} className={`tui-c tui-surface tui-button tui-button--${p.variant === 'filled' ? 'secondary' : 'primary'} tui-button--sm`}>
+            <span className="tui-truncate">{cta}</span>
+          </button>
+        )}
+      </nav>
+    )
+  },
+}

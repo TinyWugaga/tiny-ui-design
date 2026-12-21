@@ -243,3 +243,56 @@
   max-width: 100%;
   background: var(--_tone);
 }
+
+.tui-navbar {
+  --_bg: var(--tui-color-surface);
+  --_fg: var(--tui-color-text);
+  --_bw: 0 0 1px 0;
+  --_border-color: var(--tui-color-border);
+  --_px: var(--tui-space-4);
+  --_fs: var(--tui-text-sm);
+  display: flex;
+  align-items: center;
+  gap: var(--tui-space-6);
+}
+.tui-navbar--filled {
+  --_bg: var(--tui-color-primary);
+  --_fg: var(--tui-color-primary-foreground);
+  --_bw: 0;
+}
+.tui-navbar__brand {
+  flex: none;
+  max-width: 40%;
+  font-family: var(--tui-font-family-heading);
+  font-size: var(--tui-text-lg);
+  font-weight: var(--tui-font-weight-bold);
+}
+.tui-navbar__links {
+  flex: 1 1 auto;
+  align-self: stretch;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--tui-space-4);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.tui-navbar__link {
+  flex: none;
+  color: color-mix(in oklab, currentcolor 70%, transparent);
+  text-decoration: none;
+}
+.tui-navbar__link[aria-current='page'] {
+  color: inherit;
+  font-weight: var(--tui-font-weight-bold);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: var(--tui-space-1);
+}
+.tui-navbar > .tui-button {
+  flex: none;
+  width: auto;
+  height: auto;
+  max-width: 40%;
+  --_py: var(--tui-space-2);
+}

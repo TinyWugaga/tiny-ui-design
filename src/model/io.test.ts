@@ -82,6 +82,21 @@ describe('project JSON', () => {
     expect(node).toMatchObject({ component: 'Progress', props, overrides: { background: { token: 'colors.surface' } } })
   })
 
+  it('keeps Navbar, Progress and Card window props through save and reload', () => {
+    const p = sample()
+    const nodes: ComponentNode[] = [
+      { id: 'nv', name: 'Nav', kind: 'component', component: 'Navbar', x: 0, y: 200, width: 640, height: 56, props: { brand: 'Acme', links: 'A, B, C', activeIndex: 2, cta: '', variant: 'filled' }, overrides: { paddingX: 24 } },
+      { id: 'pg2', name: 'Load', kind: 'component', component: 'Progress', x: 0, y: 300, width: 240, height: 40, props: { label: 'L', value: 30, showValue: true, variant: 'success' }, overrides: {} },
+      { id: 'cw', name: 'Win', kind: 'component', component: 'Card', x: 0, y: 400, width: 320, height: 200, props: { title: 'W', variant: 'window', showControls: false, actions: '略過, 套用' }, overrides: {} },
+    ]
+    p.pages[0]!.artboards[0]!.nodes.push(...nodes)
+    const r = parseProjectJson(serialize(p))
+    expect(r.ok).toBe(true)
+    if (!r.ok) return
+    const saved = r.value.pages[0]!.artboards[0]!.nodes
+    for (const n of nodes) expect(saved.find((s) => s.name === n.name)).toMatchObject({ component: n.component, props: n.props, overrides: n.overrides })
+  })
+
   it('makes safe filenames', () => {
     expect(safeFilename('a/b:c*?')).toBe('a_b_c__')
     expect(projectFilename(sample())).toBe('Demo.tui.json')

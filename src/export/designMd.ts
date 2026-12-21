@@ -126,6 +126,16 @@ function componentTokens(node: ComponentNode, theme: Theme): Record<string, Toke
       const v = String(p.variant) as 'info' | 'success' | 'warning' | 'danger'
       return { [`alert-${v}`]: { ...tone(v, 0.1), rounded: ref('rounded.md'), padding: px(space(4)), typography: ref('typography.small') } }
     }
+    case 'Navbar': {
+      const filled = p.variant === 'filled'
+      const fg = ref(filled ? 'colors.primaryForeground' : 'colors.text')
+      const out: Record<string, Tokens> = {
+        [`navbar-${p.variant}`]: { backgroundColor: ref(filled ? 'colors.primary' : 'colors.surface'), textColor: fg, padding: px(space(4)), typography: ref('typography.small'), size: px(node.height) },
+        'navbar-brand': { textColor: fg, typography: ref('typography.h3') },
+      }
+      if (String(p.cta).trim()) Object.assign(out, buttonTokens(filled ? 'secondary' : 'primary', 'sm', space))
+      return out
+    }
     case 'Progress': {
       const fill = p.variant === 'default' ? 'primary' : String(p.variant)
       return {
@@ -165,12 +175,12 @@ function frontMatter(project: Project, theme: Theme, components: Map<string, Tok
 }
 
 const COLOR_USE: Record<ColorKey, string> = {
-  primary: '主要動作（主按鈕、選取中的核取方塊與開關、focus 外框）',
+  primary: '主要動作（主按鈕、選取中的核取方塊與開關、focus 外框）、filled 導覽列底色',
   primaryForeground: '放在 primary 上的文字與圖示',
   secondary: '次要按鈕、hover 底色、Tabs pills 底色、頭像底色',
   secondaryForeground: '放在 secondary 上的文字',
   background: '頁面與畫板底色、輸入框底色',
-  surface: '卡片等浮在背景上的容器',
+  surface: '卡片、導覽列等浮在背景上的容器',
   text: '主要文字',
   textMuted: '說明文字、placeholder、未選取的 Tab',
   border: '輸入框、卡片與分隔線的邊框',

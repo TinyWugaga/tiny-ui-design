@@ -80,4 +80,5 @@ export const DESCRIPTIONS: Record<ComponentType, string> = {
   Tabs: '在同一區域切換多個並列的內容分頁。',
   Alert: '向使用者傳達重要訊息或操作結果。',
   Progress: '以填滿比例顯示工作完成度，可依狀態切換顏色。',
+  Navbar: '頁面頂端的導覽列，包含品牌、連結與行動按鈕。',
 }

@@ -101,6 +101,17 @@ describe('DESIGN.md', () => {
     expect(lint(d).findings.filter((f) => f.severity === 'error')).toEqual([])
   })
 
+  it('lists Navbar with its bar, link and CTA tokens', () => {
+    const p = sample()
+    p.pages[0]!.artboards[0]!.nodes.push(comp('TopNav', 'Navbar', 0, 600, { width: 640, height: 56, props: { brand: 'Acme', variant: 'filled' } }))
+    const d = designOf(p)
+    const yaml = parse(d.split('---\n')[1]!)
+    expect(yaml.components['navbar-filled']).toMatchObject({ backgroundColor: '{colors.primary}', textColor: '{colors.primary-foreground}' })
+    expect(yaml.components['button-secondary']).toBeDefined()
+    expect(d).toMatch(/TopNav.*Navbar/)
+    expect(lint(d).findings.filter((f) => f.severity === 'error')).toEqual([])
+  })
+
   it('mixes colors like CSS color-mix in oklab', () => {
     expect(mixOklab('#FF0000', '#0000FF', 1)).toBe('#FF0000')
     expect(mixOklab('#FF0000', '#0000FF', 0)).toBe('#0000FF')

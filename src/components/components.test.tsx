@@ -162,3 +162,42 @@ describe('Progress', () => {
     expect(progress.defaultSize).toEqual({ width: 240, height: 40 })
   })
 })
+
+describe('Navbar', () => {
+  const navbar = COMPONENTS.Navbar as ComponentDef
+  const current = (html: string) => [...html.matchAll(/<a class="tui-navbar__link[^"]*"([^>]*)>([^<]*)<\/a>/g)].filter((m) => m[1]!.includes('aria-current="page"')).map((m) => m[2])
+
+  it.each([
+    ['default', {}],
+    ['filled', { variant: 'filled' }],
+    ['without cta', { cta: '' }],
+    ['activeIndex out of range', { activeIndex: 9 }],
+  ])('%s', (_name, props) => {
+    expect(render(navbar, props)).toMatchSnapshot()
+  })
+
+  it('marks only the link at activeIndex as the current page', () => {
+    expect(current(render(navbar))).toEqual(['Home'])
+    expect(current(render(navbar, { activeIndex: 2 }))).toEqual(['About'])
+    expect(current(render(navbar, { activeIndex: 4 }))).toEqual([])
+  })
+
+  it('renders the CTA as a small primary button, secondary on filled, and drops it when empty', () => {
+    expect(render(navbar)).toMatch(/tui-button tui-button--primary tui-button--sm[^>]*><span[^>]*>Get started</)
+    expect(render(navbar, { variant: 'filled' })).toContain('tui-button--secondary tui-button--sm')
+    expect(render(navbar, { cta: '' })).not.toContain('tui-button')
+    expect(render(navbar, { cta: '  ' })).not.toContain('tui-button')
+  })
+
+  it('splits links on commas and skips blanks', () => {
+    const html = render(navbar, { links: 'A, , B,' })
+    expect(html.match(/tui-navbar__link"/g)).toHaveLength(2)
+  })
+
+  it('declares its props, category and size', () => {
+    expect(navbar.props.find((p) => p.key === 'activeIndex')).toMatchObject({ kind: 'number', min: 0, default: 0 })
+    expect(navbar.props.find((p) => p.key === 'variant')).toMatchObject({ options: ['default', 'filled'], default: 'default' })
+    expect(navbar.category).toBe('navigation')
+    expect(navbar.defaultSize).toEqual({ width: 640, height: 56 })
+  })
+})
