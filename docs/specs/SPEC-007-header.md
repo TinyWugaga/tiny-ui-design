@@ -2,7 +2,7 @@
 id: SPEC-007
 type: spec
 title: 外殼改版：全域 header、專案內元件庫、畫布與屬性面板
-status: approved
+status: implemented
 date: 2026-12-21
 implements: [ADR-005]
 adr_rev:
@@ -145,7 +145,7 @@ adr_rev:
 
 ## Acceptance Criteria
 
-- [ ] `npm run typecheck` 與 `npm test` 通過。
+- [x] `npm run typecheck` 與 `npm test` 通過。
 - [x] 本機瀏覽器開啟 `#/`、`#/p/:id`、`#/p/:id/library`、`#/p/:id/library/Card`，四個畫面都套用 Space Grotesk、Geist 字型與鈷藍框線（用 computed style 檢查 `font-family`）。
 - [x] Network 面板沒有對 `fonts.googleapis.com` 或其他外部字型、icon 來源的請求。
 - [x] 在 header 點「元件庫」與「畫布」可以來回切換，網址跟著變；畫布的 zoom 與選取在切換後維持不變。
@@ -160,5 +160,5 @@ adr_rev:
 - [x] 元件詳細頁切換變體、調整陰影後按「加入畫布」，新節點的 `props.variant` 與 `overrides.shadow` 和預覽相同。
 - [x] 元件詳細頁按「複製 HTML 程式碼」，剪貼簿內容含 `tui-` class，而且和 `<pre>` 顯示的內容相同。
 - [x] 「匯出 DESIGN.md」預覽的內容和 zip 裡的 `DESIGN.md` 完全相同。
-- [ ] 既有的頁內對話框、匯出、診斷、圖片轉 theme 流程都能照常完成，外觀是 `RetroDialog`。
-- [ ] `npm run build:artifact` 成功，產出的單一 HTML 比改版前（696,928 bytes）增加不超過 250 KB。
+- [x] 既有的頁內對話框、匯出、診斷、圖片轉 theme 流程都能照常完成，外觀是 `RetroDialog`。
+- [x] `npm run build:artifact` 成功，產出的單一 HTML 比改版前（696,928 bytes）增加不超過 250 KB。
