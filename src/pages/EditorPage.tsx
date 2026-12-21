@@ -16,6 +16,7 @@ import { MoreMenu, StudioHeader, ViewSwitch } from '../ui/StudioHeader'
 import { CodeIcon, RedoIcon, UndoIcon } from '../ui/icons'
 import type { Route } from '../useHashRoute'
 import { LibraryView } from '../library/LibraryView'
+import { ComponentDetail } from '../library/ComponentDetail'
 
 type EditorRoute = Extract<Route, { page: 'editor' }>
 
@@ -184,11 +185,7 @@ export function EditorPage({ projectId, route }: { projectId: string; route: Edi
       ) : route.view === 'library' ? (
         <LibraryView projectId={projectId} />
       ) : (
-        <main className="retro-grid-bg min-h-0 flex-1 overflow-y-auto p-6" data-testid="detail-view">
-          <div className="retro-panel mx-auto max-w-3xl p-6 text-sm text-retro-muted shadow-retro">
-            {`元件詳細：${route.type}（T-029）。`}
-          </div>
-        </main>
+        <ComponentDetail projectId={projectId} type={route.type} />
       )}
     </div>
   )

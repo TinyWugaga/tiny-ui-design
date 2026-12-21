@@ -39,6 +39,20 @@ describe('addToCanvas', () => {
     expect(hashes).toEqual(['#/p/p1'])
   })
 
+  it('carries initial props and overrides as a single history entry', () => {
+    const before = state().past.length
+    const init = { props: { variant: 'outlined' }, overrides: { shadow: { raw: '4px 4px 0 var(--tui-color-primary)' } } }
+    const id = addToCanvas('p1', 'Card', () => {}, init)
+    const node = page().artboards[0]!.nodes[0] as ComponentNode
+    expect(node.id).toBe(id)
+    expect(node.props).toEqual({ variant: 'outlined' })
+    expect(node.overrides).toEqual({ shadow: { raw: '4px 4px 0 var(--tui-color-primary)' } })
+    expect(node.overrides).not.toBe(init.overrides)
+    expect(state().past.length).toBe(before + 1)
+    state().undo()
+    expect(page().artboards[0]!.nodes).toHaveLength(0)
+  })
+
   it('creates a Desktop artboard first when the page has none, as one undo step', () => {
     state().commit('clear', (d) => void (d.pages[0]!.artboards = []))
     const before = state().past.length

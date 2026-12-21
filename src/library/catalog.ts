@@ -24,13 +24,14 @@ export function addToCanvas(
   projectId: string,
   type: ComponentType,
   navigate: (hash: string) => void = (h) => void (window.location.hash = h),
+  init?: Parameters<typeof addComponent>[2],
 ): string | undefined {
   const s = useEditor.getState()
   if (!s.doc) return
   const needsArtboard = !currentPage(s.doc, s.ui.pageId)?.artboards.length
   s.begin('加入畫布')
   if (needsArtboard) addArtboard('desktop')
-  const id = addComponent(type)
+  const id = addComponent(type, undefined, init)
   useEditor.getState().end()
   if (needsArtboard) fitAll()
   if (id) navigate(canvasHash(projectId))
