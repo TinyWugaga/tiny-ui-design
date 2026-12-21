@@ -11,24 +11,10 @@ import { themeToCssVars } from '../theme/cssVars'
 import { AddIcon, ArrowBackIcon, COMPONENT_ICONS, CopyIcon } from '../ui/icons'
 import { addToCanvas } from './catalog'
 import { ComponentMatrix, Frame, selectOptions } from './ComponentMatrix'
+import { copyLabel, useCopy } from '../ui/useCopy'
 import { DESCRIPTIONS, componentHtml, detailTarget, libraryHash, previewProps, tokenRows, tuneToOverrides, type Tune } from './detail'
 
 const SCALE = 1.5
-
-type CopyState = 'idle' | 'copied' | 'failed'
-
-function useCopy(text: string) {
-  const [state, setState] = useState<CopyState>('idle')
-  useEffect(() => setState('idle'), [text])
-  const copy = () =>
-    navigator.clipboard.writeText(text).then(
-      () => setState('copied'),
-      () => setState('failed'),
-    )
-  return [state, copy] as const
-}
-
-const copyLabel = (s: CopyState, idle: string) => (s === 'copied' ? '已複製' : s === 'failed' ? '複製失敗' : idle)
 
 function Detail({ projectId, type, theme }: { projectId: string; type: ComponentType; theme: Theme }) {
   const def = COMPONENTS[type]

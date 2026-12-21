@@ -9,11 +9,12 @@ import { DiagnosticsDialog } from '../diagnostics/DiagnosticsDialog'
 import { downloadText } from '../editor/files'
 import { projectFilename, serialize } from '../model'
 import { ExportDialog } from '../export/ExportDialog'
+import { DesignMdDialog } from '../export/DesignMdDialog'
 import { ZoomControls } from '../editor/panels/ZoomControls'
 import { activeTheme } from '../editor/tree'
 import { selectionSummary } from '../editor/quickStyle'
 import { MoreMenu, StudioHeader, ViewSwitch } from '../ui/StudioHeader'
-import { CodeIcon, RedoIcon, UndoIcon } from '../ui/icons'
+import { CodeIcon, DescriptionIcon, RedoIcon, UndoIcon } from '../ui/icons'
 import type { Route } from '../useHashRoute'
 import { LibraryView } from '../library/LibraryView'
 import { ComponentDetail } from '../library/ComponentDetail'
@@ -92,6 +93,7 @@ export function EditorPage({ projectId, route }: { projectId: string; route: Edi
   const themeName = useEditor((s) => (s.doc ? activeTheme(s.doc)?.name : undefined))
   const [exporting, setExporting] = useState(false)
   const [diagnosing, setDiagnosing] = useState(false)
+  const [previewingMd, setPreviewingMd] = useState(false)
 
   useEffect(() => {
     let alive = true
@@ -149,6 +151,10 @@ export function EditorPage({ projectId, route }: { projectId: string; route: Edi
               <span className="h-2.5 w-2.5 rounded-full border border-retro-ink bg-retro-success" aria-hidden="true" />
               <span className="font-mono text-xs font-medium text-retro-cobalt">主題：{themeName}</span>
             </span>
+            <button type="button" data-testid="open-design-md" className="retro-btn" onClick={() => setPreviewingMd(true)}>
+              <DescriptionIcon size={16} />
+              匯出 DESIGN.md
+            </button>
             <button type="button" data-testid="open-export" className="retro-btn-primary" onClick={() => setExporting(true)}>
               <CodeIcon size={16} />
               匯出 HTML
@@ -166,6 +172,7 @@ export function EditorPage({ projectId, route }: { projectId: string; route: Edi
         <ViewSwitch projectId={projectId} view={route.view === 'canvas' ? 'canvas' : 'library'} />
       </StudioHeader>
       {exporting && <ExportDialog onClose={() => setExporting(false)} />}
+      {previewingMd && <DesignMdDialog onClose={() => setPreviewingMd(false)} />}
       {diagnosing && <DiagnosticsDialog onClose={() => setDiagnosing(false)} />}
       {route.view === 'canvas' ? (
         <>

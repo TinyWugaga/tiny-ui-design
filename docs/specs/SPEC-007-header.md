@@ -159,6 +159,6 @@ adr_rev:
 - [x] 元件庫的 Button 卡片按「加入畫布」後回到畫布，目前畫板多一個被選取的 Button。
 - [x] 元件詳細頁切換變體、調整陰影後按「加入畫布」，新節點的 `props.variant` 與 `overrides.shadow` 和預覽相同。
 - [x] 元件詳細頁按「複製 HTML 程式碼」，剪貼簿內容含 `tui-` class，而且和 `<pre>` 顯示的內容相同。
-- [ ] 「匯出 DESIGN.md」預覽的內容和 zip 裡的 `DESIGN.md` 完全相同。
+- [x] 「匯出 DESIGN.md」預覽的內容和 zip 裡的 `DESIGN.md` 完全相同。
 - [ ] 既有的頁內對話框、匯出、診斷、圖片轉 theme 流程都能照常完成，外觀是 `RetroDialog`。
 - [ ] `npm run build:artifact` 成功，產出的單一 HTML 比改版前（696,928 bytes）增加不超過 250 KB。

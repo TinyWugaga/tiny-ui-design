@@ -40,10 +40,13 @@ export interface ExportBundle {
   artboards: ExportedArtboard[]
 }
 
-export function buildExport(project: Project, sel: ExportSelection): ExportBundle {
+export function allArtboardIds(project: Project): Set<Id> {
+  return new Set(project.pages.flatMap((p) => p.artboards.map((a) => a.id)))
+}
+
+function planExport(project: Project, sel: ExportSelection) {
   const theme = activeTheme(project) ?? NEUTRAL_THEME
   const root = slugify(sel.name) || 'project'
-  const files: Record<string, string> = {}
   const artboards: ExportedArtboard[] = []
   const pageSlugs = new Set<string>()
   project.pages.forEach((page, pi) => {
@@ -54,13 +57,24 @@ export function buildExport(project: Project, sel: ExportSelection): ExportBundl
     page.artboards.forEach((artboard, ai) => {
       if (!sel.artboardIds.has(artboard.id)) return
       const file = `${uniqueSlug(`${slugify(artboard.name) || `artboard-${ai + 1}`}-${artboard.width}`, `artboard-${ai + 1}-${artboard.width}`, abSlugs)}.html`
-      const path = `${pageSlug}/${file}`
-      files[`${root}/${path}`] = artboardHtml(page, artboard, theme)
-      artboards.push({ page, artboard, path })
+      artboards.push({ page, artboard, path: `${pageSlug}/${file}` })
     })
   })
+  return { theme, root, artboards }
+}
+
+export function buildExport(project: Project, sel: ExportSelection): ExportBundle {
+  const { theme, root, artboards } = planExport(project, sel)
+  const files: Record<string, string> = {}
+  for (const { page, artboard, path } of artboards) files[`${root}/${path}`] = artboardHtml(page, artboard, theme)
   files[`${root}/DESIGN.md`] = designMd(project, theme, artboards)
   return { root, files, artboards }
+}
+
+/** The DESIGN.md that the default zip export (every artboard in the project) contains. */
+export function exportDesignMd(project: Project): string {
+  const { theme, artboards } = planExport(project, { artboardIds: allArtboardIds(project), name: project.name })
+  return designMd(project, theme, artboards)
 }
 
 export function zipBundle(bundle: ExportBundle): Uint8Array {

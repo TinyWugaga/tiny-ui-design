@@ -3,12 +3,12 @@ import type { Id } from '../model'
 import { platform } from '../platform'
 import { useEditor } from '../store/editor'
 import { DownloadError } from '../platform/ports'
-import { buildExport, slugify, zipBundle } from './bundle'
+import { allArtboardIds, buildExport, slugify, zipBundle } from './bundle'
 import { DialogFooter, RetroDialog } from '../ui/RetroDialog'
 
 export function ExportDialog({ onClose }: { onClose: () => void }) {
   const doc = useEditor((s) => s.doc)
-  const [selected, setSelected] = useState<Set<Id>>(() => new Set(doc?.pages.flatMap((p) => p.artboards.map((a) => a.id)) ?? []))
+  const [selected, setSelected] = useState<Set<Id>>(() => (doc ? allArtboardIds(doc) : new Set()))
   const [name, setName] = useState(doc?.name ?? 'project')
   const [error, setError] = useState<string | null>(null)
   if (!doc) return null
