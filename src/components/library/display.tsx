@@ -149,3 +149,36 @@ export const AlertDef: ComponentDef = {
     )
   },
 }
+
+const progressProps = [
+  { key: 'label', label: '標籤', kind: 'text', default: 'Progress' },
+  { key: 'value', label: '進度（0–100）', kind: 'number', default: 60, min: 0, max: 100 },
+  { key: 'showValue', label: '顯示百分比', kind: 'boolean', default: true },
+  { key: 'variant', label: '樣式', kind: 'select', options: ['default', 'success', 'warning', 'danger'], default: 'default' },
+] as const satisfies readonly PropDef[]
+export const ProgressDef: ComponentDef = {
+  type: 'Progress',
+  label: '進度條',
+  category: 'feedback',
+  defaultSize: { width: 240, height: 40 },
+  props: progressProps,
+  Render({ props, overrides }) {
+    const p = resolveProps(progressProps, props)
+    const raw = Number(p.value)
+    const value = Number.isFinite(raw) ? Math.min(100, Math.max(0, raw)) : 0
+    const pct = `${Math.round(value)}%`
+    return (
+      <div className={`tui-c tui-surface tui-progress tui-progress--${p.variant}`} style={overridesToVars(overrides)}>
+        {p.label !== '' && (
+          <div className="tui-progress__header">
+            <span className="tui-progress__label tui-truncate">{String(p.label)}</span>
+            {p.showValue === true && <span className="tui-progress__value">{pct}</span>}
+          </div>
+        )}
+        <div className="tui-progress__track">
+          <div className="tui-progress__fill" style={{ width: `${value}%` }} />
+        </div>
+      </div>
+    )
+  },
+}

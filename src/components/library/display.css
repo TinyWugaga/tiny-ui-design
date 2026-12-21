@@ -202,3 +202,44 @@
   font-weight: var(--tui-font-weight-bold);
   color: var(--tui-c-fg, color-mix(in oklab, var(--_tone) 75%, var(--tui-color-text)));
 }
+
+.tui-progress {
+  --_tone: var(--tui-color-primary);
+  --_fs: var(--tui-text-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--tui-space-1);
+}
+.tui-progress--success { --_tone: var(--tui-color-success); }
+.tui-progress--warning { --_tone: var(--tui-color-warning); }
+.tui-progress--danger { --_tone: var(--tui-color-danger); }
+.tui-progress__header {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--tui-space-2);
+}
+.tui-progress__label {
+  flex: 1 1 auto;
+  font-weight: var(--tui-font-weight-bold);
+}
+.tui-progress__value {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--tui-color-text-muted);
+}
+.tui-progress__track {
+  flex: none;
+  height: var(--tui-space-2);
+  overflow: hidden;
+  background: var(--tui-color-secondary);
+  border: 1px solid var(--tui-color-border);
+  border-radius: var(--tui-radius-full);
+}
+.tui-progress__fill {
+  height: 100%;
+  max-width: 100%;
+  background: var(--_tone);
+}

@@ -28,4 +28,14 @@ describe('component CSS in exported HTML', () => {
   it('ignores actions made of separators only', () => {
     expect(usedComponentTypes([board(card({ actions: ' , ' }))]).has('Button')).toBe(false)
   })
+
+  it('ships only display CSS for a Progress bar', () => {
+    const progress: ComponentNode = { ...card({}), component: 'Progress', props: { variant: 'success' } }
+    const types = usedComponentTypes([board(progress)])
+    expect([...types]).toEqual(['Progress'])
+    const css = componentCss(types)
+    expect(has(css, 'display')).toBe(true)
+    expect(css).toContain('.tui-progress__fill')
+    for (const f of ['button', 'field', 'choice']) expect(has(css, f)).toBe(false)
+  })
 })

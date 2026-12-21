@@ -64,6 +64,24 @@ describe('project JSON', () => {
     expect(node).toMatchObject({ props, overrides: { shadow: { token: 'shadow.lg' } } })
   })
 
+  it('accepts a legacy project that only uses the original 12 component types', () => {
+    const legacy = ['Button', 'Input', 'Textarea', 'Select', 'Checkbox', 'Radio', 'Switch', 'Card', 'Badge', 'Avatar', 'Tabs', 'Alert'] as const
+    const p = createProject('Legacy')
+    p.pages[0]!.artboards[0]!.nodes.push(...legacy.map((component, i): ComponentNode => ({ id: `l${i}`, name: component, kind: 'component', component, x: 0, y: i * 50, width: 120, height: 40, props: {}, overrides: {} })))
+    expect(parseProjectJson(serialize(p)).ok).toBe(true)
+  })
+
+  it('keeps Progress props through save and reload', () => {
+    const p = sample()
+    const props = { label: '上傳中', value: 150, showValue: false, variant: 'danger' }
+    p.pages[0]!.artboards[0]!.nodes.push({ id: 'pg', name: 'Bar', kind: 'component', component: 'Progress', x: 0, y: 100, width: 240, height: 40, props, overrides: { background: { token: 'colors.surface' } } })
+    const r = parseProjectJson(serialize(p))
+    expect(r.ok).toBe(true)
+    if (!r.ok) return
+    const node = r.value.pages[0]!.artboards[0]!.nodes.find((n) => n.name === 'Bar')
+    expect(node).toMatchObject({ component: 'Progress', props, overrides: { background: { token: 'colors.surface' } } })
+  })
+
   it('makes safe filenames', () => {
     expect(safeFilename('a/b:c*?')).toBe('a_b_c__')
     expect(projectFilename(sample())).toBe('Demo.tui.json')

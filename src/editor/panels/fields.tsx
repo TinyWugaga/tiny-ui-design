@@ -35,6 +35,12 @@ export function Section({ title, children }: { title: string; children: ReactNod
 
 export const inputCls = 'w-full rounded-xs border border-retro-outline bg-white px-1.5 py-1 text-xs text-retro-ink outline-none focus:border-retro-cobalt focus:ring-1 focus:ring-retro-cobalt'
 
+/** Typing past max commits max; below min is ignored because it can be a half-typed number ("1" on the way to "16"). */
+export function acceptNumber(n: number, min: number | undefined, max: number | undefined): number | undefined {
+  if (!Number.isFinite(n) || (min !== undefined && n < min)) return undefined
+  return max !== undefined && n > max ? max : n
+}
+
 export function NumberField({ value, onChange, min, max, placeholder, field }: { value: number | undefined; onChange: (v: number) => void; min?: number; max?: number; placeholder?: string; field?: string }) {
   const [draft, setDraft] = useState(value === undefined ? '' : String(value))
   useEffect(() => setDraft(value === undefined ? '' : String(value)), [value])
@@ -49,8 +55,8 @@ export function NumberField({ value, onChange, min, max, placeholder, field }: {
       placeholder={placeholder}
       onChange={(e) => {
         setDraft(e.target.value)
-        const n = e.target.valueAsNumber
-        if (Number.isFinite(n) && (min === undefined || n >= min) && (max === undefined || n <= max)) onChange(n)
+        const n = acceptNumber(e.target.valueAsNumber, min, max)
+        if (n !== undefined) onChange(n)
       }}
       onBlur={() => setDraft(value === undefined ? '' : String(value))}
     />

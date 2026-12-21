@@ -1,7 +1,7 @@
 import type { ComponentType } from '../model'
 import { ButtonDef } from './library/Button'
 import { CheckboxDef, RadioDef, SwitchDef } from './library/choices'
-import { AlertDef, AvatarDef, BadgeDef, CardDef, TabsDef } from './library/display'
+import { AlertDef, AvatarDef, BadgeDef, CardDef, ProgressDef, TabsDef } from './library/display'
 import { InputDef, SelectDef, TextareaDef } from './library/fields'
 import type { ComponentDef } from './types'
 
@@ -18,6 +18,7 @@ export const COMPONENTS: Record<ComponentType, ComponentDef> = {
   Avatar: AvatarDef,
   Tabs: TabsDef,
   Alert: AlertDef,
+  Progress: ProgressDef,
 }
 
 export function getComponent(type: ComponentType): ComponentDef {

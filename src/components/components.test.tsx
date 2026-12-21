@@ -126,3 +126,39 @@ describe('Card window variant and actions', () => {
     expect(render(card)).not.toContain('tui-card__actions')
   })
 })
+
+describe('Progress', () => {
+  const progress = COMPONENTS.Progress as ComponentDef
+  const fillWidth = (html: string) => html.match(/tui-progress__fill"[^>]*style="width:([^"]+)"/)?.[1]
+
+  it.each([
+    ['default', {}],
+    ['success at 100', { variant: 'success', value: 100 }],
+    ['warning without value', { variant: 'warning', showValue: false }],
+    ['danger without label', { variant: 'danger', label: '' }],
+  ])('%s', (_name, props) => {
+    expect(render(progress, props)).toMatchSnapshot()
+  })
+
+  it.each([
+    [150, '100%'],
+    [-20, '0%'],
+    [42, '42%'],
+  ])('clamps value %d to %s', (value, pct) => {
+    const html = render(progress, { value })
+    expect(fillWidth(html)).toBe(pct)
+    expect(html).toContain(`<span class="tui-progress__value">${pct}</span>`)
+  })
+
+  it('hides the percentage when showValue is off and the whole header when label is empty', () => {
+    expect(render(progress, { showValue: false })).not.toContain('tui-progress__value')
+    expect(render(progress, { showValue: false })).toContain('tui-progress__label')
+    expect(render(progress, { label: '' })).not.toContain('tui-progress__header')
+  })
+
+  it('declares value as a number field limited to 0–100', () => {
+    expect(progress.props.find((p) => p.key === 'value')).toMatchObject({ kind: 'number', min: 0, max: 100, default: 60 })
+    expect(progress.category).toBe('feedback')
+    expect(progress.defaultSize).toEqual({ width: 240, height: 40 })
+  })
+})

@@ -126,6 +126,13 @@ function componentTokens(node: ComponentNode, theme: Theme): Record<string, Toke
       const v = String(p.variant) as 'info' | 'success' | 'warning' | 'danger'
       return { [`alert-${v}`]: { ...tone(v, 0.1), rounded: ref('rounded.md'), padding: px(space(4)), typography: ref('typography.small') } }
     }
+    case 'Progress': {
+      const fill = p.variant === 'default' ? 'primary' : String(p.variant)
+      return {
+        'progress-track': { backgroundColor: ref('colors.secondary'), rounded: ref('rounded.full'), size: px(space(2)) },
+        [`progress-${p.variant}`]: { backgroundColor: ref(`colors.${fill}`), textColor: ref('colors.text'), rounded: ref('rounded.full'), typography: ref('typography.small') },
+      }
+    }
   }
 }
 
@@ -167,8 +174,8 @@ const COLOR_USE: Record<ColorKey, string> = {
   text: '主要文字',
   textMuted: '說明文字、placeholder、未選取的 Tab',
   border: '輸入框、卡片與分隔線的邊框',
-  success: '成功狀態（Badge、Alert）',
-  warning: '警告狀態（Badge、Alert）',
+  success: '成功狀態（Badge、Alert、Progress）',
+  warning: '警告狀態（Badge、Alert、Progress）',
   danger: '錯誤與破壞性動作（destructive 按鈕、欄位錯誤）',
   info: '一般提示（Alert info）',
 }
@@ -297,7 +304,7 @@ function elevationSection(theme: Theme): string {
 }
 
 function shapesSection(theme: Theme): string {
-  const use = { sm: '小按鈕、核取方塊', md: '按鈕、輸入框、Alert、Tabs pills、圓角頭像', lg: '卡片、大按鈕', full: 'Badge、圓形頭像、單選按鈕、開關' }
+  const use = { sm: '小按鈕、核取方塊', md: '按鈕、輸入框、Alert、Tabs pills、圓角頭像', lg: '卡片、大按鈕', full: 'Badge、圓形頭像、單選按鈕、開關、進度條' }
   return ['## Shapes', '', '| Token | 圓角 | 使用時機 |', '| --- | --- | --- |', ...(['sm', 'md', 'lg', 'full'] as const).map((k) => `| \`rounded.${k}\` | ${px(theme.rounded[k])} | ${use[k]} |`)].join('\n')
 }
 

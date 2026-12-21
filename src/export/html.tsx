@@ -19,6 +19,7 @@ const CSS_FILE_OF: Record<ComponentType, string> = {
   Avatar: 'display',
   Tabs: 'display',
   Alert: 'display',
+  Progress: 'display',
 }
 
 /** Minimal reset matching what the editor canvas inherits (Tailwind preflight) so the export renders identically. */

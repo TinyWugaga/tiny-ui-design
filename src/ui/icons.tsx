@@ -56,6 +56,7 @@ const BadgeIcon = svg(<><rect x="3" y="8" width="18" height="8" rx="4" /><path d
 const AvatarIcon = svg(<><circle cx="12" cy="12" r="9" /><circle cx="12" cy="10" r="3" /><path d="M6.5 18.5a6 6 0 0 1 11 0" /></>)
 const TabsIcon = svg(<><path d="M3 20V8h6V4h6v4h6v12H3Z" /><path d="M9 8h6" /></>)
 const AlertIcon = svg(<><path d="M12 3 2 20h20L12 3Z" /><path d="M12 10v5M12 17.5v.5" /></>)
+const ProgressIcon = svg(<><rect x="3" y="9" width="18" height="6" /><path d="M5 12h8" /></>)
 
 export const COMPONENT_ICONS: Record<ComponentType, (p: IconProps) => React.ReactElement> = {
   Button: ButtonIcon,
@@ -70,4 +71,5 @@ export const COMPONENT_ICONS: Record<ComponentType, (p: IconProps) => React.Reac
   Avatar: AvatarIcon,
   Tabs: TabsIcon,
   Alert: AlertIcon,
+  Progress: ProgressIcon,
 }

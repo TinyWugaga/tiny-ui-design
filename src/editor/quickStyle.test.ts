@@ -33,7 +33,7 @@ describe('filterComponents', () => {
   })
 
   it('returns everything for a blank query', () => {
-    expect(filterComponents('  ')).toHaveLength(12)
+    expect(filterComponents('  ')).toHaveLength(13)
   })
 })
 

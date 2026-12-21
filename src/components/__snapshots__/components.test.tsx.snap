@@ -22,6 +22,16 @@ exports[`Checkbox > renders with PropDef defaults 1`] = `"<div class="tui-c tui-
 
 exports[`Input > renders with PropDef defaults 1`] = `"<div class="tui-c tui-field tui-input" data-state="default"><span class="tui-field__label tui-truncate">Email</span><div class="tui-field__control tui-surface"><input class="tui-field__input" type="text" readOnly="" tabindex="-1" placeholder="name@example.com" value=""/></div></div>"`;
 
+exports[`Progress > danger without label 1`] = `"<div class="tui-c tui-surface tui-progress tui-progress--danger"><div class="tui-progress__track"><div class="tui-progress__fill" style="width:60%"></div></div></div>"`;
+
+exports[`Progress > default 1`] = `"<div class="tui-c tui-surface tui-progress tui-progress--default"><div class="tui-progress__header"><span class="tui-progress__label tui-truncate">Progress</span><span class="tui-progress__value">60%</span></div><div class="tui-progress__track"><div class="tui-progress__fill" style="width:60%"></div></div></div>"`;
+
+exports[`Progress > renders with PropDef defaults 1`] = `"<div class="tui-c tui-surface tui-progress tui-progress--default"><div class="tui-progress__header"><span class="tui-progress__label tui-truncate">Progress</span><span class="tui-progress__value">60%</span></div><div class="tui-progress__track"><div class="tui-progress__fill" style="width:60%"></div></div></div>"`;
+
+exports[`Progress > success at 100 1`] = `"<div class="tui-c tui-surface tui-progress tui-progress--success"><div class="tui-progress__header"><span class="tui-progress__label tui-truncate">Progress</span><span class="tui-progress__value">100%</span></div><div class="tui-progress__track"><div class="tui-progress__fill" style="width:100%"></div></div></div>"`;
+
+exports[`Progress > warning without value 1`] = `"<div class="tui-c tui-surface tui-progress tui-progress--warning"><div class="tui-progress__header"><span class="tui-progress__label tui-truncate">Progress</span></div><div class="tui-progress__track"><div class="tui-progress__fill" style="width:60%"></div></div></div>"`;
+
 exports[`Radio > renders with PropDef defaults 1`] = `"<div class="tui-c tui-choice tui-radio" data-state="default" data-checked="true"><span class="tui-choice__box tui-surface"><span class="tui-radio__dot"></span></span><span class="tui-choice__label tui-truncate">Option A</span></div>"`;
 
 exports[`Select > renders with PropDef defaults 1`] = `"<div class="tui-c tui-field tui-select" data-state="default"><span class="tui-field__label tui-truncate">Country</span><div class="tui-field__control tui-surface"><span class="tui-field__value tui-truncate tui-field__placeholder">Select an option</span><svg class="tui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 6 8 10 12 6"></polyline></svg></div></div>"`;

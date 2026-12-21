@@ -11,7 +11,7 @@ beforeEach(() => state().loadProject(createProject('T')))
 
 describe('categoryCounts', () => {
   it('counts every component per category and in total', () => {
-    expect(categoryCounts()).toEqual({ all: 12, actions: 1, forms: 6, containment: 1, navigation: 1, feedback: 1, display: 2 })
+    expect(categoryCounts()).toEqual({ all: 13, actions: 1, forms: 6, containment: 1, navigation: 1, feedback: 2, display: 2 })
   })
 })
 
@@ -19,7 +19,8 @@ describe('filterLibrary', () => {
   it('filters by category', () => {
     expect(filterLibrary('forms', '')).toEqual(['Input', 'Textarea', 'Select', 'Checkbox', 'Radio', 'Switch'])
     expect(filterLibrary('display', '')).toEqual(['Badge', 'Avatar'])
-    expect(filterLibrary('all', '')).toHaveLength(12)
+    expect(filterLibrary('all', '')).toHaveLength(13)
+    expect(filterLibrary('feedback', '')).toEqual(['Alert', 'Progress'])
   })
 
   it('applies category and search together', () => {
