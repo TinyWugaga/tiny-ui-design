@@ -124,14 +124,14 @@ adr_rev:
 - 頂部區塊：返回元件庫、分類 chip、標題（`<label> <type>`）、一句說明、關鍵屬性（變體數、預設尺寸、theme 圓角 md、邊框寬）、「複製 HTML 程式碼」、「加入畫布」。
 - 左側 2/3 是即時預覽舞台：標題列有變體分頁（`variant` 的每個選項）、右側顯示狀態。舞台背景是 `retro-pink-soft`，元件放大到 1.5 倍尺寸渲染。
 - 右側 1/3 是即時樣式微調：背景色票、陰影預設、圓角滑桿（同畫布右欄），以及狀態切換（元件有 `state` prop 時顯示它的選項）。這些調整只存在這個畫面，不會寫進文件。「加入畫布」會連同目前的變體、狀態與微調一起加入。
-- 下方左側是 Token 規格表：卡片底色、邊框色、圓角、陰影、字型。每列顯示 token 路徑與 active theme 解析出來的值；有微調時，改顯示微調的值並標示「已覆寫」。
+- 下方左側是 Token 規格表：列出目前變體主要 token 群組（與 DESIGN.md 元件 token 同一份對照，例如 `card-window`）實際用到的底色、文字色、圓角、內距、字級、尺寸，另加 theme 字型。每列顯示 token 路徑與 active theme 解析出來的值；值由混色或固定數值而來時路徑顯示「—」。有微調時，改顯示微調的值並標示「已覆寫」；微調到元件沒有對應 token 的屬性（例如陰影）時，另列一列。
 - 下方右側是 HTML 程式碼：用 `renderToStaticMarkup` 渲染目前的預覽，顯示在 `<pre>`，附上「複製」。
 - 最下方是可展開的「所有組合」，沿用現有元件庫頁的 `ComponentMatrix`。
 
 ### 匯出
 
 - 「匯出 HTML」打開既有的 `ExportDialog`，行為不變。
-- 「匯出 DESIGN.md」打開新的預覽對話框，內容與 zip 裡的 DESIGN.md 相同（目前頁面所有畫板、active theme），提供「複製內容」與「下載 DESIGN.md」。下載走 `platform.download`。
+- 「匯出 DESIGN.md」打開新的預覽對話框，內容與 zip 裡的 DESIGN.md 相同（專案所有畫板、active theme，與「匯出 HTML」的預設選取相同），提供「複製內容」與「下載 DESIGN.md」。下載走 `platform.download`。
 
 ### 對話框
 

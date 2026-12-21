@@ -50,7 +50,7 @@ function Handles({ id, rect }: { id: string; rect: Rect }) {
             key={h}
             data-handle={h}
             onPointerDown={onPointerDown}
-            className="pointer-events-auto absolute border border-blue-500 bg-white"
+            className="pointer-events-auto absolute border-[1.5px] border-retro-cobalt bg-retro-surface"
             style={{ left: p.x - 4, top: p.y - 4, width: 8, height: 8, cursor: CURSOR[h] }}
           />
         )
@@ -65,10 +65,10 @@ function Guides() {
   return (
     <>
       {g.x.map((x) => (
-        <div key={`x${x}`} data-guide="x" className="absolute top-0 bottom-0 w-px bg-pink-500" style={{ left: worldToScreen({ x, y: 0 }, vp).x }} />
+        <div key={`x${x}`} data-guide="x" className="absolute top-0 bottom-0 w-px bg-retro-error" style={{ left: worldToScreen({ x, y: 0 }, vp).x }} />
       ))}
       {g.y.map((y) => (
-        <div key={`y${y}`} data-guide="y" className="absolute left-0 right-0 h-px bg-pink-500" style={{ top: worldToScreen({ x: 0, y }, vp).y }} />
+        <div key={`y${y}`} data-guide="y" className="absolute left-0 right-0 h-px bg-retro-error" style={{ top: worldToScreen({ x: 0, y }, vp).y }} />
       ))}
     </>
   )
@@ -84,7 +84,7 @@ export function SelectionOverlay({ children }: { children?: React.ReactNode }) {
         <div
           key={id}
           data-selection-for={id}
-          className={`absolute border ${kind === 'group' ? 'border-dashed border-blue-500' : 'border-blue-500'}`}
+          className={`absolute border-[1.5px] border-retro-cobalt ${kind === 'group' ? 'border-dashed' : ''}`}
           style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height }}
         />
       ))}

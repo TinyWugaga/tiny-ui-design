@@ -2,7 +2,9 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import type { ComponentDef, Props } from '../components/types'
 import { FONT_LABELS } from '../editor/panels/ThemePanel'
 import { SHADOW_PRESETS } from '../editor/quickStyle'
-import { COMPONENT_TYPES, type ColorKey, type ComponentType, type StyleOverrides, type StyleValue, type Theme, type TokenPath } from '../model'
+import { COMPONENTS } from '../components/registry'
+import { componentTokens, resolveTokenRef, type Tokens } from '../export/designMd'
+import { COMPONENT_TYPES, type ColorKey, type ComponentNode, type ComponentType, type StyleOverrides, type StyleValue, type Theme } from '../model'
 
 export interface Tune {
   background?: ColorKey
@@ -25,35 +27,60 @@ export function previewProps(variant: string | undefined, state: string | undefi
 
 export interface TokenRow {
   label: string
-  path: string
+  /** Token path, or null when the value is derived (e.g. a color mix) or concrete. */
+  path: string | null
   value: string
   overridden: boolean
 }
 
-function resolveToken(theme: Theme, path: TokenPath): string {
-  const [group, key] = path.split('.') as [string, string]
+function resolveOverride(theme: Theme, v: StyleValue): string {
+  if ('raw' in v) return v.raw
+  const [group, key] = v.token.split('.') as [string, string]
   if (group === 'colors') return theme.colors[key as ColorKey]
   if (group === 'rounded') return `${theme.rounded[key as keyof Theme['rounded']]}px`
   return theme.shadow[key as keyof Theme['shadow']]
 }
 
-const resolveValue = (theme: Theme, v: StyleValue) => ('token' in v ? resolveToken(theme, v.token) : v.raw)
+type OverrideKey = 'background' | 'textColor' | 'borderColor' | 'radius' | 'shadow'
 
-const TOKEN_ROWS: { label: string; path: TokenPath; override: 'background' | 'borderColor' | 'radius' | 'shadow' }[] = [
-  { label: '底色', path: 'colors.surface', override: 'background' },
-  { label: '邊框色', path: 'colors.border', override: 'borderColor' },
-  { label: '圓角', path: 'rounded.md', override: 'radius' },
-  { label: '陰影', path: 'shadow.md', override: 'shadow' },
+const TOKEN_FIELDS: { field: keyof Tokens; label: string; override?: OverrideKey }[] = [
+  { field: 'backgroundColor', label: '底色', override: 'background' },
+  { field: 'textColor', label: '文字色', override: 'textColor' },
+  { field: 'rounded', label: '圓角', override: 'radius' },
+  { field: 'padding', label: '內距' },
+  { field: 'typography', label: '字級' },
+  { field: 'size', label: '尺寸' },
 ]
 
-export function tokenRows(theme: Theme, overrides: StyleOverrides): TokenRow[] {
-  return [
-    ...TOKEN_ROWS.map(({ label, path, override }) => {
-      const o = overrides[override]
-      return { label, path, value: o ? resolveValue(theme, o) : resolveToken(theme, path), overridden: !!o }
-    }),
-    { label: '字型', path: 'typography.fontFamily', value: FONT_LABELS[theme.typography.fontFamily], overridden: false },
-  ]
+const EXTRA_OVERRIDES: { override: OverrideKey; label: string }[] = [
+  { override: 'background', label: '底色' },
+  { override: 'textColor', label: '文字色' },
+  { override: 'borderColor', label: '邊框色' },
+  { override: 'radius', label: '圓角' },
+  { override: 'shadow', label: '陰影' },
+]
+
+/** The token rows of the component's main token group, from the same mapping DESIGN.md uses. */
+export function tokenRows(theme: Theme, type: ComponentType, props: Props, overrides: StyleOverrides): { group: string; rows: TokenRow[] } {
+  const def = COMPONENTS[type]
+  const node = { kind: 'component', component: type, props, width: def.defaultSize.width, height: def.defaultSize.height } as ComponentNode
+  const [group, tokens] = Object.entries(componentTokens(node, theme))[0]!
+  const rows: TokenRow[] = []
+  const shown = new Set<OverrideKey>()
+  for (const { field, label, override } of TOKEN_FIELDS) {
+    const raw = tokens[field]
+    if (raw === undefined) continue
+    const { path, value } = resolveTokenRef(theme, raw)
+    const o = override && overrides[override]
+    if (override) shown.add(override)
+    rows.push({ label, path, value: o ? resolveOverride(theme, o) : value, overridden: !!o })
+  }
+  for (const { override, label } of EXTRA_OVERRIDES) {
+    const o = overrides[override]
+    if (o && !shown.has(override)) rows.push({ label, path: null, value: resolveOverride(theme, o), overridden: true })
+  }
+  rows.push({ label: '字型', path: 'typography.fontFamily', value: FONT_LABELS[theme.typography.fontFamily], overridden: false })
+  return { group, rows }
 }
 
 export function componentHtml(def: ComponentDef, props: Props, overrides: StyleOverrides): string {

@@ -1,11 +1,20 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { answer, confirmDialog, dialogStore, promptDialog, submitPrompt } from './dialogs'
+import { answer, confirmDialog, dialogStore, dismissAll, promptDialog, submitPrompt } from './dialogs'
 
 beforeEach(() => {
   while (dialogStore.getState().current) answer(null)
 })
 
 describe('dialogs', () => {
+  it('dismissAll cancels the open dialog and everything queued', async () => {
+    const del = confirmDialog({ title: '刪除畫板？', danger: true })
+    const name = promptDialog({ title: '專案名稱' })
+    dismissAll()
+    expect(await del).toBe(false)
+    expect(await name).toBeNull()
+    expect(dialogStore.getState()).toMatchObject({ current: null, queue: [] })
+  })
+
   it('resolves confirm with true or false', async () => {
     const yes = confirmDialog({ title: '刪除？' })
     expect(dialogStore.getState().current?.req).toMatchObject({ kind: 'confirm', title: '刪除？' })

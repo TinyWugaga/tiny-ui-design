@@ -42,7 +42,7 @@ const TYPE_LEVELS = [
 
 const SPACING_LEVELS = { xs: 1, sm: 2, md: 4, lg: 6, xl: 8 } as const
 
-type Tokens = Partial<Record<'backgroundColor' | 'textColor' | 'typography' | 'rounded' | 'padding' | 'size', string>>
+export type Tokens = Partial<Record<'backgroundColor' | 'textColor' | 'typography' | 'rounded' | 'padding' | 'size', string>>
 
 function buttonTokens(v: string, size: string, space: (n: number) => number): Record<string, Tokens> {
   const colors: Record<string, Tokens> = {
@@ -63,7 +63,7 @@ function buttonTokens(v: string, size: string, space: (n: number) => number): Re
 }
 
 /** Component tokens per variant, kept in step with src/components/library/*.css. Keys follow the DESIGN.md `<component>-<variant>` convention. */
-function componentTokens(node: ComponentNode, theme: Theme): Record<string, Tokens> {
+export function componentTokens(node: ComponentNode, theme: Theme): Record<string, Tokens> {
   const p = resolveProps(getComponent(node.component).props, node.props)
   const { space } = scale(theme)
   const c = theme.colors
@@ -144,6 +144,23 @@ function componentTokens(node: ComponentNode, theme: Theme): Record<string, Toke
       }
     }
   }
+}
+
+const camel = (s: string) => s.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())
+
+/** Resolves a component token value: a `{group.key}` reference gives its path and theme value; anything else is a concrete value with no path. */
+export function resolveTokenRef(theme: Theme, v: string): { path: string | null; value: string } {
+  const m = /^\{([a-z]+)\.([a-z0-9-]+)\}$/i.exec(v)
+  if (!m) return { path: null, value: v }
+  const [, group, key] = m as unknown as [string, string, string]
+  const path = `${group}.${camel(key)}`
+  if (group === 'colors') return { path, value: theme.colors[camel(key) as ColorKey] }
+  if (group === 'rounded') return { path, value: px(theme.rounded[key as keyof Theme['rounded']]) }
+  if (group === 'typography') {
+    const l = TYPE_LEVELS.find((t) => t.name === key)
+    if (l) return { path: `typography.${key}`, value: `${px(scale(theme).text[l.size])} · ${l.bold ? theme.typography.weightBold : theme.typography.weightRegular}` }
+  }
+  return { path, value: v }
 }
 
 function frontMatter(project: Project, theme: Theme, components: Map<string, Tokens>): string {

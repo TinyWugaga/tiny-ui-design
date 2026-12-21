@@ -72,3 +72,11 @@ export function submitPrompt(raw: string): string | null {
   current.resolve(value)
   return null
 }
+
+/** Cancels the open dialog and every queued one, e.g. when the page changes under them. */
+export function dismissAll() {
+  const { current, queue } = dialogStore.getState()
+  if (!current) return
+  dialogStore.setState({ current: null, queue: [] })
+  for (const d of [current, ...queue]) d.resolve(d.req.kind === 'confirm' ? false : null)
+}

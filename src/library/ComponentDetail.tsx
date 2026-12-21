@@ -30,7 +30,7 @@ function Detail({ projectId, type, theme }: { projectId: string; type: Component
   const props = previewProps(variant, state)
   const html = componentHtml(def, props, overrides)
   const [copyState, copy] = useCopy(html)
-  const rows = tokenRows(theme, overrides)
+  const { group: tokenGroup, rows } = tokenRows(theme, type, props, overrides)
   const themeVars = themeToCssVars(theme) as CSSProperties
   const { width, height } = def.defaultSize
 
@@ -161,7 +161,9 @@ function Detail({ projectId, type, theme }: { projectId: string; type: Component
 
         <div className="grid grid-cols-2 gap-5">
           <section className="retro-panel min-w-0 overflow-hidden shadow-retro-sm">
-            <h2 className="border-b border-retro-cobalt px-3 py-1.5 font-mono text-xs font-medium text-retro-cobalt">tokens</h2>
+            <h2 className="border-b border-retro-cobalt px-3 py-1.5 font-mono text-xs font-medium text-retro-cobalt">
+              tokens <span className="text-retro-subtle">· {tokenGroup}</span>
+            </h2>
             <table className="w-full text-xs" data-testid="token-table">
               <thead className="text-left text-retro-muted">
                 <tr>
@@ -172,9 +174,9 @@ function Detail({ projectId, type, theme }: { projectId: string; type: Component
               </thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r.label} className="border-t border-retro-outline" data-token-row={r.path} data-overridden={r.overridden || undefined}>
+                  <tr key={r.label} className="border-t border-retro-outline" data-token-row={r.path ?? r.label} data-overridden={r.overridden || undefined}>
                     <td className="px-3 py-1.5 whitespace-nowrap text-retro-ink">{r.label}</td>
-                    <td className="px-3 py-1.5 font-mono text-retro-muted">{r.path}</td>
+                    <td className="px-3 py-1.5 font-mono text-retro-muted">{r.path ?? '—'}</td>
                     <td className="px-3 py-1.5 font-mono text-retro-ink">
                       <span className="break-all">{r.value}</span>
                       {r.overridden && <span className="retro-chip ml-1.5 bg-retro-pink">已覆寫</span>}
