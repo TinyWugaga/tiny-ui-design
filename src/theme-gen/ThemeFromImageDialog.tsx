@@ -154,7 +154,7 @@ export function ThemeFromImageDialog({ onClose }: { onClose: () => void }) {
             )}
           </aside>
 
-          <main className="retro-grid-bg min-h-0 overflow-y-auto p-4">
+          <main className="bg-retro-backdrop min-h-0 overflow-y-auto p-4">
             {busy ? (
               <div className="flex h-full flex-col items-center justify-center gap-3 text-sm" data-testid="analyzing">
                 <span>分析中…（約 10～20 秒）<Elapsed since={busy.since} /></span>

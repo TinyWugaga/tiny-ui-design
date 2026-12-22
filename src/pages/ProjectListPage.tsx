@@ -83,7 +83,7 @@ export function ProjectListPage() {
         }
       />
       {diagnosing && <DiagnosticsDialog onClose={() => setDiagnosing(false)} />}
-      <main className="retro-grid-bg flex-1 p-6">
+      <main className="bg-retro-backdrop flex-1 p-6">
         <section className="retro-panel mx-auto max-w-3xl overflow-hidden shadow-retro">
           <header className="flex items-center justify-between border-b border-retro-cobalt bg-retro-lavender px-4 py-2">
             <h1 className="font-mono text-xs font-medium text-retro-cobalt">projects/</h1>

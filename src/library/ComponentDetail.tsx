@@ -51,7 +51,7 @@ function Detail({ projectId, type, theme }: { projectId: string; type: Component
   const add = () => addToCanvas(projectId, type, undefined, { props, overrides })
 
   return (
-    <main className="retro-grid-bg min-h-0 flex-1 overflow-y-auto p-6" data-testid="detail-view" data-component={type}>
+    <main className="bg-retro-backdrop min-h-0 flex-1 overflow-y-auto p-6" data-testid="detail-view" data-component={type}>
       <ComponentStyles />
       <div className="mx-auto flex max-w-6xl flex-col gap-5">
         <section className="retro-panel flex flex-wrap items-start gap-4 p-4 shadow-retro">
@@ -113,7 +113,7 @@ function Detail({ projectId, type, theme }: { projectId: string; type: Component
               </nav>
               <span className="ml-auto font-mono text-xs text-retro-muted" data-testid="preview-state">狀態：{state ?? 'default'}</span>
             </header>
-            <div className="flex min-h-72 flex-1 overflow-auto bg-retro-pink-soft p-8" data-testid="preview-stage" style={themeVars}>
+            <div className="flex min-h-72 flex-1 overflow-auto bg-retro-backdrop p-8" data-testid="preview-stage" style={themeVars}>
               <div className="m-auto" style={{ width: width * SCALE, height: height * SCALE, flex: 'none' }}>
                 <div ref={previewRef} data-testid="detail-preview" style={{ transform: `scale(${SCALE})`, transformOrigin: 'top left', width, height }}>
                   <Frame w={width} h={height}>

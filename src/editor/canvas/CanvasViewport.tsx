@@ -140,7 +140,7 @@ export function CanvasViewport({ overlay }: { overlay?: React.ReactNode }) {
     <div
       ref={ref}
       data-testid="canvas"
-      className="retro-grid-bg absolute inset-0 overflow-hidden"
+      className="bg-retro-backdrop absolute inset-0 overflow-hidden"
       style={{ touchAction: 'none' }}
       onPointerDown={onPointerDown}
       onDragOver={onDragOver}

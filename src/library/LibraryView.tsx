@@ -139,7 +139,7 @@ export function LibraryView({ projectId }: { projectId: string }) {
   if (!theme) return null
   const types = filterLibrary(category, query)
   return (
-    <main className="retro-grid-bg flex min-h-0 flex-1" data-testid="library-view">
+    <main className="bg-retro-backdrop flex min-h-0 flex-1" data-testid="library-view">
       <ComponentStyles />
       <aside className="flex w-72 shrink-0 flex-col gap-4 overflow-y-auto border-r border-retro-cobalt p-4">
         <ThemeExtractor theme={theme} />
