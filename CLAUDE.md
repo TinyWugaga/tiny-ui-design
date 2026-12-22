@@ -14,7 +14,11 @@ Nodit 的卡片格式與規則寫在 AGENTS.md，由下一行匯入：
 
 ### main 與 artifact 同步
 
-`main` 有更新內容（合併 PR、直接 commit 或 pull 到新 commit）時，在同一輪把線上 artifact 同步到最新的 `main`，不必再詢問：
+`main` 有更新內容（合併 PR、直接 commit 或 pull 到新 commit），而且變動包含會影響產物的檔案時，在同一輪把線上 artifact 同步到最新的 `main`，不必再詢問。
+
+會影響產物的檔案：`src/`（只改 `*.test.*` 不算）、`public/`、`index.html`、`vite.config.ts`、`tsconfig.json`、`package.json`、`package-lock.json`。用 `git diff --name-only <更新前的 main> <更新後的 main>` 判斷；無法確定更新前的 commit 時，照常同步。只改其他檔案（例如 `docs/`、`CLAUDE.md`）時不同步。
+
+步驟：
 
 1. 確認工作目錄在 `main`、沒有未 commit 的修改，且與 `origin/main` 一致。
 2. 執行 `npm test` 與 `npm run build:artifact`；任一失敗就不發布，並回報原因。
