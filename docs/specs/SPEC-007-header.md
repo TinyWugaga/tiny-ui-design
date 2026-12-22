@@ -16,7 +16,7 @@ adr_rev:
 - 外殼視覺系統：復古 token、字型、內嵌 SVG icon。
 - 所有外殼畫面套用新風格：專案列表、編輯器、元件庫、對話框（頁內對話框、匯出、診斷、圖片轉 theme）。
 - 編輯器全域 header 與「元件庫 / 畫布」切換，以及對應的路由。
-- 畫布：子工具列、左欄元件清單（搜尋、icon、提示框）、右欄快速樣式控制與刪除鈕、粉色網格背景。
+- 畫布：子工具列、左欄元件清單（搜尋、icon、提示框）、右欄快速樣式控制與刪除鈕、低飽和純色背景。
 - 專案內元件庫：風格解析面板、分類目錄、搜尋、元件卡片與「加入畫布」。
 - 元件詳細頁：變體分頁、即時樣式微調、Token 規格表、HTML 片段複製、加入畫布。
 - DESIGN.md 預覽與複製。
@@ -37,6 +37,7 @@ adr_rev:
 | --- | --- |
 | `--color-retro-cobalt` | `#23479B` |
 | `--color-retro-cobalt-deep` | `#00184A` |
+| `--color-retro-backdrop` | `#ECEEF2` |
 | `--color-retro-pink` | `#F3C9D8` |
 | `--color-retro-pink-soft` | `#FCECF1` |
 | `--color-retro-lavender` | `#DDE3F3` |
@@ -54,7 +55,7 @@ adr_rev:
 | `--shadow-retro` | `4px 4px 0 #23479B` |
 | `--shadow-retro-sm` | `2px 2px 0 #23479B` |
 
-外殼的共用 class 用 `@utility` 定義，例如 `retro-panel`（白底、1px 鈷藍框、2px 圓角）、`retro-btn`、`retro-btn-primary`、`retro-chip`、`retro-grid-bg`（粉底加白色 24px 網格線）。字型只匯入 latin 子集：Space Grotesk 600/700、Geist 400/600、Geist Mono 500。
+外殼的共用 class 用 `@utility` 定義，例如 `retro-panel`（白底、1px 鈷藍框、2px 圓角）、`retro-btn`、`retro-btn-primary`、`retro-chip`。大面積背景一律用純色 `bg-retro-backdrop`，粉色只留給小面積強調。字型只匯入 latin 子集：Space Grotesk 600/700、Geist 400/600、Geist Mono 500。
 
 ### icon
 
@@ -86,7 +87,7 @@ adr_rev:
 ### 畫布子畫面
 
 - 子工具列（白底，下方有鈷藍框線），左邊是頁面分頁與新增頁面，右邊依序是：選取摘要（`已選取：<名稱> (x, y)`，沒有選取時不顯示）、儲存狀態、undo/redo、縮放控制。原本的 footer 移除。
-- 畫布空白處改用 `retro-grid-bg`，artboard 的外觀不變。
+- 畫布空白處改用 `bg-retro-backdrop`，artboard 的外觀不變。
 - 左欄維持「元件 / 圖層」兩個分頁。元件分頁由上到下：標題「新增元件」、搜尋框（比對元件 label 與 type，不分大小寫）、元件清單（icon、名稱、右側 `+`；點擊或拖曳的行為不變）、畫板預設按鈕、底部提示框。
 - 右欄維持「屬性 / Theme」兩個分頁。屬性分頁：
   - 標題區顯示「即時設計屬性」加上節點名稱，右側是刪除鈕（呼叫既有的 `deleteSelection`）。
@@ -122,7 +123,7 @@ adr_rev:
 ### 元件詳細子畫面
 
 - 頂部區塊：返回元件庫、分類 chip、標題（`<label> <type>`）、一句說明、關鍵屬性（變體數、預設尺寸、theme 圓角 md、邊框寬）、「複製 HTML 程式碼」、「加入畫布」。
-- 左側 2/3 是即時預覽舞台：標題列有變體分頁（`variant` 的每個選項）、右側顯示狀態。舞台背景是 `retro-pink-soft`，元件放大到 1.5 倍尺寸渲染。
+- 左側 2/3 是即時預覽舞台：標題列有變體分頁（`variant` 的每個選項）、右側顯示狀態。舞台背景是 `retro-backdrop`，元件放大到 1.5 倍尺寸渲染。
 - 右側 1/3 是即時樣式微調：背景色票、陰影預設、圓角滑桿（同畫布右欄），以及狀態切換（元件有 `state` prop 時顯示它的選項）。這些調整只存在這個畫面，不會寫進文件。「加入畫布」會連同目前的變體、狀態與微調一起加入。
 - 下方左側是 Token 規格表：列出目前變體主要 token 群組（與 DESIGN.md 元件 token 同一份對照，例如 `card-window`）實際用到的底色、文字色、圓角、內距、字級、尺寸，另加 theme 字型。每列顯示 token 路徑與 active theme 解析出來的值；值由混色或固定數值而來時路徑顯示「—」。有微調時，改顯示微調的值並標示「已覆寫」；微調到元件沒有對應 token 的屬性（例如陰影）時，另列一列。
 - 下方右側是 HTML 程式碼：用 `renderToStaticMarkup` 渲染目前的預覽，顯示在 `<pre>`，附上「複製」。

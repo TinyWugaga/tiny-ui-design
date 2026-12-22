@@ -3,6 +3,7 @@
 @theme {
   --color-retro-cobalt: #23479b;
   --color-retro-cobalt-deep: #00184a;
+  --color-retro-backdrop: #eceef2;
   --color-retro-pink: #f3c9d8;
   --color-retro-pink-soft: #fcecf1;
   --color-retro-lavender: #dde3f3;
@@ -105,12 +106,4 @@
 
 @utility retro-label {
   @apply text-xs font-semibold tracking-[0.03em] text-retro-muted;
-}
-
-@utility retro-grid-bg {
-  background-color: var(--color-retro-pink);
-  background-image:
-    linear-gradient(to right, rgb(255 255 255 / 0.72) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.72) 1px, transparent 1px);
-  background-size: 24px 24px;
 }
