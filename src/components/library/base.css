@@ -26,6 +26,18 @@
 .tui-c *::after {
   box-sizing: border-box;
 }
+.tui-c .tui-c {
+  --tui-c-bg: initial;
+  --tui-c-fg: initial;
+  --tui-c-border-color: initial;
+  --tui-c-border-width: initial;
+  --tui-c-border-style: initial;
+  --tui-c-radius: initial;
+  --tui-c-shadow: initial;
+  --tui-c-px: initial;
+  --tui-c-py: initial;
+  --tui-c-font-size: initial;
+}
 .tui-truncate {
   min-width: 0;
   overflow: hidden;

@@ -1,0 +1,510 @@
+{
+  "schemaVersion": 1,
+  "id": "rss0Kkkd5Mvl5mhlbBPAp",
+  "name": "T023 互導",
+  "themes": [
+    {
+      "id": "WuR9SLD9m57Z63L7HvX0-",
+      "name": "Neutral",
+      "source": "preset",
+      "colors": {
+        "primary": "#171717",
+        "primaryForeground": "#FAFAFA",
+        "secondary": "#F5F5F5",
+        "secondaryForeground": "#171717",
+        "background": "#FFFFFF",
+        "surface": "#FAFAFA",
+        "text": "#0A0A0A",
+        "textMuted": "#737373",
+        "border": "#E5E5E5",
+        "success": "#16A34A",
+        "warning": "#D97706",
+        "danger": "#DC2626",
+        "info": "#2563EB"
+      },
+      "rounded": {
+        "sm": 4,
+        "md": 8,
+        "lg": 12,
+        "full": 9999
+      },
+      "shadow": {
+        "sm": "0 1px 2px rgba(0, 0, 0, 0.05)",
+        "md": "0 4px 12px rgba(0, 0, 0, 0.08)",
+        "lg": "0 12px 32px rgba(0, 0, 0, 0.12)"
+      },
+      "typography": {
+        "fontFamily": "system-sans",
+        "headingFontFamily": "system-sans",
+        "baseSize": 16,
+        "scaleRatio": 1.25,
+        "weightRegular": 400,
+        "weightBold": 600
+      },
+      "spacing": {
+        "unit": 4,
+        "density": "comfortable"
+      }
+    },
+    {
+      "id": "VqhkPvpxZhDyNuWqZf9cG",
+      "name": "T023 Alt",
+      "source": "preset",
+      "colors": {
+        "primary": "#7C3AED",
+        "primaryForeground": "#FAFAFA",
+        "secondary": "#F5F5F5",
+        "secondaryForeground": "#171717",
+        "background": "#FFFFFF",
+        "surface": "#FAFAFA",
+        "text": "#0A0A0A",
+        "textMuted": "#737373",
+        "border": "#E5E5E5",
+        "success": "#16A34A",
+        "warning": "#D97706",
+        "danger": "#DC2626",
+        "info": "#2563EB"
+      },
+      "rounded": {
+        "sm": 4,
+        "md": 8,
+        "lg": 12,
+        "full": 9999
+      },
+      "shadow": {
+        "sm": "0 1px 2px rgba(0, 0, 0, 0.05)",
+        "md": "0 4px 12px rgba(0, 0, 0, 0.08)",
+        "lg": "0 12px 32px rgba(0, 0, 0, 0.12)"
+      },
+      "typography": {
+        "fontFamily": "system-sans",
+        "headingFontFamily": "system-sans",
+        "baseSize": 16,
+        "scaleRatio": 1.25,
+        "weightRegular": 400,
+        "weightBold": 600
+      },
+      "spacing": {
+        "unit": 4,
+        "density": "comfortable"
+      }
+    }
+  ],
+  "activeThemeId": "WuR9SLD9m57Z63L7HvX0-",
+  "pages": [
+    {
+      "id": "KEPiWMK65xEcpJ2Iz4pJv",
+      "name": "Landing",
+      "artboards": [
+        {
+          "id": "fjtLGvvl0IIpp8dxX5bbA",
+          "name": "Desktop",
+          "breakpoint": "desktop",
+          "width": 1440,
+          "height": 1024,
+          "canvasX": 0,
+          "canvasY": 0,
+          "nodes": [
+            {
+              "id": "OUPe6FBh-EBJsN7kRzpQN",
+              "name": "Header",
+              "x": 24,
+              "y": 20,
+              "width": 1392,
+              "height": 40,
+              "kind": "group",
+              "children": [
+                {
+                  "id": "AM9IGLiypzi8mZDWGZ5iQ",
+                  "name": "Logo",
+                  "x": 0,
+                  "y": 0,
+                  "width": 40,
+                  "height": 40,
+                  "kind": "component",
+                  "component": "Avatar",
+                  "props": {
+                    "initials": "BC"
+                  },
+                  "overrides": {}
+                },
+                {
+                  "id": "V7dd8IcZqW1gI7DCMsfNd",
+                  "name": "Nav",
+                  "x": 456,
+                  "y": 0,
+                  "width": 480,
+                  "height": 40,
+                  "kind": "component",
+                  "component": "Tabs",
+                  "props": {
+                    "items": "方案, 產地, 常見問題"
+                  },
+                  "overrides": {}
+                },
+                {
+                  "id": "b2-_h7DKOGOKwKmevRxq9",
+                  "name": "CTA",
+                  "x": 1272,
+                  "y": 0,
+                  "width": 120,
+                  "height": 40,
+                  "kind": "component",
+                  "component": "Button",
+                  "props": {
+                    "text": "立即訂閱"
+                  },
+                  "overrides": {}
+                }
+              ],
+              "layout": {
+                "direction": "row",
+                "gap": 24,
+                "align": "center",
+                "narrow": "same",
+                "note": "Logo 靠左、CTA 靠右；窄螢幕隱藏 Nav"
+              }
+            },
+            {
+              "id": "4wPuBTt8ZF16N0vhtn9jU",
+              "name": "Hero",
+              "x": 24,
+              "y": 100,
+              "width": 1392,
+              "height": 280,
+              "kind": "component",
+              "component": "Card",
+              "props": {
+                "description": "精品咖啡豆每月寄到家，從產地到杯子不超過 14 天。",
+                "title": "手沖咖啡訂閱"
+              },
+              "overrides": {}
+            },
+            {
+              "id": "247CeHog75om5XZqjUGqS",
+              "name": "Features",
+              "x": 24,
+              "y": 412,
+              "width": 1392,
+              "height": 200,
+              "kind": "group",
+              "children": [
+                {
+                  "id": "Kmuh11NWGJCWNvO_1OD_h",
+                  "name": "Feature 1",
+                  "x": 0,
+                  "y": 0,
+                  "width": 448,
+                  "height": 200,
+                  "kind": "component",
+                  "component": "Card",
+                  "props": {
+                    "description": "每月寄送兩款當季單品豆，附風味卡。",
+                    "title": "每月新豆",
+                    "variant": "outlined"
+                  },
+                  "overrides": {}
+                },
+                {
+                  "id": "c-ImxGUJWEPk6UshVtDst",
+                  "name": "Feature 2",
+                  "x": 472,
+                  "y": 0,
+                  "width": 448,
+                  "height": 200,
+                  "kind": "component",
+                  "component": "Card",
+                  "props": {
+                    "description": "出國或喝不完時，隨時暫停下個月的配送。",
+                    "title": "彈性暫停",
+                    "variant": "outlined"
+                  },
+                  "overrides": {}
+                },
+                {
+                  "id": "o8EvIljtRKgWyYtf2GRKQ",
+                  "name": "Feature 3",
+                  "x": 944,
+                  "y": 0,
+                  "width": 448,
+                  "height": 200,
+                  "kind": "component",
+                  "component": "Card",
+                  "props": {
+                    "description": "台灣本島免運，週三烘焙、週四出貨。",
+                    "title": "免運到府",
+                    "variant": "outlined"
+                  },
+                  "overrides": {}
+                }
+              ],
+              "layout": {
+                "direction": "row",
+                "gap": 24,
+                "align": "stretch",
+                "narrow": "stack"
+              }
+            },
+            {
+              "id": "Oz9Piv2ckwnRnjhUXdm-j",
+              "name": "Signup",
+              "x": 24,
+              "y": 644,
+              "width": 576,
+              "height": 64,
+              "kind": "group",
+              "children": [
+                {
+                  "id": "R-HwU-IBQ_GSJxCkRVblM",
+                  "name": "Email",
+                  "x": 0,
+                  "y": 0,
+                  "width": 400,
+                  "height": 64,
+                  "kind": "component",
+                  "component": "Input",
+                  "props": {
+                    "label": "Email",
+                    "placeholder": "you@example.com"
+                  },
+                  "overrides": {}
+                },
+                {
+                  "id": "XT1KpgWbf3QQ-K-xIeRpq",
+                  "name": "Subscribe",
+                  "x": 416,
+                  "y": 24,
+                  "width": 160,
+                  "height": 40,
+                  "kind": "component",
+                  "component": "Button",
+                  "props": {
+                    "text": "訂閱電子報"
+                  },
+                  "overrides": {}
+                }
+              ],
+              "layout": {
+                "direction": "row",
+                "gap": 16,
+                "align": "end",
+                "narrow": "stack"
+              }
+            },
+            {
+              "id": "y1lCNnPVXNNP1gNTPr3Gx",
+              "name": "Notice",
+              "x": 24,
+              "y": 740,
+              "width": 1392,
+              "height": 80,
+              "kind": "component",
+              "component": "Alert",
+              "props": {
+                "description": "1/27～2/2 暫停出貨，2/3 起依序寄出。",
+                "title": "假期公告",
+                "variant": "warning"
+              },
+              "overrides": {}
+            }
+          ]
+        },
+        {
+          "id": "rxwTUfPSyPxTJUJO8eu7o",
+          "name": "Mobile",
+          "breakpoint": "mobile",
+          "width": 390,
+          "height": 1260,
+          "canvasX": 1600,
+          "canvasY": 0,
+          "nodes": [
+            {
+              "id": "cfkzjrnlQLmip7osLo9G5",
+              "name": "Header",
+              "x": 16,
+              "y": 16,
+              "width": 358,
+              "height": 40,
+              "kind": "group",
+              "children": [
+                {
+                  "id": "-mSYYVk6iPUa0k5X2C3d6",
+                  "name": "Logo",
+                  "x": 0,
+                  "y": 0,
+                  "width": 40,
+                  "height": 40,
+                  "kind": "component",
+                  "component": "Avatar",
+                  "props": {
+                    "initials": "BC"
+                  },
+                  "overrides": {}
+                },
+                {
+                  "id": "5kQXjI-uVFkfwEVuPrT91",
+                  "name": "CTA",
+                  "x": 238,
+                  "y": 0,
+                  "width": 120,
+                  "height": 40,
+                  "kind": "component",
+                  "component": "Button",
+                  "props": {
+                    "text": "立即訂閱"
+                  },
+                  "overrides": {}
+                }
+              ],
+              "layout": {
+                "direction": "row",
+                "gap": 16,
+                "align": "center"
+              }
+            },
+            {
+              "id": "ty8L9r_Xu6_xTc81dDTgp",
+              "name": "Hero",
+              "x": 16,
+              "y": 80,
+              "width": 358,
+              "height": 240,
+              "kind": "component",
+              "component": "Card",
+              "props": {
+                "description": "精品咖啡豆每月寄到家，從產地到杯子不超過 14 天。",
+                "title": "手沖咖啡訂閱"
+              },
+              "overrides": {}
+            },
+            {
+              "id": "ppzmAWJ0teznjp3SfPVhA",
+              "name": "Features",
+              "x": 16,
+              "y": 344,
+              "width": 358,
+              "height": 564,
+              "kind": "group",
+              "children": [
+                {
+                  "id": "lwQ8WoYB7NvqUoM8jydCy",
+                  "name": "Feature 1",
+                  "x": 0,
+                  "y": 0,
+                  "width": 358,
+                  "height": 172,
+                  "kind": "component",
+                  "component": "Card",
+                  "props": {
+                    "description": "每月寄送兩款當季單品豆，附風味卡。",
+                    "title": "每月新豆",
+                    "variant": "outlined"
+                  },
+                  "overrides": {}
+                },
+                {
+                  "id": "1qJ3R14AUwoIB3ZMAsNNG",
+                  "name": "Feature 2",
+                  "x": 0,
+                  "y": 196,
+                  "width": 358,
+                  "height": 172,
+                  "kind": "component",
+                  "component": "Card",
+                  "props": {
+                    "description": "出國或喝不完時，隨時暫停下個月的配送。",
+                    "title": "彈性暫停",
+                    "variant": "outlined"
+                  },
+                  "overrides": {}
+                },
+                {
+                  "id": "Z0_AyXEzlI8eFPCvmKx3C",
+                  "name": "Feature 3",
+                  "x": 0,
+                  "y": 392,
+                  "width": 358,
+                  "height": 172,
+                  "kind": "component",
+                  "component": "Card",
+                  "props": {
+                    "description": "台灣本島免運，週三烘焙、週四出貨。",
+                    "title": "免運到府",
+                    "variant": "outlined"
+                  },
+                  "overrides": {}
+                }
+              ],
+              "layout": {
+                "direction": "column",
+                "gap": 24
+              }
+            },
+            {
+              "id": "i7zL6aTqfpcsiJAl9ZMAe",
+              "name": "Signup",
+              "x": 16,
+              "y": 932,
+              "width": 358,
+              "height": 120,
+              "kind": "group",
+              "children": [
+                {
+                  "id": "HqvxncYkqXWP9RMvjLryq",
+                  "name": "Email",
+                  "x": 0,
+                  "y": 0,
+                  "width": 358,
+                  "height": 64,
+                  "kind": "component",
+                  "component": "Input",
+                  "props": {
+                    "label": "Email",
+                    "placeholder": "you@example.com"
+                  },
+                  "overrides": {}
+                },
+                {
+                  "id": "fFTAUY8G1n-bvMCcuujsg",
+                  "name": "Subscribe",
+                  "x": 0,
+                  "y": 76,
+                  "width": 358,
+                  "height": 44,
+                  "kind": "component",
+                  "component": "Button",
+                  "props": {
+                    "text": "訂閱電子報"
+                  },
+                  "overrides": {}
+                }
+              ],
+              "layout": {
+                "direction": "column",
+                "gap": 12
+              }
+            },
+            {
+              "id": "0EoxxfmT01SfrP9xHS9s0",
+              "name": "Notice",
+              "x": 16,
+              "y": 1076,
+              "width": 358,
+              "height": 112,
+              "kind": "component",
+              "component": "Alert",
+              "props": {
+                "description": "1/27～2/2 暫停出貨，2/3 起依序寄出。",
+                "title": "假期公告",
+                "variant": "warning"
+              },
+              "overrides": {}
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "createdAt": "2026-12-20T13:02:46.180Z",
+  "updatedAt": "2026-12-20T15:55:50.795Z"
+}

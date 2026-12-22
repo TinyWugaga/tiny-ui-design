@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { dialogStore } from '../ui/dialogs'
 
 export function isTypingTarget(t: EventTarget | null): boolean {
   if (!(t instanceof HTMLElement)) return false
@@ -10,7 +11,7 @@ export function isTypingTarget(t: EventTarget | null): boolean {
 export function useKeydown(handler: (e: KeyboardEvent) => void) {
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
-      if (isTypingTarget(e.target)) return
+      if (isTypingTarget(e.target) || dialogStore.getState().current) return
       handler(e)
     }
     window.addEventListener('keydown', h)

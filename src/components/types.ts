@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import type { ComponentType, StyleOverrides } from '../model'
+import type { ComponentCategory } from './categories'
 
 export type PropValue = string | number | boolean
 export type Props = Record<string, PropValue>
@@ -18,6 +19,7 @@ export interface RenderProps {
 export interface ComponentDef {
   type: ComponentType
   label: string
+  category: ComponentCategory
   defaultSize: { width: number; height: number }
   props: readonly PropDef[]
   Render: (p: RenderProps) => ReactElement

@@ -91,3 +91,113 @@ describe('component CSS has no hard-coded design values', () => {
     expect(problems).toEqual([])
   })
 })
+
+describe('Card window variant and actions', () => {
+  const card = COMPONENTS.Card as ComponentDef
+
+  it.each([
+    ['window with controls', { variant: 'window' }],
+    ['window without controls', { variant: 'window', showControls: false }],
+    ['window with actions', { variant: 'window', actions: '略過, 套用' }],
+    ['outlined with actions', { variant: 'outlined', actions: 'Cancel, Save' }],
+  ])('%s', (_name, props) => {
+    expect(render(card, props)).toMatchSnapshot()
+  })
+
+  it('shows title-bar controls only on window and only when showControls is on', () => {
+    expect(render(card, { variant: 'window' })).toContain('tui-card__controls')
+    expect(render(card, { variant: 'window', showControls: false })).not.toContain('tui-card__controls')
+    expect(render(card, { variant: 'default', showControls: true })).not.toContain('tui-card__controls')
+    expect(render(card, { variant: 'default' })).not.toContain('tui-card__chrome')
+  })
+
+  it('renders actions as sm outline buttons with the last one primary', () => {
+    const html = render(card, { variant: 'window', actions: ' 略過 , , 套用 ' })
+    const buttons = [...html.matchAll(/<button[^>]*class="([^"]+)"[^>]*>.*?<\/button>/g)].map((m) => m[1])
+    expect(buttons).toHaveLength(2)
+    expect(buttons[0]).toContain('tui-button--outline')
+    expect(buttons[1]).toContain('tui-button--primary')
+    for (const b of buttons) expect(b).toContain('tui-button--sm')
+    expect(html).toMatch(/略過[\s\S]*套用/)
+  })
+
+  it('omits the actions row when actions is blank', () => {
+    expect(render(card, { variant: 'window', actions: ' , ' })).not.toContain('tui-card__actions')
+    expect(render(card)).not.toContain('tui-card__actions')
+  })
+})
+
+describe('Progress', () => {
+  const progress = COMPONENTS.Progress as ComponentDef
+  const fillWidth = (html: string) => html.match(/tui-progress__fill"[^>]*style="width:([^"]+)"/)?.[1]
+
+  it.each([
+    ['default', {}],
+    ['success at 100', { variant: 'success', value: 100 }],
+    ['warning without value', { variant: 'warning', showValue: false }],
+    ['danger without label', { variant: 'danger', label: '' }],
+  ])('%s', (_name, props) => {
+    expect(render(progress, props)).toMatchSnapshot()
+  })
+
+  it.each([
+    [150, '100%'],
+    [-20, '0%'],
+    [42, '42%'],
+  ])('clamps value %d to %s', (value, pct) => {
+    const html = render(progress, { value })
+    expect(fillWidth(html)).toBe(pct)
+    expect(html).toContain(`<span class="tui-progress__value">${pct}</span>`)
+  })
+
+  it('hides the percentage when showValue is off and the whole header when label is empty', () => {
+    expect(render(progress, { showValue: false })).not.toContain('tui-progress__value')
+    expect(render(progress, { showValue: false })).toContain('tui-progress__label')
+    expect(render(progress, { label: '' })).not.toContain('tui-progress__header')
+  })
+
+  it('declares value as a number field limited to 0–100', () => {
+    expect(progress.props.find((p) => p.key === 'value')).toMatchObject({ kind: 'number', min: 0, max: 100, default: 60 })
+    expect(progress.category).toBe('feedback')
+    expect(progress.defaultSize).toEqual({ width: 240, height: 40 })
+  })
+})
+
+describe('Navbar', () => {
+  const navbar = COMPONENTS.Navbar as ComponentDef
+  const current = (html: string) => [...html.matchAll(/<a class="tui-navbar__link[^"]*"([^>]*)>([^<]*)<\/a>/g)].filter((m) => m[1]!.includes('aria-current="page"')).map((m) => m[2])
+
+  it.each([
+    ['default', {}],
+    ['filled', { variant: 'filled' }],
+    ['without cta', { cta: '' }],
+    ['activeIndex out of range', { activeIndex: 9 }],
+  ])('%s', (_name, props) => {
+    expect(render(navbar, props)).toMatchSnapshot()
+  })
+
+  it('marks only the link at activeIndex as the current page', () => {
+    expect(current(render(navbar))).toEqual(['Home'])
+    expect(current(render(navbar, { activeIndex: 2 }))).toEqual(['About'])
+    expect(current(render(navbar, { activeIndex: 4 }))).toEqual([])
+  })
+
+  it('renders the CTA as a small primary button, secondary on filled, and drops it when empty', () => {
+    expect(render(navbar)).toMatch(/tui-button tui-button--primary tui-button--sm[^>]*><span[^>]*>Get started</)
+    expect(render(navbar, { variant: 'filled' })).toContain('tui-button--secondary tui-button--sm')
+    expect(render(navbar, { cta: '' })).not.toContain('tui-button')
+    expect(render(navbar, { cta: '  ' })).not.toContain('tui-button')
+  })
+
+  it('splits links on commas and skips blanks', () => {
+    const html = render(navbar, { links: 'A, , B,' })
+    expect(html.match(/tui-navbar__link"/g)).toHaveLength(2)
+  })
+
+  it('declares its props, category and size', () => {
+    expect(navbar.props.find((p) => p.key === 'activeIndex')).toMatchObject({ kind: 'number', min: 0, default: 0 })
+    expect(navbar.props.find((p) => p.key === 'variant')).toMatchObject({ options: ['default', 'filled'], default: 'default' })
+    expect(navbar.category).toBe('navigation')
+    expect(navbar.defaultSize).toEqual({ width: 640, height: 56 })
+  })
+})

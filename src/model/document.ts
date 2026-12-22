@@ -4,6 +4,7 @@ import { IdSchema, ThemeSchema, TokenPathSchema } from './theme'
 export const COMPONENT_TYPES = [
   'Button', 'Input', 'Textarea', 'Select', 'Checkbox', 'Radio',
   'Switch', 'Card', 'Badge', 'Avatar', 'Tabs', 'Alert',
+  'Progress', 'Navbar',
 ] as const
 export const ComponentTypeSchema = z.enum(COMPONENT_TYPES)
 export type ComponentType = z.infer<typeof ComponentTypeSchema>

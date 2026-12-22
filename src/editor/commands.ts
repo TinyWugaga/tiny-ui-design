@@ -2,6 +2,7 @@ import { groupSiblings, newId, ungroupAt, type Id, type Node, type Project } fro
 import { useEditor } from '../store/editor'
 import { targetArtboard } from './actions'
 import { findArtboard, iterNodes, locateNode } from './tree'
+import { confirmDialog } from '../ui/dialogs'
 
 const st = () => useEditor.getState()
 
@@ -44,15 +45,17 @@ export function nudge(dx: number, dy: number) {
   }, { mergeKey: key })
 }
 
-export function deleteSelection() {
+export async function deleteSelection() {
   const { doc, ui, commit, setUi } = st()
   if (!doc || ui.selection.length === 0) return
   const nodeIds = topLevelIds(doc, ui.selection)
   const artboardIds = ui.selection.filter((id) => findArtboard(doc, id))
   if (artboardIds.length) {
     const count = artboardIds.reduce((n, id) => n + (findArtboard(doc, id)?.artboard.nodes.length ?? 0), 0)
-    if (count > 0 && !window.confirm(`刪除 ${artboardIds.length} 個畫板與其中 ${count} 個元件？`)) return
+    if (count > 0 && !(await confirmDialog({ title: `刪除 ${artboardIds.length} 個畫板？`, message: `其中的 ${count} 個元件會一起刪除，可以用復原找回。`, danger: true })))
+      return
   }
+  if (st().doc !== doc) return
   commit('刪除', (d) => {
     for (const id of nodeIds) {
       const loc = locateNode(d as Project, id)
@@ -156,7 +159,7 @@ export function handleEditorKey(e: KeyboardEvent): boolean {
     nudge(x * step, y * step)
     return true
   }
-  if ((k === 'Delete' || k === 'Backspace') && !mod) return deleteSelection(), true
+  if ((k === 'Delete' || k === 'Backspace') && !mod) return void deleteSelection(), true
   if (mod && k.toLowerCase() === 'g') return (e.shiftKey ? ungroupSelection() : groupSelection()), true
   if (mod && k.toLowerCase() === 'd') return duplicateSelection(), true
   if (mod && k.toLowerCase() === 'c') return copySelection() > 0

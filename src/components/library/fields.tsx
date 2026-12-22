@@ -26,6 +26,7 @@ const inputProps = [label('Email'), placeholder('name@example.com'), value, help
 export const InputDef: ComponentDef = {
   type: 'Input',
   label: '輸入框',
+  category: 'forms',
   defaultSize: { width: 280, height: 64 },
   props: inputProps,
   Render({ props, overrides }) {
@@ -46,6 +47,7 @@ const textareaProps = [
 export const TextareaDef: ComponentDef = {
   type: 'Textarea',
   label: '多行輸入框',
+  category: 'forms',
   defaultSize: { width: 280, height: 120 },
   props: textareaProps,
   Render({ props, overrides }) {
@@ -62,6 +64,7 @@ const selectProps = [label('Country'), placeholder('Select an option'), value, s
 export const SelectDef: ComponentDef = {
   type: 'Select',
   label: '下拉選單',
+  category: 'forms',
   defaultSize: { width: 280, height: 64 },
   props: selectProps,
   Render({ props, overrides }) {

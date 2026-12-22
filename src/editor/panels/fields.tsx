@@ -5,16 +5,16 @@ export function Row({ label, children, onReset, compact }: { label: string; chil
   if (compact)
     return (
       <label className="grid grid-cols-[12px_1fr] items-center gap-1.5 text-xs">
-        <span className="text-zinc-500">{label}</span>
+        <span className="font-mono text-retro-muted">{label}</span>
         <div className="min-w-0">{children}</div>
       </label>
     )
   return (
     <label className="grid grid-cols-[72px_1fr_auto] items-center gap-2 text-xs">
-      <span className="truncate text-zinc-500">{label}</span>
+      <span className="truncate text-retro-muted">{label}</span>
       <div className="min-w-0">{children}</div>
       {onReset ? (
-        <button type="button" title="回到 theme" data-reset className="rounded px-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900" onClick={(e) => (e.preventDefault(), onReset())}>
+        <button type="button" title="回到 theme" data-reset className="rounded-xs px-1 text-retro-muted hover:bg-retro-lavender hover:text-retro-cobalt" onClick={(e) => (e.preventDefault(), onReset())}>
           ↺
         </button>
       ) : (
@@ -26,14 +26,20 @@ export function Row({ label, children, onReset, compact }: { label: string; chil
 
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-2 border-b border-zinc-200 p-3">
-      <h3 className="text-xs font-semibold text-zinc-900">{title}</h3>
+    <section className="flex flex-col gap-2 border-b border-retro-outline p-3">
+      <h3 className="font-display text-xs font-bold tracking-[0.04em] text-retro-cobalt uppercase">{title}</h3>
       {children}
     </section>
   )
 }
 
-const inputCls = 'w-full rounded border border-zinc-300 px-1.5 py-1 text-xs outline-none focus:border-blue-500'
+export const inputCls = 'w-full rounded-xs border border-retro-outline bg-white px-1.5 py-1 text-xs text-retro-ink outline-none focus:border-retro-cobalt focus:ring-1 focus:ring-retro-cobalt'
+
+/** Typing past max commits max; below min is ignored because it can be a half-typed number ("1" on the way to "16"). */
+export function acceptNumber(n: number, min: number | undefined, max: number | undefined): number | undefined {
+  if (!Number.isFinite(n) || (min !== undefined && n < min)) return undefined
+  return max !== undefined && n > max ? max : n
+}
 
 export function NumberField({ value, onChange, min, max, placeholder, field }: { value: number | undefined; onChange: (v: number) => void; min?: number; max?: number; placeholder?: string; field?: string }) {
   const [draft, setDraft] = useState(value === undefined ? '' : String(value))
@@ -49,8 +55,8 @@ export function NumberField({ value, onChange, min, max, placeholder, field }: {
       placeholder={placeholder}
       onChange={(e) => {
         setDraft(e.target.value)
-        const n = e.target.valueAsNumber
-        if (Number.isFinite(n) && (min === undefined || n >= min) && (max === undefined || n <= max)) onChange(n)
+        const n = acceptNumber(e.target.valueAsNumber, min, max)
+        if (n !== undefined) onChange(n)
       }}
       onBlur={() => setDraft(value === undefined ? '' : String(value))}
     />
@@ -88,7 +94,7 @@ export function ColorField({ value, onChange, field, resolve }: { value: StyleVa
     <div className="flex items-center gap-1" data-field={field}>
       <input
         type="color"
-        className="h-6 w-6 shrink-0 cursor-pointer rounded border border-zinc-300 p-0"
+        className="h-6 w-6 shrink-0 cursor-pointer rounded-xs border border-retro-cobalt p-0"
         value={HEX.test(hex) ? hex : '#000000'}
         onChange={(e) => onChange({ raw: e.target.value })}
       />
@@ -119,6 +125,26 @@ export function ColorField({ value, onChange, field, resolve }: { value: StyleVa
           }}
         />
       )}
+    </div>
+  )
+}
+
+export function PanelTabs<K extends string>({ tabs, value, onChange, attr }: { tabs: readonly (readonly [K, string])[]; value: K; onChange: (k: K) => void; attr: string }) {
+  return (
+    <div className="flex gap-1 border-b border-retro-cobalt bg-retro-surface-low px-2 pt-2" role="tablist">
+      {tabs.map(([k, label]) => (
+        <button
+          key={k}
+          type="button"
+          role="tab"
+          aria-selected={value === k}
+          {...{ [attr]: k }}
+          className={`-mb-px flex-1 rounded-t-xs border px-2 py-1.5 font-mono text-xs font-medium ${value === k ? 'border-retro-cobalt border-b-white bg-white text-retro-cobalt' : 'border-transparent text-retro-muted hover:text-retro-cobalt'}`}
+          onClick={() => onChange(k)}
+        >
+          {label}
+        </button>
+      ))}
     </div>
   )
 }

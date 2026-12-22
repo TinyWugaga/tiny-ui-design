@@ -1,8 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { COMPONENT_CSS_FILES } from '../components/css'
+import { splitList } from '../components/library/display'
 import { RenderComponent } from '../components/RenderNode'
 import { styleValueToCss } from '../components/style'
-import type { Artboard, ComponentType, Node, Page, Theme } from '../model'
+import type { Artboard, ComponentNode, ComponentType, Node, Page, Theme } from '../model'
 import { themeToCssVars } from '../theme/cssVars'
 
 const CSS_FILE_OF: Record<ComponentType, string> = {
@@ -18,6 +19,8 @@ const CSS_FILE_OF: Record<ComponentType, string> = {
   Avatar: 'display',
   Tabs: 'display',
   Alert: 'display',
+  Progress: 'display',
+  Navbar: 'display',
 }
 
 /** Minimal reset matching what the editor canvas inherits (Tailwind preflight) so the export renders identically. */
@@ -40,9 +43,20 @@ export function* visibleNodes(nodes: readonly Node[]): Generator<Node> {
   }
 }
 
+/** Component types a node renders inside itself, so their CSS ships even when no such node is on the artboard. */
+const NESTED_TYPES: Partial<Record<ComponentType, (n: ComponentNode) => ComponentType[]>> = {
+  Card: (n) => (splitList(n.props.actions).length ? ['Button'] : []),
+  Navbar: (n) => ((typeof n.props.cta === 'string' ? n.props.cta : 'Get started').trim() ? ['Button'] : []),
+}
+
 export function usedComponentTypes(artboards: readonly Artboard[]): Set<ComponentType> {
   const out = new Set<ComponentType>()
-  for (const a of artboards) for (const n of visibleNodes(a.nodes)) if (n.kind === 'component') out.add(n.component)
+  for (const a of artboards)
+    for (const n of visibleNodes(a.nodes)) {
+      if (n.kind !== 'component') continue
+      out.add(n.component)
+      for (const t of NESTED_TYPES[n.component]?.(n) ?? []) out.add(t)
+    }
   return out
 }
 

@@ -2,7 +2,7 @@ import { cliAi } from './cliAi'
 import { openDB, type DBSchema } from 'idb'
 import type { Project } from '../../model'
 import { anchorDownload } from '../anchorDownload'
-import type { Platform, StoragePort } from '../ports'
+import type { EnvPort, Platform, StoragePort } from '../ports'
 
 interface TuiDB extends DBSchema {
   projects: { key: string; value: Project }
@@ -31,4 +31,10 @@ const storage: StoragePort = {
   },
 }
 
-export const platform: Platform = { storage, ai: cliAi, download: anchorDownload }
+const env: EnvPort = {
+  target: 'local',
+  capabilities: async () => ({ db: false, user: false, sample: false, downloads: false, sampleImages: false }),
+  sendDiagnostics: null,
+}
+
+export const platform: Platform = { storage, ai: cliAi, download: anchorDownload, env }

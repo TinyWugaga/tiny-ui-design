@@ -6,8 +6,9 @@ import { addTheme, canDeleteTheme, deleteTheme, duplicateTheme, editTheme, setAc
 import { activeTheme } from '../tree'
 import { ThemeFromImageDialog } from '../../theme-gen/ThemeFromImageDialog'
 import { NumberField, Row, Section, SelectField, TextField } from './fields'
+import { confirmDialog } from '../../ui/dialogs'
 
-const FONT_LABELS: Record<FontStackId, string> = {
+export const FONT_LABELS: Record<FontStackId, string> = {
   'system-sans': '系統無襯線',
   humanist: '人文無襯線',
   geometric: '幾何無襯線',
@@ -29,7 +30,7 @@ function ColorToken({ theme, k, onEdit }: { theme: Theme; k: (typeof COLOR_KEYS)
       <div className="flex items-center gap-1" data-token={`colors.${k}`}>
         <input
           type="color"
-          className="h-6 w-6 shrink-0 cursor-pointer rounded border border-zinc-300 p-0"
+          className="h-6 w-6 shrink-0 cursor-pointer rounded-xs border border-retro-cobalt p-0"
           value={HEX.test(value) ? value : '#000000'}
           onChange={(e) => onEdit(`colors.${k}`, (t) => void (t.colors[k] = e.target.value.toUpperCase()))}
         />
@@ -119,38 +120,38 @@ export function ThemePanel() {
       <Section title="Theme">
         <ul className="flex flex-col gap-1">
           {doc.themes.map((t) => (
-            <li key={t.id} data-theme-id={t.id} className={`flex items-center gap-1 rounded px-1 py-0.5 text-xs ${t.id === doc.activeThemeId ? 'bg-blue-50 text-blue-900' : ''}`}>
+            <li key={t.id} data-theme-id={t.id} className={`flex items-center gap-1 rounded-xs border px-1 py-0.5 text-xs ${t.id === doc.activeThemeId ? 'border-retro-cobalt bg-retro-lavender text-retro-cobalt' : 'border-transparent text-retro-ink'}`}>
               <button type="button" data-theme-activate className="flex min-w-0 flex-1 items-center gap-1.5 text-left" onClick={() => setActiveTheme(t.id)}>
-                <span className="flex shrink-0 overflow-hidden rounded border border-zinc-200">
+                <span className="flex shrink-0 overflow-hidden rounded-xs border border-retro-cobalt">
                   {(['primary', 'secondary', 'background', 'text'] as const).map((k) => (
                     <span key={k} className="h-3 w-2" style={{ background: t.colors[k] }} />
                   ))}
                 </span>
                 <span className="truncate">{t.name}</span>
               </button>
-              <button type="button" data-theme-duplicate className="px-1 text-zinc-400 hover:text-zinc-900" title="複製" onClick={() => duplicateTheme(t.id)}>⧉</button>
-              <button type="button" data-theme-export className="px-1 text-zinc-400 hover:text-zinc-900" title="匯出 JSON" onClick={() => void downloadText(themeFilename(t), serialize(t))}>↓</button>
+              <button type="button" data-theme-duplicate className="px-1 text-retro-muted hover:text-retro-cobalt" title="複製" onClick={() => duplicateTheme(t.id)}>⧉</button>
+              <button type="button" data-theme-export className="px-1 text-retro-muted hover:text-retro-cobalt" title="匯出 JSON" onClick={() => void downloadText(themeFilename(t), serialize(t))}>↓</button>
               <button
                 type="button"
                 data-theme-delete
-                className="px-1 text-zinc-400 hover:text-red-600 disabled:opacity-30"
+                className="px-1 text-retro-muted hover:text-retro-error disabled:opacity-30"
                 title={canDeleteTheme(doc, t.id) ? '刪除' : '預設 theme 不可刪除'}
                 disabled={!canDeleteTheme(doc, t.id)}
-                onClick={() => window.confirm(`刪除 theme「${t.name}」？`) && deleteTheme(t.id)}
+                onClick={() => void confirmDialog({ title: `刪除 theme「${t.name}」？`, danger: true }).then((ok) => ok && deleteTheme(t.id))}
               >
                 ✕
               </button>
             </li>
           ))}
         </ul>
-        <button type="button" data-testid="theme-from-image-open" className="self-start rounded bg-zinc-900 px-2 py-1 text-xs text-white" onClick={() => setFromImage(true)}>
+        <button type="button" data-testid="theme-from-image-open" className="retro-btn-primary self-start px-2 py-1 text-xs" onClick={() => setFromImage(true)}>
           從圖片產生…
         </button>
         {fromImage && <ThemeFromImageDialog onClose={() => setFromImage(false)} />}
-        <button type="button" data-testid="import-theme" className="self-start rounded border border-zinc-300 px-2 py-1 text-xs hover:bg-zinc-100" onClick={importTheme}>
+        <button type="button" data-testid="import-theme" className="retro-btn self-start px-2 py-1 text-xs" onClick={importTheme}>
           匯入 theme JSON…
         </button>
-        {error && <p className="text-xs text-red-600" data-testid="theme-import-error">{error}</p>}
+        {error && <p className="text-xs text-retro-error" data-testid="theme-import-error">{error}</p>}
       </Section>
       {active && (
         <>

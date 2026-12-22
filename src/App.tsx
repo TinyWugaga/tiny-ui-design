@@ -1,12 +1,29 @@
+import { useEffect } from 'react'
 import { EditorPage } from './pages/EditorPage'
-import { LibraryPage } from './pages/LibraryPage'
 import { ProjectListPage } from './pages/ProjectListPage'
-import { useHashRoute } from './useHashRoute'
+import { parseRoute, useHashRoute } from './useHashRoute'
+import { DialogHost } from './ui/DialogHost'
+import { dismissAll } from './ui/dialogs'
+
+function Redirect({ to }: { to: string }) {
+  useEffect(() => window.location.replace(to), [to])
+  return null
+}
+
+function Route() {
+  const path = useHashRoute()
+  useEffect(() => dismissAll(), [path])
+  const route = parseRoute(path)
+  if (route.page === 'redirect') return <Redirect to={route.to} />
+  if (route.page === 'editor') return <EditorPage key={route.projectId} projectId={route.projectId} route={route} />
+  return <ProjectListPage />
+}
 
 export function App() {
-  const route = useHashRoute()
-  if (route === '/library') return <LibraryPage />
-  const m = /^\/p\/([^/]+)$/.exec(route)
-  if (m) return <EditorPage key={m[1]} projectId={m[1]!} />
-  return <ProjectListPage />
+  return (
+    <>
+      <Route />
+      <DialogHost />
+    </>
+  )
 }

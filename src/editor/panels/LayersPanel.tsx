@@ -29,7 +29,7 @@ function NameField({ id, name }: { id: Id; name: string }) {
       autoFocus
       defaultValue={name}
       data-layer-rename={id}
-      className="min-w-0 flex-1 rounded border border-blue-400 px-1 text-sm outline-none"
+      className="min-w-0 flex-1 rounded-xs border border-retro-cobalt px-1 text-sm outline-none"
       onClick={(e) => e.stopPropagation()}
       onKeyDown={(e) => {
         if (e.key === 'Enter') {
@@ -75,11 +75,11 @@ const LayerRow = memo(function LayerRow({ node, depth }: { node: Node; depth: nu
         onDragLeave={() => setOver(false)}
         onDrop={onDrop}
         onClick={(e) => selectFromLayers(e, node.id)}
-        className={`flex items-center gap-1 rounded px-1 py-0.5 text-sm ${selected ? 'bg-blue-100 text-blue-900' : 'hover:bg-zinc-100'} ${over ? 'outline outline-1 outline-blue-400' : ''} ${node.hidden ? 'text-zinc-400' : ''}`}
+        className={`flex items-center gap-1 rounded-xs border px-1 py-0.5 text-sm ${selected ? 'border-retro-cobalt bg-retro-lavender text-retro-cobalt' : 'border-transparent text-retro-ink hover:bg-retro-surface-low'} ${over ? 'outline outline-1 outline-retro-cobalt' : ''} ${node.hidden ? 'text-retro-muted opacity-60' : ''}`}
         style={{ paddingLeft: 4 + depth * 12 }}
       >
         {node.kind === 'group' ? (
-          <button type="button" className="w-4 text-xs text-zinc-400" onClick={(e) => (e.stopPropagation(), setOpen(!open))}>
+          <button type="button" className="w-4 text-xs text-retro-muted" onClick={(e) => (e.stopPropagation(), setOpen(!open))}>
             {open ? '▾' : '▸'}
           </button>
         ) : (
@@ -90,7 +90,7 @@ const LayerRow = memo(function LayerRow({ node, depth }: { node: Node; depth: nu
           type="button"
           data-layer-visibility={node.id}
           title={node.hidden ? '顯示' : '隱藏'}
-          className="px-1 text-xs text-zinc-400 hover:text-zinc-900"
+          className="px-1 text-xs text-retro-muted hover:text-retro-cobalt"
           onClick={(e) => {
             e.stopPropagation()
             toggleHidden(node.id)
@@ -116,11 +116,11 @@ function ArtboardRow({ artboard }: { artboard: Artboard }) {
     <li className="mb-2">
       <div
         data-layer-id={artboard.id}
-        className={`flex items-center gap-1 rounded px-1 py-0.5 text-xs font-semibold ${selected ? 'bg-blue-100 text-blue-900' : 'text-zinc-600 hover:bg-zinc-100'}`}
+        className={`flex items-center gap-1 rounded-xs border px-1 py-0.5 font-mono text-xs font-medium ${selected ? 'border-retro-cobalt bg-retro-lavender text-retro-cobalt' : 'border-transparent text-retro-cobalt hover:bg-retro-surface-low'}`}
         onClick={() => useEditor.getState().setUi({ selection: [artboard.id], enteredGroupId: null })}
       >
         <NameField id={artboard.id} name={artboard.name} />
-        <span className="font-normal text-zinc-400">{artboard.width}×{artboard.height}</span>
+        <span className="font-normal text-retro-muted">{artboard.width}×{artboard.height}</span>
       </div>
       <ul>
         {[...artboard.nodes].reverse().map((n) => (

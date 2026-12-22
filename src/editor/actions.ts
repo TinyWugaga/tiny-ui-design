@@ -1,5 +1,6 @@
 import { COMPONENTS } from '../components/registry'
-import type { Artboard, ComponentNode, ComponentType, Id, Project } from '../model'
+import type { Props } from '../components/types'
+import type { Artboard, ComponentNode, ComponentType, Id, Project, StyleOverrides } from '../model'
 import { newId } from '../model'
 import { useEditor, type UiState } from '../store/editor'
 import { ARTBOARD_PRESETS } from '../store/factory'
@@ -49,7 +50,11 @@ function nextName(doc: Project, type: ComponentType): string {
 }
 
 /** Adds a component. `at` is the desired center in artboard-local coordinates; defaults to the visible center. */
-export function addComponent(type: ComponentType, target?: { artboardId: Id; center: Point }): Id | undefined {
+export function addComponent(
+  type: ComponentType,
+  target?: { artboardId: Id; center: Point },
+  init?: { props?: Props; overrides?: StyleOverrides },
+): Id | undefined {
   const { doc, ui, commit, setUi } = state()
   if (!doc) return
   const artboard = target ? findArtboard(doc, target.artboardId)?.artboard : targetArtboard(doc, ui)
@@ -71,8 +76,8 @@ export function addComponent(type: ComponentType, target?: { artboardId: Id; cen
     y: clamp(center.y, height, artboard.height),
     width,
     height,
-    props: {},
-    overrides: {},
+    props: structuredClone(init?.props ?? {}),
+    overrides: structuredClone(init?.overrides ?? {}),
   }
   commit(`新增 ${def.label}`, (d) => {
     const ab = d.pages.flatMap((p) => p.artboards).find((a) => a.id === artboard.id)

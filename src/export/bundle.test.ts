@@ -2,7 +2,7 @@ import { strFromU8, unzipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { groupSiblings, type ComponentNode, type Project } from '../model'
 import { createArtboard, createProject } from '../store/factory'
-import { buildExport, slugify, uniqueSlug, zipBundle } from './bundle'
+import { allArtboardIds, buildExport, exportDesignMd, slugify, uniqueSlug, zipBundle } from './bundle'
 import { COMPONENT_CSS_FILES } from '../components/css'
 
 const comp = (name: string, component: ComponentNode['component'], x: number, extra: Partial<ComponentNode> = {}): ComponentNode => ({
@@ -58,5 +58,23 @@ describe('buildExport', () => {
     expect(html).toContain('--tui-color-primary: #171717;')
     expect(html).toContain(COMPONENT_CSS_FILES.button!.slice(0, 40))
     expect(html).not.toContain(COMPONENT_CSS_FILES.field!.slice(0, 40))
+  })
+})
+
+describe('exportDesignMd', () => {
+  const zipDesignMd = (p: Project) => {
+    const bundle = buildExport(p, { artboardIds: allArtboardIds(p), name: p.name })
+    return bundle.files[`${bundle.root}/DESIGN.md`]
+  }
+
+  it('matches the DESIGN.md in the default zip byte for byte', () => {
+    const p = sample()
+    expect(exportDesignMd(p)).toBe(zipDesignMd(p))
+  })
+
+  it('matches the zip for a project without artboards', () => {
+    const p = createProject('Empty')
+    p.pages[0]!.artboards = []
+    expect(exportDesignMd(p)).toBe(zipDesignMd(p))
   })
 })

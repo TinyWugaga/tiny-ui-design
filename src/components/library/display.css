@@ -18,6 +18,64 @@
   --_bw: 0;
   --_shadow: var(--tui-shadow-md);
 }
+.tui-card--window {
+  --_shadow: var(--tui-space-1) var(--tui-space-1) 0 var(--tui-color-border);
+  --_px: var(--tui-space-4);
+  --_py: var(--tui-space-4);
+  gap: 0;
+  padding: 0;
+}
+.tui-card__chrome {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--tui-space-2);
+  padding: var(--tui-space-2) var(--tui-space-3);
+  background: color-mix(in oklab, var(--tui-color-secondary) 50%, var(--tui-color-surface));
+  border-bottom: 1px solid var(--tui-c-border-color, var(--tui-color-border));
+}
+.tui-card__chrome .tui-card__title {
+  flex: 1 1 auto;
+  font-family: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  font-size: var(--tui-text-sm);
+}
+.tui-card__controls {
+  flex: none;
+  display: flex;
+  gap: var(--tui-space-1);
+}
+.tui-card__control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--tui-color-border);
+  background: var(--tui-color-surface);
+  font-size: var(--tui-text-sm);
+  line-height: 1;
+}
+.tui-card__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tui-space-2);
+  padding: var(--tui-c-py, var(--_py)) var(--tui-c-px, var(--_px));
+}
+.tui-card__actions {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--tui-space-2);
+  margin-top: auto;
+}
+.tui-card__actions > .tui-button {
+  flex: none;
+  width: auto;
+  height: auto;
+  --_py: var(--tui-space-1);
+}
 .tui-card__title {
   flex: none;
   font-family: var(--tui-font-family-heading);
@@ -143,4 +201,98 @@
   flex: none;
   font-weight: var(--tui-font-weight-bold);
   color: var(--tui-c-fg, color-mix(in oklab, var(--_tone) 75%, var(--tui-color-text)));
+}
+
+.tui-progress {
+  --_tone: var(--tui-color-primary);
+  --_fs: var(--tui-text-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--tui-space-1);
+}
+.tui-progress--success { --_tone: var(--tui-color-success); }
+.tui-progress--warning { --_tone: var(--tui-color-warning); }
+.tui-progress--danger { --_tone: var(--tui-color-danger); }
+.tui-progress__header {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--tui-space-2);
+}
+.tui-progress__label {
+  flex: 1 1 auto;
+  font-weight: var(--tui-font-weight-bold);
+}
+.tui-progress__value {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--tui-color-text-muted);
+}
+.tui-progress__track {
+  flex: none;
+  height: var(--tui-space-2);
+  overflow: hidden;
+  background: var(--tui-color-secondary);
+  border: 1px solid var(--tui-color-border);
+  border-radius: var(--tui-radius-full);
+}
+.tui-progress__fill {
+  height: 100%;
+  max-width: 100%;
+  background: var(--_tone);
+}
+
+.tui-navbar {
+  --_bg: var(--tui-color-surface);
+  --_fg: var(--tui-color-text);
+  --_bw: 0 0 1px 0;
+  --_border-color: var(--tui-color-border);
+  --_px: var(--tui-space-4);
+  --_fs: var(--tui-text-sm);
+  display: flex;
+  align-items: center;
+  gap: var(--tui-space-6);
+}
+.tui-navbar--filled {
+  --_bg: var(--tui-color-primary);
+  --_fg: var(--tui-color-primary-foreground);
+  --_bw: 0;
+}
+.tui-navbar__brand {
+  flex: none;
+  max-width: 40%;
+  font-family: var(--tui-font-family-heading);
+  font-size: var(--tui-text-lg);
+  font-weight: var(--tui-font-weight-bold);
+}
+.tui-navbar__links {
+  flex: 1 1 auto;
+  align-self: stretch;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--tui-space-4);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.tui-navbar__link {
+  flex: none;
+  color: color-mix(in oklab, currentcolor 70%, transparent);
+  text-decoration: none;
+}
+.tui-navbar__link[aria-current='page'] {
+  color: inherit;
+  font-weight: var(--tui-font-weight-bold);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: var(--tui-space-1);
+}
+.tui-navbar > .tui-button {
+  flex: none;
+  width: auto;
+  height: auto;
+  max-width: 40%;
+  --_py: var(--tui-space-2);
 }

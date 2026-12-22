@@ -4,3 +4,4 @@
 scripts/.spike-out/
 node_modules/
 dist/
+tsconfig.tsbuildinfo

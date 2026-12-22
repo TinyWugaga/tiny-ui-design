@@ -35,10 +35,10 @@ export const ArtboardView = memo(function ArtboardView({ artboard, themeVars }: 
       <div
         data-artboard-title={artboard.id}
         onPointerDown={onTitleDown}
-        className="absolute left-0 cursor-default select-none whitespace-nowrap text-zinc-500"
+        className="absolute left-0 cursor-default select-none whitespace-nowrap font-mono font-medium text-retro-cobalt"
         style={{ bottom: '100%', transform: `scale(${1 / zoom})`, transformOrigin: '0 100%', fontSize: 12, paddingBottom: 4 }}
       >
-        {artboard.name} <span className="text-zinc-400">{artboard.width}×{artboard.height}</span>
+        {artboard.name} <span className="text-retro-subtle">{artboard.width}×{artboard.height}</span>
       </div>
       <div
         className="tui-artboard"

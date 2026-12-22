@@ -1,3 +1,4 @@
+import { splitList } from '../components/library/display'
 import { getComponent } from '../components/registry'
 import { resolveProps, type Props } from '../components/types'
 import { COLOR_KEYS, FONT_STACKS, type Artboard, type ColorKey, type ComponentNode, type LayoutHint, type Node, type Project, type StyleValue, type Theme } from '../model'
@@ -41,10 +42,28 @@ const TYPE_LEVELS = [
 
 const SPACING_LEVELS = { xs: 1, sm: 2, md: 4, lg: 6, xl: 8 } as const
 
-type Tokens = Partial<Record<'backgroundColor' | 'textColor' | 'typography' | 'rounded' | 'padding' | 'size', string>>
+export type Tokens = Partial<Record<'backgroundColor' | 'textColor' | 'typography' | 'rounded' | 'padding' | 'size', string>>
+
+function buttonTokens(v: string, size: string, space: (n: number) => number): Record<string, Tokens> {
+  const colors: Record<string, Tokens> = {
+    primary: { backgroundColor: ref('colors.primary'), textColor: ref('colors.primaryForeground') },
+    secondary: { backgroundColor: ref('colors.secondary'), textColor: ref('colors.secondaryForeground') },
+    outline: { backgroundColor: ref('colors.background'), textColor: ref('colors.text') },
+    ghost: { backgroundColor: 'transparent', textColor: ref('colors.text') },
+    destructive: { backgroundColor: ref('colors.danger'), textColor: ref('colors.primaryForeground') },
+  }
+  const sizes: Record<string, Tokens> = {
+    sm: { rounded: ref('rounded.sm'), padding: px(space(3)), typography: ref('typography.label') },
+    md: { rounded: ref('rounded.md'), padding: px(space(4)), typography: ref('typography.label') },
+    lg: { rounded: ref('rounded.lg'), padding: px(space(6)), typography: ref('typography.label-lg') },
+  }
+  const out: Record<string, Tokens> = { [`button-${v}`]: { ...colors[v], ...sizes.md } }
+  if (size !== 'md') out[`button-${size}`] = sizes[size]!
+  return out
+}
 
 /** Component tokens per variant, kept in step with src/components/library/*.css. Keys follow the DESIGN.md `<component>-<variant>` convention. */
-function componentTokens(node: ComponentNode, theme: Theme): Record<string, Tokens> {
+export function componentTokens(node: ComponentNode, theme: Theme): Record<string, Tokens> {
   const p = resolveProps(getComponent(node.component).props, node.props)
   const { space } = scale(theme)
   const c = theme.colors
@@ -53,24 +72,8 @@ function componentTokens(node: ComponentNode, theme: Theme): Record<string, Toke
     ...(fg !== undefined ? { textColor: mixOklab(c[k], c.text, fg) ?? ref(`colors.${k}`) } : { textColor: ref('colors.text') }),
   })
   switch (node.component) {
-    case 'Button': {
-      const v = String(p.variant)
-      const colors: Record<string, Tokens> = {
-        primary: { backgroundColor: ref('colors.primary'), textColor: ref('colors.primaryForeground') },
-        secondary: { backgroundColor: ref('colors.secondary'), textColor: ref('colors.secondaryForeground') },
-        outline: { backgroundColor: ref('colors.background'), textColor: ref('colors.text') },
-        ghost: { backgroundColor: 'transparent', textColor: ref('colors.text') },
-        destructive: { backgroundColor: ref('colors.danger'), textColor: ref('colors.primaryForeground') },
-      }
-      const sizes: Record<string, Tokens> = {
-        sm: { rounded: ref('rounded.sm'), padding: px(space(3)), typography: ref('typography.label') },
-        md: { rounded: ref('rounded.md'), padding: px(space(4)), typography: ref('typography.label') },
-        lg: { rounded: ref('rounded.lg'), padding: px(space(6)), typography: ref('typography.label-lg') },
-      }
-      const out: Record<string, Tokens> = { [`button-${v}`]: { ...colors[v], ...sizes.md } }
-      if (p.size !== 'md') out[`button-${p.size}`] = sizes[String(p.size)]!
-      return out
-    }
+    case 'Button':
+      return buttonTokens(String(p.variant), String(p.size), space)
     case 'Input':
     case 'Textarea':
     case 'Select':
@@ -85,7 +88,16 @@ function componentTokens(node: ComponentNode, theme: Theme): Record<string, Toke
       return { switch: { backgroundColor: ref('colors.primary'), textColor: ref('colors.text'), rounded: ref('rounded.full'), typography: ref('typography.small') } }
     case 'Card': {
       const bg = p.variant === 'outlined' ? 'colors.background' : 'colors.surface'
-      return { [`card-${p.variant}`]: { backgroundColor: ref(bg), textColor: ref('colors.text'), rounded: ref('rounded.lg'), padding: px(space(5)) } }
+      const out: Record<string, Tokens> = {
+        [`card-${p.variant}`]: { backgroundColor: ref(bg), textColor: ref('colors.text'), rounded: ref('rounded.lg'), padding: px(space(p.variant === 'window' ? 4 : 5)) },
+      }
+      if (p.variant === 'window') out['card-window-chrome'] = { backgroundColor: mixOklab(c.secondary, c.surface, 0.5) ?? ref('colors.secondary'), textColor: ref('colors.text'), typography: ref('typography.small'), padding: px(space(2)) }
+      const actions = splitList(p.actions)
+      if (actions.length) {
+        if (actions.length > 1) Object.assign(out, buttonTokens('outline', 'sm', space))
+        Object.assign(out, buttonTokens('primary', 'sm', space))
+      }
+      return out
     }
     case 'Badge': {
       const v = String(p.variant)
@@ -114,7 +126,41 @@ function componentTokens(node: ComponentNode, theme: Theme): Record<string, Toke
       const v = String(p.variant) as 'info' | 'success' | 'warning' | 'danger'
       return { [`alert-${v}`]: { ...tone(v, 0.1), rounded: ref('rounded.md'), padding: px(space(4)), typography: ref('typography.small') } }
     }
+    case 'Navbar': {
+      const filled = p.variant === 'filled'
+      const fg = ref(filled ? 'colors.primaryForeground' : 'colors.text')
+      const out: Record<string, Tokens> = {
+        [`navbar-${p.variant}`]: { backgroundColor: ref(filled ? 'colors.primary' : 'colors.surface'), textColor: fg, padding: px(space(4)), typography: ref('typography.small'), size: px(node.height) },
+        'navbar-brand': { textColor: fg, typography: ref('typography.h3') },
+      }
+      if (String(p.cta).trim()) Object.assign(out, buttonTokens(filled ? 'secondary' : 'primary', 'sm', space))
+      return out
+    }
+    case 'Progress': {
+      const fill = p.variant === 'default' ? 'primary' : String(p.variant)
+      return {
+        'progress-track': { backgroundColor: ref('colors.secondary'), rounded: ref('rounded.full'), size: px(space(2)) },
+        [`progress-${p.variant}`]: { backgroundColor: ref(`colors.${fill}`), textColor: ref('colors.text'), rounded: ref('rounded.full'), typography: ref('typography.small') },
+      }
+    }
   }
+}
+
+const camel = (s: string) => s.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())
+
+/** Resolves a component token value: a `{group.key}` reference gives its path and theme value; anything else is a concrete value with no path. */
+export function resolveTokenRef(theme: Theme, v: string): { path: string | null; value: string } {
+  const m = /^\{([a-z]+)\.([a-z0-9-]+)\}$/i.exec(v)
+  if (!m) return { path: null, value: v }
+  const [, group, key] = m as unknown as [string, string, string]
+  const path = `${group}.${camel(key)}`
+  if (group === 'colors') return { path, value: theme.colors[camel(key) as ColorKey] }
+  if (group === 'rounded') return { path, value: px(theme.rounded[key as keyof Theme['rounded']]) }
+  if (group === 'typography') {
+    const l = TYPE_LEVELS.find((t) => t.name === key)
+    if (l) return { path: `typography.${key}`, value: `${px(scale(theme).text[l.size])} · ${l.bold ? theme.typography.weightBold : theme.typography.weightRegular}` }
+  }
+  return { path, value: v }
 }
 
 function frontMatter(project: Project, theme: Theme, components: Map<string, Tokens>): string {
@@ -146,17 +192,17 @@ function frontMatter(project: Project, theme: Theme, components: Map<string, Tok
 }
 
 const COLOR_USE: Record<ColorKey, string> = {
-  primary: '主要動作（主按鈕、選取中的核取方塊與開關、focus 外框）',
+  primary: '主要動作（主按鈕、選取中的核取方塊與開關、focus 外框）、filled 導覽列底色',
   primaryForeground: '放在 primary 上的文字與圖示',
   secondary: '次要按鈕、hover 底色、Tabs pills 底色、頭像底色',
   secondaryForeground: '放在 secondary 上的文字',
   background: '頁面與畫板底色、輸入框底色',
-  surface: '卡片等浮在背景上的容器',
+  surface: '卡片、導覽列等浮在背景上的容器',
   text: '主要文字',
   textMuted: '說明文字、placeholder、未選取的 Tab',
   border: '輸入框、卡片與分隔線的邊框',
-  success: '成功狀態（Badge、Alert）',
-  warning: '警告狀態（Badge、Alert）',
+  success: '成功狀態（Badge、Alert、Progress）',
+  warning: '警告狀態（Badge、Alert、Progress）',
   danger: '錯誤與破壞性動作（destructive 按鈕、欄位錯誤）',
   info: '一般提示（Alert info）',
 }
@@ -285,7 +331,7 @@ function elevationSection(theme: Theme): string {
 }
 
 function shapesSection(theme: Theme): string {
-  const use = { sm: '小按鈕、核取方塊', md: '按鈕、輸入框、Alert、Tabs pills、圓角頭像', lg: '卡片、大按鈕', full: 'Badge、圓形頭像、單選按鈕、開關' }
+  const use = { sm: '小按鈕、核取方塊', md: '按鈕、輸入框、Alert、Tabs pills、圓角頭像', lg: '卡片、大按鈕', full: 'Badge、圓形頭像、單選按鈕、開關、進度條' }
   return ['## Shapes', '', '| Token | 圓角 | 使用時機 |', '| --- | --- | --- |', ...(['sm', 'md', 'lg', 'full'] as const).map((k) => `| \`rounded.${k}\` | ${px(theme.rounded[k])} | ${use[k]} |`)].join('\n')
 }
 
