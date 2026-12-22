@@ -5,7 +5,7 @@
 ## 產品形態
 
 - 本機單人使用的前端 SPA，以 Vite server 啟動（附帶呼叫 Claude Code CLI 的本機橋接）；資料存 IndexedDB，可匯入／匯出專案 JSON。
-- 之後要能打包成單一 HTML 放上 Claude artifact；儲存層與 AI 呼叫層可替換。
+- 之後要能打包放上 Claude artifact（打包形式見 ADR-003）；儲存層與 AI 呼叫層可替換。
 - 元件庫只在工具內使用，不做 CLI／registry 發佈。
 
 ## Theme

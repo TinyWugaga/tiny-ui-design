@@ -15,7 +15,7 @@ Theme 是一組 token（顏色、圓角、陰影、字型、間距），`themeTo
 平台相關能力（儲存、AI、下載）藏在 `Platform` 介面後面，打包時依 Vite mode 選擇實作（ADR-003）：
 
 - 本機版：IndexedDB 儲存。AI 透過 dev server 上的 CLI 橋接（`bridge/`）呼叫 `claude -p`。
-- artifact 版：單一 HTML，不含 IndexedDB 與橋接程式碼。儲存用 artifact 的 `db`（每個 artboard 一份文件，ADR-004），AI 用 `sample`，下載用 `downloads`；宣告的 capability 為 `db`（含 diagnostics rules）、`user`、`sample`（`images: true`）、`downloads`（SPEC-006）。
+- artifact 版：多檔靜態產物（`app`、`react`、`vendor` 與 CSS，每檔不超過 500,000 bytes），不含 IndexedDB 與橋接程式碼。儲存用 artifact 的 `db`（每個 artboard 一份文件，ADR-004），AI 用 `sample`，下載用 `downloads`；宣告的 capability 為 `db`（含 diagnostics rules）、`user`、`sample`（`images: true`）、`downloads`（SPEC-006）。
 
 兩版都會把 port 的失敗記進錯誤記錄（`localStorage`，最近 50 筆）。使用者可從「診斷資訊」複製環境、專案統計與錯誤記錄；artifact 版還能寫到 `diagnostics/<uid>` 讓擁有者讀取（SPEC-006、T-024）。
 
@@ -107,7 +107,7 @@ bridge/               dev server 的 claude -p 橋接，T-015
 scripts/              spike 與驗證用腳本
   spike-cli.mjs       T-001 的 claude -p 讀圖 spike
   t018-sample.ts      T-018 的 desktop＋mobile 範例專案
-vite.config.ts        依 mode 切換實作；本機版掛 bridge，artifact 版用 singlefile
+vite.config.ts        依 mode 切換實作；本機版掛 bridge，artifact 版拆檔並檢查單檔大小
 docs/                 需求、ADR、Spec、Task、證據與本文件
   evidence/           驗證留存（T-018 的 AI 產出與截圖、T-023 的端到端紀錄）
 ```

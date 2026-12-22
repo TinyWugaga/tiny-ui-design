@@ -6,13 +6,13 @@ status: implemented
 date: 2026-12-20
 implements: [ADR-003, ADR-004]
 adr_rev:
-  ADR-003: 458548cb3c990b8451d4ec9485a6aa2428654433
+  ADR-003: 30c5bc7156f60b4c58680799452991f1cae07d95
   ADR-004: c8aff5b3616cfd5f35d728faff5eb091dd6aa8f5
 ---
 
 ## Scope
 
-涵蓋：artifact 版（`npm run build:artifact` 產出的單一 HTML）的三個 port 實作、在 artifact sandbox 裡能用的頁內對話框、診斷資訊，以及 artifact 要宣告的 capability。能力上限依 runtime contract 0.2.111（2026-12-19 以 `describe_capabilities` 查閱，T-019 實測）。
+涵蓋：artifact 版（`npm run build:artifact` 的產物）的三個 port 實作、在 artifact sandbox 裡能用的頁內對話框、診斷資訊，以及 artifact 要宣告的 capability。能力上限依 runtime contract 0.2.111（2026-12-19 以 `describe_capabilities` 查閱，T-019 實測）。
 
 不涵蓋：
 

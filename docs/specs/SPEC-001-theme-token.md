@@ -7,7 +7,7 @@ date: 2026-12-14
 implements: [ADR-001, ADR-003]
 adr_rev:
   ADR-001: 031275c258f5b368752618df470a62afd642ee28
-  ADR-003: 458548cb3c990b8451d4ec9485a6aa2428654433
+  ADR-003: 30c5bc7156f60b4c58680799452991f1cae07d95
 ---
 
 ## Scope
@@ -206,7 +206,7 @@ interface Platform { storage: StoragePort; ai: AiPort; download: DownloadPort }
 
 ## Acceptance Criteria
 
-- [x] `npm run dev` 啟動編輯器；`npm run build:local` 與 `npm run build:artifact` 都能成功打包，且 artifact 產物是單一 HTML 檔。
+- [x] `npm run dev` 啟動編輯器；`npm run build:local` 與 `npm run build:artifact` 都能成功打包，且 artifact 產物是單一 HTML 檔（2026-12-22 起改為多檔，見 ADR-003）。
 - [x] `build:artifact` 產物中搜尋不到 `platform/local` 的程式碼（例如 idb 的匯入）。
 - [x] model 的 zod schema 有單元測試：合法範例通過；缺欄位、錯型別、未知 `component` 皆被拒絕。
 - [x] `themeToCssVars(Neutral)` 的輸出有 snapshot 測試，並涵蓋字級與間距的計算規則。
