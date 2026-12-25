@@ -17,6 +17,7 @@ import { extractPalette } from '../theme-gen/palette'
 import { Elapsed } from '../theme-gen/ThemeFromImageDialog'
 import { RetroDialog } from '../ui/RetroDialog'
 import { analyzeScreenImage, NO_ELEMENTS, visionSize } from './analyze'
+import { flatColors, matchTheme } from './style'
 import { buildScreen, estimateText, type Breakpoint, type MeasureText, type ScreenDraft } from './layout'
 
 const LONG_RATIO = 2.6
@@ -89,7 +90,12 @@ export function ScreenFromImageDialog({ onClose }: { onClose: () => void }) {
   useEffect(() => () => void (image && URL.revokeObjectURL(image.url)), [image])
   useEffect(() => () => busy?.ctrl.abort(), [busy])
 
-  const theme = (withTheme && result?.theme) || current
+  const flat = useMemo(() => (image ? flatColors(image.pixels) : []), [image])
+  const theme = useMemo(() => {
+    if (!withTheme || !result?.theme || !image) return current
+    const width = ARTBOARD_PRESETS[breakpoint === 'auto' ? result.draft.breakpoint : breakpoint].width
+    return matchTheme(result.theme, result.draft, width / image.pixels.width, flat)
+  }, [withTheme, result, image, current, breakpoint, flat])
   const screen = useMemo(
     () => (result && image ? buildScreen(result.draft, { image: image.pixels, theme, measure: canvasMeasure(theme), breakpoint: breakpoint === 'auto' ? undefined : breakpoint }) : null),
     [result, image, theme, breakpoint],
@@ -119,7 +125,7 @@ export function ScreenFromImageDialog({ onClose }: { onClose: () => void }) {
     setBusy({ since: Date.now(), ctrl })
     const { width, height } = image.pixels
     const [screenResult, themeResult] = await Promise.all([
-      analyzeScreenImage({ image: image.blob, width, height }, ctrl.signal),
+      analyzeScreenImage({ image: image.blob, width, height, flatColors: flat }, ctrl.signal),
       withTheme ? analyzeImages({ images: [image.blob], palette: extractPalette([image.pixels]), useAi: true, signal: ctrl.signal }) : undefined,
     ])
     setBusy(null)
@@ -172,7 +178,7 @@ export function ScreenFromImageDialog({ onClose }: { onClose: () => void }) {
                 <span className="retro-label">產生的畫面</span>
                 {busy ? (
                   <div className="flex flex-col items-center gap-3 border border-retro-cobalt bg-white p-10 text-sm" data-testid="screen-analyzing">
-                    <span>分析中…（通常 15～80 秒，元件越多越久）<Elapsed since={busy.since} /></span>
+                    <span>分析中…（通常 15 秒～2 分鐘，元件越多越久）<Elapsed since={busy.since} /></span>
                     <button type="button" data-testid="screen-cancel-analysis" className="retro-btn" onClick={() => busy.ctrl.abort()}>取消分析</button>
                   </div>
                 ) : screen ? (

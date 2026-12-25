@@ -39,5 +39,5 @@ export const cliAi: AiPort = {
   },
 
   analyzeTheme: ({ images, palette }, signal) => analyze('/api/analyze-theme', buildPrompt(palette, images.length), aiJsonSchema(), images, signal),
-  analyzeScreen: ({ image, width, height }, signal) => analyze('/api/analyze-screen', buildScreenPrompt(width, height), screenJsonSchema(), [image], signal),
+  analyzeScreen: ({ image, width, height, flatColors }, signal) => analyze('/api/analyze-screen', buildScreenPrompt(width, height, flatColors), screenJsonSchema(), [image], signal),
 }

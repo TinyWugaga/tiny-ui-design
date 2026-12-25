@@ -70,9 +70,9 @@ describe('artifact sample AiPort', () => {
       const json = vi.fn(async () => ({ elements: [] }))
       const image = blob()
       const signal = new AbortController().signal
-      await createSampleAi(async () => fakeSample({ json })).analyzeScreen({ image, width: 800, height: 600 }, signal)
+      await createSampleAi(async () => fakeSample({ json })).analyzeScreen({ image, width: 800, height: 600, flatColors: [] }, signal)
       const [prompt, options] = json.mock.calls[0] as unknown as [string, Record<string, unknown>]
-      expect(prompt.startsWith(buildScreenPrompt(800, 600))).toBe(true)
+      expect(prompt.startsWith(buildScreenPrompt(800, 600, []))).toBe(true)
       expect(prompt).toContain(JSON.stringify(screenJsonSchema()))
       expect(options).toEqual({ images: [image], signal, cache: false })
     })
