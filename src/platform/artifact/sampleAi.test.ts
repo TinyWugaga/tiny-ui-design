@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { AiError } from '../ports'
 import { aiJsonSchema, buildPrompt } from '../../theme-gen/prompt'
+import { buildScreenPrompt, screenJsonSchema } from '../../screen-gen/prompt'
 import type { PaletteEntry } from '../../model'
 import { createSampleAi, type SampleLike } from './sampleAi'
 
@@ -63,6 +64,17 @@ describe('artifact sample AiPort', () => {
       expect(prompt).toContain(JSON.stringify(aiJsonSchema()))
       expect(prompt).toMatch(/只輸出.*JSON/)
       expect(options).toEqual({ images, signal, cache: false })
+    })
+
+    it('sends the screen prompt with its schema and one image', async () => {
+      const json = vi.fn(async () => ({ elements: [] }))
+      const image = blob()
+      const signal = new AbortController().signal
+      await createSampleAi(async () => fakeSample({ json })).analyzeScreen({ image, width: 800, height: 600 }, signal)
+      const [prompt, options] = json.mock.calls[0] as unknown as [string, Record<string, unknown>]
+      expect(prompt.startsWith(buildScreenPrompt(800, 600))).toBe(true)
+      expect(prompt).toContain(JSON.stringify(screenJsonSchema()))
+      expect(options).toEqual({ images: [image], signal, cache: false })
     })
 
     it('throws FORBIDDEN when sample is unavailable', async () => {

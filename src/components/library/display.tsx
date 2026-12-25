@@ -219,3 +219,27 @@ export const NavbarDef: ComponentDef = {
     )
   },
 }
+
+const textProps = [
+  { key: 'text', label: '文字', kind: 'text', default: 'Text' },
+  { key: 'variant', label: '層級', kind: 'select', options: ['h1', 'h2', 'h3', 'body', 'small', 'label'], default: 'body' },
+  { key: 'tone', label: '色調', kind: 'select', options: ['default', 'muted', 'primary'], default: 'default' },
+  { key: 'align', label: '對齊', kind: 'select', options: ['left', 'center', 'right'], default: 'left' },
+] as const satisfies readonly PropDef[]
+const TEXT_TAGS: Record<string, 'h1' | 'h2' | 'h3'> = { h1: 'h1', h2: 'h2', h3: 'h3' }
+export const TextDef: ComponentDef = {
+  type: 'Text',
+  label: '文字',
+  category: 'display',
+  defaultSize: { width: 240, height: 24 },
+  props: textProps,
+  Render({ props, overrides }) {
+    const p = resolveProps(textProps, props)
+    const Tag = TEXT_TAGS[String(p.variant)] ?? 'p'
+    return (
+      <Tag className={`tui-c tui-surface tui-text tui-text--${p.variant}`} data-tone={p.tone} data-align={p.align} style={overridesToVars(overrides)}>
+        {String(p.text)}
+      </Tag>
+    )
+  },
+}

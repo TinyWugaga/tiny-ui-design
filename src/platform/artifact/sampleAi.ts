@@ -1,4 +1,5 @@
 import { aiJsonSchema, buildPrompt } from '../../theme-gen/prompt'
+import { buildScreenPrompt, screenJsonSchema } from '../../screen-gen/prompt'
 import { AiError, type AiErrorCode, type AiPort } from '../ports'
 
 export interface SampleLimits {
@@ -15,7 +16,7 @@ const UNAVAILABLE = '這個環境無法使用 Claude 判讀圖片'
 
 const ERRORS: Record<string, [AiErrorCode, string]> = {
   cancelled: ['CANCELLED', '已取消分析。'],
-  not_granted: ['FORBIDDEN', '沒有允許這個 artifact 使用 Claude，已改用只取色。'],
+  not_granted: ['FORBIDDEN', '沒有允許這個 artifact 使用 Claude。'],
   sampling_disabled: ['FORBIDDEN', '這個帳號或組織無法使用 Claude。'],
   not_declared: ['FORBIDDEN', '這個 artifact 沒有宣告使用 Claude。'],
   capability_disabled: ['FORBIDDEN', '這個檢視無法使用 Claude。'],
@@ -38,15 +39,23 @@ function toAiError(e: unknown): AiError {
   return new AiError(aiCode, message, true)
 }
 
-function promptFor(...args: Parameters<typeof buildPrompt>): string {
-  return `${buildPrompt(...args)}
+const withSchema = (prompt: string, schema: Record<string, unknown>) => `${prompt}
 
 只輸出一個符合下列 JSON Schema 的 JSON 物件，不要有任何其他文字或 Markdown：
-${JSON.stringify(aiJsonSchema())}`
-}
+${JSON.stringify(schema)}`
 
 /** AiPort backed by the artifact `sample` capability; output is validated by the caller like the local version. */
 export function createSampleAi(getSample: () => Promise<SampleLike | null>): AiPort {
+  async function ask(prompt: string, images: Blob[], signal: AbortSignal): Promise<unknown> {
+    const sample = await getSample().catch(() => null)
+    if (!sample) throw new AiError('FORBIDDEN', UNAVAILABLE, true)
+    try {
+      return await sample.json(prompt, { images, signal, cache: false })
+    } catch (e) {
+      throw toAiError(e)
+    }
+  }
+
   return {
     async status() {
       const sample = await getSample().catch(() => null)
@@ -55,14 +64,7 @@ export function createSampleAi(getSample: () => Promise<SampleLike | null>): AiP
       return limits?.images ? { ok: true } : { ok: false, reason: UNAVAILABLE }
     },
 
-    async analyzeTheme({ images, palette }, signal) {
-      const sample = await getSample().catch(() => null)
-      if (!sample) throw new AiError('FORBIDDEN', UNAVAILABLE, true)
-      try {
-        return await sample.json(promptFor(palette, images.length), { images, signal, cache: false })
-      } catch (e) {
-        throw toAiError(e)
-      }
-    },
+    analyzeTheme: ({ images, palette }, signal) => ask(withSchema(buildPrompt(palette, images.length), aiJsonSchema()), images, signal),
+    analyzeScreen: ({ image, width, height }, signal) => ask(withSchema(buildScreenPrompt(width, height), screenJsonSchema()), [image], signal),
   }
 }

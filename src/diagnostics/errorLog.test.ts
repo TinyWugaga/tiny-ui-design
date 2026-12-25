@@ -14,7 +14,7 @@ const failing = (e: unknown): Platform => ({
     saveProject: async () => { throw e },
     deleteProject: async () => { throw e },
   },
-  ai: { status: async () => ({ ok: true }), analyzeTheme: async () => { throw e } },
+  ai: { status: async () => ({ ok: true }), analyzeTheme: async () => { throw e }, analyzeScreen: async () => { throw e } },
   download: { save: async () => { throw e } },
   env: { target: 'local', capabilities: async () => ({ db: false, user: false, sample: false, downloads: false, sampleImages: false }), sendDiagnostics: null },
 })

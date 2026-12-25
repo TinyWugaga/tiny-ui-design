@@ -1,6 +1,6 @@
 import { COMPONENTS } from '../components/registry'
 import type { Props } from '../components/types'
-import type { Artboard, ComponentNode, ComponentType, Id, Project, StyleOverrides } from '../model'
+import type { Artboard, ComponentNode, ComponentType, Id, Page, Project, StyleOverrides, Theme } from '../model'
 import { newId } from '../model'
 import { useEditor, type UiState } from '../store/editor'
 import { ARTBOARD_PRESETS } from '../store/factory'
@@ -87,22 +87,42 @@ export function addComponent(
   return node.id
 }
 
+function nextArtboardPosition(page: Page) {
+  const right = page.artboards.reduce((m, a) => Math.max(m, a.canvasX + a.width), -80)
+  const top = page.artboards.length ? Math.min(...page.artboards.map((a) => a.canvasY)) : 0
+  return { canvasX: right + 80, canvasY: top }
+}
+
+/** Adds a ready-made artboard to the right of the current page's artboards, with its theme when given, as one history entry. */
+export function insertArtboard(artboard: Artboard, theme?: Theme): Id | undefined {
+  const { doc, ui, commit, setUi } = state()
+  const page = doc && currentPage(doc, ui.pageId)
+  if (!page) return
+  const placed: Artboard = { ...artboard, ...nextArtboardPosition(page) }
+  commit(`新增畫板 ${placed.name}`, (d) => {
+    if (theme) {
+      d.themes.push(theme)
+      d.activeThemeId = theme.id
+    }
+    d.pages.find((p) => p.id === page.id)?.artboards.push(placed)
+  })
+  setUi({ selection: [placed.id], enteredGroupId: null, viewport: fitRect(artboardRect(placed), viewportSize) })
+  return placed.id
+}
+
 export function addArtboard(kind: keyof typeof ARTBOARD_PRESETS | { width: number; height: number }) {
   const { doc, ui, commit, setUi } = state()
   if (!doc) return
   const page = currentPage(doc, ui.pageId)
   if (!page) return
   const preset = typeof kind === 'string' ? ARTBOARD_PRESETS[kind] : { name: `Custom ${kind.width}×${kind.height}`, ...kind }
-  const right = page.artboards.reduce((m, a) => Math.max(m, a.canvasX + a.width), -80)
-  const top = page.artboards.length ? Math.min(...page.artboards.map((a) => a.canvasY)) : 0
   const artboard: Artboard = {
     id: newId(),
     name: preset.name,
     breakpoint: typeof kind === 'string' ? kind : 'custom',
     width: Math.round(preset.width),
     height: Math.round(preset.height),
-    canvasX: right + 80,
-    canvasY: top,
+    ...nextArtboardPosition(page),
     nodes: [],
   }
   commit(`新增畫板 ${artboard.name}`, (d) => void d.pages.find((p) => p.id === page.id)?.artboards.push(artboard))

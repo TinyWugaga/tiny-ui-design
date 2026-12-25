@@ -15,6 +15,8 @@ const MIME_EXT: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jp
 const LOOPBACK_ADDR = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1'])
 const LOOPBACK_HOST = /^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/
 
+const ANALYZE_PATHS = new Set(['/api/analyze-theme', '/api/analyze-screen'])
+
 type Spawn = (cmd: string, args: string[], opts: SpawnOptions) => ChildProcess
 
 export interface BridgeOptions {
@@ -216,7 +218,7 @@ export function createBridgeHandler(opts: BridgeOptions) {
 
   return async function bridge(req: IncomingMessage, res: ServerResponse, next: () => void) {
     const url = (req.url ?? '').split('?')[0]
-    if (url !== '/api/bridge/status' && url !== '/api/analyze-theme') return next()
+    if (url !== '/api/bridge/status' && !ANALYZE_PATHS.has(url ?? '')) return next()
     try {
       if (url === '/api/bridge/status') {
         if (req.method !== 'GET') throw new BridgeError('BAD_REQUEST', 405, 'method not allowed')

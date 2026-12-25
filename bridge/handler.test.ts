@@ -95,6 +95,12 @@ describe('bridge', () => {
     expect(tempDirs).toHaveLength(0)
   })
 
+  it('serves /api/analyze-screen with the same checks', async () => {
+    expect((await call('/api/analyze-screen', { body: body() })).json).toMatchObject({ ok: true })
+    expect((await call('/api/analyze-screen', { body: body(), origin: 'http://evil.example' })).status).toBe(403)
+    expect((await call('/api/other', { body: body() })).status).toBe(404)
+  })
+
   it('rejects non-loopback peers', () => {
     const req = { socket: { remoteAddress: '192.168.1.20' }, headers: { host: '127.0.0.1:5173', origin: 'http://127.0.0.1:5173' } } as unknown as IncomingMessage
     expect(checkSource(req, 5173, true)).toBe(false)

@@ -9,9 +9,17 @@ export interface StoragePort {
 
 export type AiStatus = { ok: true } | { ok: false; reason: string }
 
+export interface ScreenImage {
+  image: Blob
+  width: number
+  height: number
+}
+
 export interface AiPort {
   status(): Promise<AiStatus>
   analyzeTheme(input: { images: Blob[]; palette: PaletteEntry[] }, signal: AbortSignal): Promise<unknown>
+  /** `width`／`height` are the pixel size of `image`; returned boxes use the same pixels (SPEC-009). */
+  analyzeScreen(input: ScreenImage, signal: AbortSignal): Promise<unknown>
 }
 
 export type StorageErrorCode = 'UNAVAILABLE' | 'NOT_CONFIRMED' | 'TIMEOUT' | 'TOO_LARGE' | 'QUOTA' | 'RATE_LIMITED' | 'CORRUPT' | 'INVALID' | 'UNKNOWN'

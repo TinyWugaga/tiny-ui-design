@@ -112,6 +112,15 @@ describe('DESIGN.md', () => {
     expect(lint(d).findings.filter((f) => f.severity === 'error')).toEqual([])
   })
 
+  it('lists Text with a typography level per variant', () => {
+    const p = sample()
+    p.pages[0]!.artboards[0]!.nodes.push(comp('Intro', 'Text', 24, 700, { props: { text: 'Hello', variant: 'h2', tone: 'muted' } }))
+    const d = designOf(p)
+    const yaml = parse(d.split('---\n')[1]!)
+    expect(yaml.components['text-h2-muted']).toEqual({ textColor: '{colors.text-muted}', typography: '{typography.h2}' })
+    expect(lint(d).findings.filter((f) => f.severity === 'error')).toEqual([])
+  })
+
   it('mixes colors like CSS color-mix in oklab', () => {
     expect(mixOklab('#FF0000', '#0000FF', 1)).toBe('#FF0000')
     expect(mixOklab('#FF0000', '#0000FF', 0)).toBe('#0000FF')

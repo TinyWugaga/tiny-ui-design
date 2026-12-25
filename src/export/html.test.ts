@@ -29,6 +29,13 @@ describe('component CSS in exported HTML', () => {
     expect(usedComponentTypes([board(card({ actions: ' , ' }))]).has('Button')).toBe(false)
   })
 
+  it('ships only display CSS for Text', () => {
+    const text: ComponentNode = { ...card({}), component: 'Text', props: { text: 'Hello', variant: 'h2' } }
+    const css = componentCss(usedComponentTypes([board(text)]))
+    expect(css).toContain('.tui-text')
+    for (const f of ['button', 'field', 'choice']) expect(has(css, f)).toBe(false)
+  })
+
   it('ships only display CSS for a Progress bar', () => {
     const progress: ComponentNode = { ...card({}), component: 'Progress', props: { variant: 'success' } }
     const types = usedComponentTypes([board(progress)])

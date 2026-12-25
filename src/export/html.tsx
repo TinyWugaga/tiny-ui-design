@@ -21,6 +21,7 @@ const CSS_FILE_OF: Record<ComponentType, string> = {
   Alert: 'display',
   Progress: 'display',
   Navbar: 'display',
+  Text: 'display',
 }
 
 /** Minimal reset matching what the editor canvas inherits (Tailwind preflight) so the export renders identically. */
@@ -68,7 +69,7 @@ export function componentCss(types: Iterable<ComponentType>): string {
 
 const box = (n: { x: number; y: number; width: number; height: number }) => ({ position: 'absolute' as const, left: n.x, top: n.y, width: n.width, height: n.height })
 
-function StaticNode({ node }: { node: Node }) {
+export function StaticNode({ node }: { node: Node }) {
   if (node.hidden) return null
   if (node.kind === 'component')
     return (

@@ -1,7 +1,7 @@
 import type { Plugin } from 'vite'
 import { createBridgeHandler } from './handler'
 
-/** Dev-server middleware that runs `claude -p` for image → theme analysis (SPEC-004). Not part of any build output. */
+/** Dev-server middleware that runs `claude -p` for image → theme and image → screen analysis (SPEC-004, SPEC-009). Not part of any build output. */
 export function tuiBridge(): Plugin {
   return {
     name: 'tui-bridge',
