@@ -1,4 +1,5 @@
 .tui-field {
+  overflow: visible;
   --_bg: var(--tui-color-background);
   --_bw: 1px;
   --_border-color: var(--tui-color-border);
@@ -11,12 +12,12 @@
   gap: var(--tui-space-1);
 }
 .tui-field__label {
-  flex: 0 1 auto;
+  flex: 0 1000 auto;
   min-height: 0;
   font-weight: var(--tui-font-weight-bold);
 }
 .tui-field__control {
-  flex: 1 0 auto;
+  flex: 1 1 auto;
   min-height: min(2.25em, 100%);
   display: flex;
   align-items: center;

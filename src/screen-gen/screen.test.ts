@@ -118,6 +118,14 @@ describe('buildScreen', () => {
     expect(first(build([el('Input', [0, 0, 200, 50], { label: 'Email' })])).overrides.paddingY).toBeLessThan(8)
   })
 
+  it('makes a labelled field tall enough for its control and keeps the bottom edge in place', () => {
+    const r = build([el('Input', [100, 100, 300, 150], { label: '每隔', value: '30' }), el('Input', [100, 300, 300, 330], { value: '30' })])
+    const [labelled, plain] = r.artboard.nodes as ComponentNode[]
+    expect(labelled!.y + labelled!.height).toBe(150)
+    expect(labelled!.height).toBe(17 + 4 + 30) // label line, gap, 2.25em at 13px
+    expect(plain).toMatchObject({ y: 300, height: 30 })
+  })
+
   it('maps colours to theme tokens', () => {
     const r = build([el('Card', [0, 0, 100, 100], {}, { background: 'primary', textColor: 'primaryForeground' })], { background: 'surface' })
     expect(first(r).overrides).toMatchObject({ background: { token: 'colors.primary' }, textColor: { token: 'colors.primaryForeground' } })

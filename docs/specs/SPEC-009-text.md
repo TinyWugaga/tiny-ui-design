@@ -53,7 +53,7 @@ DESIGN.md 以 `text-<variant>[-tone]` 輸出，引用對應的 typography 層級
 | 對齊 | 四個邊各自把圖片上 4 px 內的值吸附到同一條線，容差跟著縮放 |
 | 外框 | Button、Input、Textarea、Select、Card、Badge 的圓角、邊框、陰影依 `look` 換算成畫板尺寸；與 theme 或元件預設相同時不寫覆寫 |
 | 文字 | 量測文字寬度，加寬到行數與原圖相同；字級與 theme 差超過 15% 才覆寫，Card、Avatar、Alert、Progress、Navbar 不覆寫 |
-| 放不下的文字 | Button、Badge 縮 `paddingX`；Input、Textarea、Select 縮 `paddingY`；Checkbox、Radio、Switch 加寬 |
+| 放不下的文字 | Button、Badge 縮 `paddingX`；Input、Textarea、Select 縮 `paddingY`；Checkbox、Radio、Switch 加寬；有標籤的欄位高度不足時往上長，控制項底邊留在原圖位置 |
 | 圖層 | 包住別人的元件排在後面；只包住部分群組成員的 Card 併入該群組 |
 | 群組 | 成員少於 2 個不建群組；`gap` 取相鄰間距的中位數 |
 
