@@ -16,7 +16,7 @@ import { ACCEPTED_TYPES, prepareImage, validateFiles, type PreparedImage } from 
 import { extractPalette } from '../theme-gen/palette'
 import { Elapsed } from '../theme-gen/ThemeFromImageDialog'
 import { RetroDialog } from '../ui/RetroDialog'
-import { analyzeScreenImage, visionSize } from './analyze'
+import { analyzeScreenImage, NO_ELEMENTS, visionSize } from './analyze'
 import { buildScreen, estimateText, type Breakpoint, type MeasureText, type ScreenDraft } from './layout'
 
 const LONG_RATIO = 2.6
@@ -198,10 +198,10 @@ export function ScreenFromImageDialog({ onClose }: { onClose: () => void }) {
             </select>
           </label>
           <label className="flex items-start gap-2">
-            <input type="checkbox" data-testid="screen-with-theme" className="mt-0.5" checked={withTheme} disabled={!!busy || (!!result && !result.theme)} onChange={(e) => setWithTheme(e.target.checked)} />
+            <input type="checkbox" data-testid="screen-with-theme" className="mt-0.5" checked={withTheme} disabled={!!busy} onChange={(e) => setWithTheme(e.target.checked)} />
             <span>
               同時從圖片產生新 theme
-              <span className="mt-0.5 block text-retro-muted">{withTheme ? '加入後會成為目前的 theme，其他畫板也會跟著換色。' : `沿用目前的 theme「${current.name}」。`}</span>
+              <span className="mt-0.5 block text-retro-muted">{withTheme && result && !result.theme ? '按「重新分析」後才會產生。' : withTheme ? '加入後會成為目前的 theme，其他畫板也會跟著換色。' : `沿用目前的 theme「${current.name}」。`}</span>
             </span>
           </label>
           <button type="button" data-testid="screen-analyze" className={screen ? 'retro-btn' : 'retro-btn-primary'} disabled={!image || !!busy || !ai?.ok} onClick={() => void run()}>
@@ -216,8 +216,10 @@ export function ScreenFromImageDialog({ onClose }: { onClose: () => void }) {
                 {screen.artboard.name}：{screen.count} 個元件，{screen.artboard.width}×{screen.artboard.height}
                 {screen.dropped > 0 && `，略過 ${screen.dropped} 個無法使用的項目`}
               </p>
-              <p className="text-retro-muted">這是可編輯的初稿。圖片與圖表以空白卡片佔位，位置可能有幾 px 誤差。</p>
-              <button type="button" data-testid="screen-apply" className="retro-btn-primary" onClick={apply}>加入畫布</button>
+              {screen.count === 0
+                ? <p className="text-retro-error" data-testid="screen-empty">{NO_ELEMENTS.message}</p>
+                : <p className="text-retro-muted">這是可編輯的初稿。圖片與圖表以空白卡片佔位，位置可能有幾 px 誤差。</p>}
+              <button type="button" data-testid="screen-apply" className="retro-btn-primary" disabled={screen.count === 0} onClick={apply}>加入畫布</button>
             </div>
           )}
         </aside>

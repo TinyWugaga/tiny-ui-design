@@ -33,7 +33,7 @@ adr_rev:
 | --- | --- | --- |
 | `text` | text | 支援換行 |
 | `variant` | select | `h1` / `h2` / `h3` / `body` / `small` / `label` |
-| `tone` | select | 只對應 theme 的文字色與語意色 token |
+| `tone` | select | `default` / `muted` / `primary`，都對應 theme token |
 | `align` | select | `left` / `center` / `right` |
 
 DESIGN.md 以 `text-<variant>[-tone]` 輸出，引用對應的 typography 層級。
@@ -50,7 +50,8 @@ DESIGN.md 以 `text-<variant>[-tone]` 輸出，引用對應的 typography 層級
 | --- | --- |
 | 縮放 | 依 breakpoint 的預設寬度等比縮放，高度跟著原圖比例 |
 | 對齊 | 四個邊各自把 4 px 內的值吸附到同一條線 |
-| 文字 | 量測文字寬度，加寬到行數與原圖相同；字級與 theme 差 15% 以上才覆寫 |
+| 文字 | 量測文字寬度，加寬到行數與原圖相同；字級與 theme 差超過 15% 才覆寫，Card、Avatar、Alert、Progress、Navbar 不覆寫 |
+| 放不下的文字 | Button、Badge 縮 `paddingX`；Input、Textarea、Select 縮 `paddingY`；Checkbox、Radio、Switch 加寬 |
 | 圖層 | 包住別人的元件排在後面；只包住部分群組成員的 Card 併入該群組 |
 | 群組 | 成員少於 2 個不建群組；`gap` 取相鄰間距的中位數 |
 

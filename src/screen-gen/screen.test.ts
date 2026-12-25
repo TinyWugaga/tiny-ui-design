@@ -82,6 +82,16 @@ describe('buildScreen', () => {
     expect(c!.x + c!.width).toBe(1440)
   })
 
+  it('keeps thin elements whose two edges snap to different neighbours', () => {
+    const r = build([
+      el('Card', [100, 0, 400, 100]), el('Progress', [100, 100, 400, 104]), el('Card', [100, 104, 400, 300]),
+      el('Card', [600, 0, 900, 100]), el('Card', [600, 100, 900, 101]), el('Card', [600, 104, 900, 300]),
+    ])
+    expect(r.count).toBe(6)
+    expect(r.dropped).toBe(0)
+    expect(r.artboard.nodes.map((n) => n.height).sort((a, b) => a - b).slice(0, 2)).toEqual([1, 4])
+  })
+
   it('overrides the text size only when it is clearly off the theme scale', () => {
     const text = (fontSize: number) => first(build([el('Text', [0, 0, 400, 30], { text: 'Hi', variant: 'body' }, { fontSize })])).overrides.fontSize
     expect(text(17)).toBeUndefined()
@@ -111,6 +121,15 @@ describe('buildScreen', () => {
     const r = build([el('Card', [0, 0, 100, 100], {}, { background: 'primary', textColor: 'primaryForeground' })], { background: 'surface' })
     expect(first(r).overrides).toMatchObject({ background: { token: 'colors.primary' }, textColor: { token: 'colors.primaryForeground' } })
     expect(r.artboard.background).toEqual({ token: 'colors.surface' })
+  })
+
+  it('does not pull a loose text into a group', () => {
+    const r = build([
+      el('Text', [0, 0, 300, 300], { text: 'Big' }, { fontSize: 200 }),
+      el('Badge', [20, 100, 80, 120], { text: 'A' }, { group: 'g' }),
+      el('Badge', [600, 100, 660, 120], { text: 'B' }, { group: 'g' }),
+    ], { groups: [{ id: 'g', name: 'Tags', direction: 'row' }] })
+    expect(r.artboard.nodes.map((n) => n.kind).sort()).toEqual(['component', 'group'])
   })
 
   it('groups members with relative positions and a measured gap; single-member groups dissolve', () => {
@@ -177,6 +196,12 @@ describe('analyzeScreenImage', () => {
     expect((await analyzeScreenImage(input, new AbortController().signal)).error?.code).toBe('INVALID_OUTPUT')
     spy.mockRejectedValueOnce(new AiError('TIMEOUT', ''))
     expect((await analyzeScreenImage(input, new AbortController().signal)).error?.code).toBe('TIMEOUT')
+  })
+
+  it('does not blame the theme when the bridge got no structured output', async () => {
+    vi.spyOn(platform.ai, 'analyzeScreen').mockRejectedValue(new AiError('INVALID_OUTPUT', ''))
+    const r = await analyzeScreenImage({ image: new Blob(), width: 1, height: 1 }, new AbortController().signal)
+    expect(r.error?.message).toContain('沒有可用的元件')
   })
 })
 

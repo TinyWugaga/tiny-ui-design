@@ -96,8 +96,10 @@ interface Box {
   height: number
 }
 
-const MIN_WIDTH = 4
 const SNAP = 4
+
+/** A thin element's two edges can snap to different neighbours and cross; it then keeps its own size. */
+const extent = (snapped: number, own: number) => (snapped >= 1 ? snapped : own > 0 ? Math.max(1, Math.round(own)) : 0)
 
 function fitBoxes(elements: Element[], scale: number, width: number, height: number): (Box | null)[] {
   const clamp = (v: number, max: number) => Math.min(max, Math.max(0, v * scale))
@@ -105,9 +107,9 @@ function fitBoxes(elements: Element[], scale: number, width: number, height: num
     clamp(Math.min(x1, x2), width), clamp(Math.min(y1, y2), height), clamp(Math.max(x1, x2), width), clamp(Math.max(y1, y2), height),
   ] as const)
   const [l, t, r, b] = ([0, 1, 2, 3] as const).map((side) => snapValues(edges.map((e) => e[side]), SNAP)) as [number[], number[], number[], number[]]
-  return elements.map((_, i) => {
-    const box = { x: l[i]!, y: t[i]!, width: r[i]! - l[i]!, height: b[i]! - t[i]! }
-    return box.width >= MIN_WIDTH && box.height >= 1 ? box : null
+  return edges.map(([x1, y1, x2, y2], i) => {
+    const box = { x: l[i]!, y: t[i]!, width: extent(r[i]! - l[i]!, x2 - x1), height: extent(b[i]! - t[i]!, y2 - y1) }
+    return box.width > 0 && box.height > 0 ? box : null
   })
 }
 
@@ -297,7 +299,7 @@ export function buildScreen(draft: ScreenDraft, { image, theme, breakpoint = dra
   const groups = new Map(draft.groups.map((g) => [g.id, { def: g, members: built.filter((b) => b.group === g.id).map((b) => b.node) }]))
   // A loose card behind some members of a group (a selected menu row) must be stacked with them, not above or below the whole group.
   for (const b of built) {
-    if (b.group !== null && groups.has(b.group)) continue
+    if (b.node.component !== 'Card' || (b.group !== null && groups.has(b.group))) continue
     const host = [...groups.values()].find(({ members }) => members.some((m) => holds(b.node, m)) && !members.every((m) => holds(b.node, m)))
     if (!host) continue
     b.group = host.def.id

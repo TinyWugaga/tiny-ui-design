@@ -25,14 +25,17 @@ export function visionSize(width: number, height: number): { width: number; heig
   return at(lo)
 }
 
+export const NO_ELEMENTS: AnalysisError = { code: 'INVALID_OUTPUT', message: 'AI 回傳的內容沒有可用的元件，請再試一次或換一張圖。' }
+
 export type ScreenAnalysis = { draft: ScreenDraft; error?: undefined } | { draft?: undefined; error: AnalysisError }
 
 /** Asks Claude for the screen's elements. There is no fallback: without AI there is no layout to show. */
 export async function analyzeScreenImage(input: ScreenImage, signal: AbortSignal): Promise<ScreenAnalysis> {
   try {
     const draft = parseScreen(await platform.ai.analyzeScreen(input, signal))
-    return draft ? { draft } : { error: { code: 'INVALID_OUTPUT', message: 'AI 回傳的內容沒有可用的元件，請再試一次或換一張圖。' } }
+    return draft ? { draft } : { error: NO_ELEMENTS }
   } catch (e) {
-    return { error: toAnalysisError(e, signal) }
+    const error = toAnalysisError(e, signal)
+    return { error: error.code === 'INVALID_OUTPUT' ? NO_ELEMENTS : error }
   }
 }
