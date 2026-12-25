@@ -65,6 +65,6 @@ export function createSampleAi(getSample: () => Promise<SampleLike | null>): AiP
     },
 
     analyzeTheme: ({ images, palette }, signal) => ask(withSchema(buildPrompt(palette, images.length), aiJsonSchema()), images, signal),
-    analyzeScreen: ({ image, width, height }, signal) => ask(withSchema(buildScreenPrompt(width, height), screenJsonSchema()), [image], signal),
+    analyzeScreen: ({ image, width, height, flatColors }, signal) => ask(withSchema(buildScreenPrompt(width, height, flatColors), screenJsonSchema()), [image], signal),
   }
 }

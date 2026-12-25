@@ -9,6 +9,7 @@ import { createProject } from '../store/factory'
 import { NEUTRAL_THEME } from '../theme/neutral'
 import { analyzeScreenImage, visionSize } from './analyze'
 import { buildScreen, cleanProps, countLines, parseScreen, snapValues, stackOrder } from './layout'
+import { flatColors, matchTheme } from './style'
 import { buildScreenPrompt, screenJsonSchema } from './prompt'
 
 const el = (component: string, box: number[], props: Record<string, unknown> = {}, extra: Record<string, unknown> = {}) => ({
@@ -43,7 +44,7 @@ describe('prompt and schema', () => {
   })
 
   it('states the pixel size and stays under the bridge prompt limit', () => {
-    const p = buildScreenPrompt(1456, 819)
+    const p = buildScreenPrompt(1456, 819, [])
     expect(p).toContain('1456×819')
     expect(p.length).toBeLessThan(20_000)
   })
@@ -159,6 +160,55 @@ describe('buildScreen', () => {
   })
 })
 
+describe('looks', () => {
+  const raised = { id: 'raised', radius: 16, borderWidth: 4, borderColor: 'border', shadow: { x: 0, y: 6, blur: 0, spread: 0, color: 'border', opacity: 1 }, paddingX: null }
+  const field = { ...raised, id: 'field', shadow: null, paddingX: 24 }
+  const image = { width: 780, height: 1200 }
+  const elements = [
+    el('Button', [20, 20, 220, 100], { text: 'A', variant: 'outline' }, { look: 'raised', background: 'surface' }),
+    el('Input', [20, 200, 760, 280], {}, { look: 'field', background: 'surface' }),
+  ]
+  const extra = { breakpoint: 'mobile', looks: [raised, field], colors: { surface: '#FEFEFE', border: '#2D3B4C', info: 'red' } }
+
+  it('scales radius, border, shadow and padding from image pixels to the artboard', () => {
+    const [button, input] = build(elements, extra, image).artboard.nodes as ComponentNode[]
+    expect(button!.overrides).toMatchObject({ borderWidth: 2, shadow: { raw: '0px 3px 0px 0px var(--tui-color-border)' }, background: { token: 'colors.surface' } })
+    expect(button!.overrides.radius).toBeUndefined() // 8px is Neutral's `md`
+    expect(input!.overrides).toMatchObject({ borderWidth: 2, paddingX: 12 })
+    expect(input!.overrides.shadow).toBeUndefined()
+  })
+
+  it('removes a border, shadow and radius the component has by default, and turns round ends into `full`', () => {
+    const flat = { ...raised, id: 'flat', radius: 0, borderWidth: 0, borderColor: null, shadow: null }
+    const r = build([el('Card', [0, 0, 400, 300], {}, { look: 'flat' }), el('Button', [0, 400, 200, 440], { text: 'A' }, { look: 'pill' })], { looks: [flat, { ...flat, id: 'pill', radius: 20 }] })
+    const [card, pill] = r.artboard.nodes as ComponentNode[]
+    expect(card!.overrides).toMatchObject({ borderWidth: 0, shadow: { raw: 'none' }, radius: { raw: '0px' } })
+    expect(pill!.overrides).toEqual({ radius: { token: 'rounded.full' } })
+  })
+
+  it('matches a generated theme to the screen, so the usual look comes from tokens', () => {
+    const draft = parseScreen(raw(elements, extra))!
+    const theme = matchTheme({ ...NEUTRAL_THEME, rounded: { sm: 8, md: 16, lg: 24, full: 9999 } }, draft, 0.5, ['#FFFFFF'])
+    expect(theme.rounded).toEqual({ sm: 4, md: 8, lg: 12, full: 9999 })
+    expect(theme.colors).toMatchObject({ surface: '#FFFFFF', border: '#2D3B4C', info: NEUTRAL_THEME.colors.info })
+    expect(theme.shadow.md).toBe('0px 3px 0px 0px #2D3B4C')
+    const button = buildScreen(draft, { image, theme }).artboard.nodes[0] as ComponentNode
+    expect(button.overrides.shadow).toEqual({ token: 'shadow.md' })
+  })
+
+  it('keeps the readable default text when the image uses one colour for both roles', () => {
+    const save = el('Button', [0, 0, 200, 80], { text: 'Save', variant: 'primary' }, { textColor: 'text' })
+    expect(first(build([save], { colors: { text: '#2D3B4C', primaryForeground: '#2D3B4C' } })).overrides.textColor).toBeUndefined()
+    expect(first(build([save], { colors: { text: '#2D3B4C', primaryForeground: '#FFFFFF' } })).overrides.textColor).toEqual({ token: 'colors.text' })
+  })
+
+  it('flatColors keeps near shades apart and ignores rare pixels', () => {
+    const px = (n: number, ...rgb: number[]) => Array.from({ length: n }, () => [...rgb, 255]).flat()
+    const data = new Uint8ClampedArray([...px(3000, 255, 255, 255), ...px(6000, 250, 250, 252), ...px(1, 10, 20, 30)])
+    expect(flatColors({ data, width: 9001, height: 1 })).toEqual(['#FAFAFC', '#FFFFFF'])
+  })
+})
+
 describe('stackOrder', () => {
   const card = (id: string, x: number, y: number, width: number, height: number): ComponentNode => ({ id, name: id, kind: 'component', component: 'Card', x, y, width, height, props: {}, overrides: {} })
 
@@ -187,7 +237,7 @@ describe('helpers', () => {
 
 describe('analyzeScreenImage', () => {
   afterEach(() => vi.restoreAllMocks())
-  const input = { image: new Blob(), width: 10, height: 10 }
+  const input = { image: new Blob(), width: 10, height: 10, flatColors: [] }
 
   it('returns a draft, or an error without any fallback', async () => {
     const spy = vi.spyOn(platform.ai, 'analyzeScreen').mockResolvedValueOnce(raw([el('Button', [0, 0, 5, 5])]))
@@ -200,7 +250,7 @@ describe('analyzeScreenImage', () => {
 
   it('does not blame the theme when the bridge got no structured output', async () => {
     vi.spyOn(platform.ai, 'analyzeScreen').mockRejectedValue(new AiError('INVALID_OUTPUT', ''))
-    const r = await analyzeScreenImage({ image: new Blob(), width: 1, height: 1 }, new AbortController().signal)
+    const r = await analyzeScreenImage({ image: new Blob(), width: 1, height: 1, flatColors: [] }, new AbortController().signal)
     expect(r.error?.message).toContain('沒有可用的元件')
   })
 })

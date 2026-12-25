@@ -5,6 +5,7 @@ import { COLOR_KEYS, ComponentTypeSchema, newId, type Artboard, type ComponentNo
 import { ARTBOARD_PRESETS } from '../store/factory'
 import { DENSITY_FACTOR, TEXT_STEPS } from '../theme/cssVars'
 import { MAX_ELEMENTS } from './prompt'
+import { boxDefaults, lookOverrides, LookSchema, type Look, type RoleColors } from './style'
 
 export type Breakpoint = keyof typeof ARTBOARD_PRESETS
 
@@ -19,6 +20,7 @@ const ElementSchema = z.object({
   background: color,
   textColor: color,
   fontSize: z.number().positive().nullable().catch(null),
+  look: z.string().nullable().catch(null),
 })
 type Element = z.infer<typeof ElementSchema>
 
@@ -33,6 +35,8 @@ const ScreenSchema = z.object({
   name: z.string().catch(''),
   breakpoint: z.enum(['desktop', 'tablet', 'mobile']).catch('desktop'),
   background: z.enum(COLOR_KEYS).catch('background'),
+  colors: z.record(z.string(), z.unknown()).catch({}),
+  looks: z.array(z.unknown()).catch([]),
   groups: z.array(z.unknown()).catch([]),
   elements: z.array(z.unknown()),
 })
@@ -41,6 +45,9 @@ export interface ScreenDraft {
   name: string
   breakpoint: Breakpoint
   background: (typeof COLOR_KEYS)[number]
+  /** Hex values the colour roles have in the image; roles that do not occur are missing. */
+  colors: RoleColors
+  looks: Look[]
   groups: z.infer<typeof GroupSchema>[]
   elements: Element[]
   /** Elements Claude returned that could not be used. */
@@ -58,7 +65,12 @@ export function parseScreen(raw: unknown): ScreenDraft | null {
   if (!r.success) return null
   const elements = valid(ElementSchema, r.data.elements).slice(0, MAX_ELEMENTS)
   if (elements.length === 0) return null
-  return { ...r.data, groups: valid(GroupSchema, r.data.groups), elements, dropped: r.data.elements.length - elements.length }
+  const colors: RoleColors = {}
+  for (const k of COLOR_KEYS) {
+    const hex = r.data.colors[k]
+    if (typeof hex === 'string' && /^#[0-9a-f]{6}$/i.test(hex)) colors[k] = hex.toUpperCase()
+  }
+  return { ...r.data, colors, looks: valid(LookSchema, r.data.looks), groups: valid(GroupSchema, r.data.groups), elements, dropped: r.data.elements.length - elements.length }
 }
 
 /** Keeps values that fit the component's props. Missing texts become '' because the defaults are sample copy. */
@@ -96,6 +108,7 @@ interface Box {
   height: number
 }
 
+/** In image pixels: a 2x screenshot has half the error once scaled down. */
 const SNAP = 4
 
 /** A thin element's two edges can snap to different neighbours and cross; it then keeps its own size. */
@@ -106,7 +119,7 @@ function fitBoxes(elements: Element[], scale: number, width: number, height: num
   const edges = elements.map(({ box: [x1, y1, x2, y2] }) => [
     clamp(Math.min(x1, x2), width), clamp(Math.min(y1, y2), height), clamp(Math.max(x1, x2), width), clamp(Math.max(y1, y2), height),
   ] as const)
-  const [l, t, r, b] = ([0, 1, 2, 3] as const).map((side) => snapValues(edges.map((e) => e[side]), SNAP)) as [number[], number[], number[], number[]]
+  const [l, t, r, b] = ([0, 1, 2, 3] as const).map((side) => snapValues(edges.map((e) => e[side]), SNAP * Math.min(1, scale))) as [number[], number[], number[], number[]]
   return edges.map(([x1, y1, x2, y2], i) => {
     const box = { x: l[i]!, y: t[i]!, width: extent(r[i]! - l[i]!, x2 - x1), height: extent(b[i]! - t[i]!, y2 - y1) }
     return box.width > 0 && box.height > 0 ? box : null
@@ -174,10 +187,11 @@ function fitText(box: Box, props: Props, size: number, artboardWidth: number, me
 }
 
 /** Adapts what the theme alone would not fit into the box taken from the image: text size, padding, and the width of text and choices. */
-function fitElement(el: Element, box: Box, props: Props, scale: number, artboardWidth: number, theme: Theme, measure: MeasureText): { box: Box; overrides: StyleOverrides } {
+function fitElement(el: Element, box: Box, props: Props, look: StyleOverrides, scale: number, artboardWidth: number, theme: Theme, measure: MeasureText): { box: Box; overrides: StyleOverrides } {
   const text = (step: keyof typeof TEXT_STEPS) => Math.round(theme.typography.baseSize * theme.typography.scaleRatio ** TEXT_STEPS[step])
   const space = (n: number) => Math.round(theme.spacing.unit * DENSITY_FACTOR[theme.spacing.density] * n)
-  const overrides: StyleOverrides = {}
+  const overrides: StyleOverrides = { ...look }
+  const border = (look.borderWidth ?? 1) * 2
   const base = text(el.component === 'Text' ? (TEXT_STYLE[props.variant as keyof typeof TEXT_STYLE] ?? TEXT_STYLE.body)[0] : el.component === 'Button' && props.size === 'lg' ? 'base' : 'sm')
   let size = base
   const wanted = el.fontSize === null ? null : Math.max(MIN_FONT, Math.round(el.fontSize * scale))
@@ -193,7 +207,7 @@ function fitElement(el: Element, box: Box, props: Props, scale: number, artboard
     case 'Button':
     case 'Badge': {
       const pad = space(el.component === 'Badge' ? 2 : props.size === 'sm' ? 3 : props.size === 'lg' ? 6 : 4)
-      const room = box.width - 2 - width(props.text, true)
+      const room = box.width - border - width(props.text, true)
       if (room < pad * 2) overrides.paddingX = Math.max(0, Math.floor(room / 2))
       break
     }
@@ -201,7 +215,7 @@ function fitElement(el: Element, box: Box, props: Props, scale: number, artboard
     case 'Textarea':
     case 'Select': {
       const line = Math.ceil(size * 1.25)
-      const room = box.height - 2 - line - (props.label === '' ? 0 : line + space(1))
+      const room = box.height - border - line - (props.label === '' ? 0 : line + space(1))
       if (room < space(2) * 2) overrides.paddingY = Math.max(0, Math.floor(room / 2))
       break
     }
@@ -283,15 +297,20 @@ export function buildScreen(draft: ScreenDraft, { image, theme, breakpoint = dra
   const width = ARTBOARD_PRESETS[breakpoint].width
   const scale = width / image.width
   const height = Math.round(image.height * scale)
+  const looks = new Map(draft.looks.map((l) => [l.id, l]))
   const boxes = fitBoxes(draft.elements, scale, width, height)
   const built = draft.elements.flatMap((el, i) => {
     const raw = boxes[i]
     if (!raw) return []
     const props = cleanProps(COMPONENTS[el.component], el.props)
     if (el.component === 'Text' && !String(props.text).trim()) return []
-    const { box, overrides } = fitElement(el, raw, props, scale, width, theme, measure)
-    if (el.background) overrides.background = { token: `colors.${el.background}` }
-    if (el.textColor) overrides.textColor = { token: `colors.${el.textColor}` }
+    const look = looks.get(el.look ?? '')
+    const { box, overrides } = fitElement(el, raw, props, look ? lookOverrides(el.component, props, look, raw, scale, theme) : {}, scale, width, theme, measure)
+    const base = boxDefaults(el.component, props)
+    if (el.background && el.background !== base?.background) overrides.background = { token: `colors.${el.background}` }
+    // Two roles can share one colour in the image but not in the theme in use, where the default role is the readable one.
+    const sameText = base?.text && el.textColor && (el.textColor === base.text || (draft.colors[el.textColor] && draft.colors[el.textColor] === draft.colors[base.text]))
+    if (el.textColor && !sameText) overrides.textColor = { token: `colors.${el.textColor}` }
     const node: ComponentNode = { id: newId(), name: el.name.trim() || `${el.component} ${i + 1}`, kind: 'component', component: el.component, ...box, props, overrides }
     return [{ node, group: el.group }]
   })

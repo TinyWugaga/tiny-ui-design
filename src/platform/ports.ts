@@ -13,6 +13,8 @@ export interface ScreenImage {
   image: Blob
   width: number
   height: number
+  /** Exact colours of the image's flat areas, most frequent first. */
+  flatColors: string[]
 }
 
 export interface AiPort {
