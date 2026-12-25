@@ -141,6 +141,8 @@ export const estimateText: MeasureText = (text, font) => [...text].reduce((w, c)
 const SLACK = 1.04
 const FONT_TOLERANCE = 0.15
 const MIN_FONT = 8
+/** Smallest height of a field's control; see `.tui-field__control`. */
+const FIELD_MIN_EM = 2.25
 
 const TEXT_STYLE = {
   h1: ['2xl', 1.2, true, true], h2: ['xl', 1.25, true, true], h3: ['lg', 1.3, true, true], body: ['base', 1.5, false, false], small: ['sm', 1.4, false, false], label: ['sm', 1.25, false, true],
@@ -215,9 +217,14 @@ function fitElement(el: Element, box: Box, props: Props, look: StyleOverrides, s
     case 'Textarea':
     case 'Select': {
       const line = Math.ceil(size * 1.25)
-      const room = box.height - border - line - (props.label === '' ? 0 : line + space(1))
+      const label = props.label === '' ? 0 : line + space(1)
+      const room = box.height - border - line - label
       if (room < space(2) * 2) overrides.paddingY = Math.max(0, Math.floor(room / 2))
-      break
+      if (label === 0) break
+      // Below this height the control would stick out of the box; the label moves up so the control stays where it is in the image.
+      const height = Math.max(box.height, label + Math.max(Math.ceil(size * FIELD_MIN_EM), line + border))
+      const y = Math.max(0, box.y + box.height - height)
+      return { box: { ...box, y, height }, overrides }
     }
     case 'Checkbox':
     case 'Radio':
