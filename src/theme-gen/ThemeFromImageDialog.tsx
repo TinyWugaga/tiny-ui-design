@@ -35,7 +35,7 @@ function Samples({ theme }: { theme: Theme }) {
   )
 }
 
-function Elapsed({ since }: { since: number }) {
+export function Elapsed({ since }: { since: number }) {
   const [now, setNow] = useState(Date.now())
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 250)

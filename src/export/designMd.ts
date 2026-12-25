@@ -136,6 +136,11 @@ export function componentTokens(node: ComponentNode, theme: Theme): Record<strin
       if (String(p.cta).trim()) Object.assign(out, buttonTokens(filled ? 'secondary' : 'primary', 'sm', space))
       return out
     }
+    case 'Text': {
+      const color = p.tone === 'muted' ? 'colors.textMuted' : p.tone === 'primary' ? 'colors.primary' : 'colors.text'
+      const suffix = p.tone === 'default' ? '' : `-${p.tone}`
+      return { [`text-${p.variant}${suffix}`]: { textColor: ref(color), typography: ref(`typography.${p.variant}`) } }
+    }
     case 'Progress': {
       const fill = p.variant === 'default' ? 'primary' : String(p.variant)
       return {

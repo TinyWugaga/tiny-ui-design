@@ -296,3 +296,25 @@
   max-width: 40%;
   --_py: var(--tui-space-2);
 }
+
+.tui-text {
+  overflow: visible;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: break-word;
+}
+.tui-text--h1,
+.tui-text--h2,
+.tui-text--h3 {
+  font-family: var(--tui-font-family-heading);
+  font-weight: var(--tui-font-weight-bold);
+}
+.tui-text--h1 { --_fs: var(--tui-text-2xl); line-height: 1.2; }
+.tui-text--h2 { --_fs: var(--tui-text-xl); line-height: 1.25; }
+.tui-text--h3 { --_fs: var(--tui-text-lg); line-height: 1.3; }
+.tui-text--small { --_fs: var(--tui-text-sm); line-height: 1.4; }
+.tui-text--label { --_fs: var(--tui-text-sm); line-height: 1.25; font-weight: var(--tui-font-weight-bold); }
+.tui-text[data-tone='muted'] { --_fg: var(--tui-color-text-muted); }
+.tui-text[data-tone='primary'] { --_fg: var(--tui-color-primary); }
+.tui-text[data-align='center'] { text-align: center; }
+.tui-text[data-align='right'] { text-align: right; }

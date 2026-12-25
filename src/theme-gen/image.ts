@@ -29,10 +29,10 @@ export function fitSize(width: number, height: number, maxEdge = MAX_EDGE) {
   return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) }
 }
 
-/** Downscales to a long edge of 1568px (never upscales), returning a PNG blob and its pixels. */
-export async function prepareImage(file: File): Promise<PreparedImage> {
+/** Downscales with `fit` (default: long edge of 1568px, never upscales), returning a PNG blob and its pixels. */
+export async function prepareImage(file: File, fit: (width: number, height: number) => { width: number; height: number } = fitSize): Promise<PreparedImage> {
   const bitmap = await createImageBitmap(file)
-  const { width, height } = fitSize(bitmap.width, bitmap.height)
+  const { width, height } = fit(bitmap.width, bitmap.height)
   const canvas = new OffscreenCanvas(width, height)
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('無法建立 canvas')

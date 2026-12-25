@@ -201,3 +201,11 @@ describe('Navbar', () => {
     expect(navbar.defaultSize).toEqual({ width: 640, height: 56 })
   })
 })
+
+describe('Text', () => {
+  const text = COMPONENTS.Text as ComponentDef
+
+  it.each([['h1', 'h1'], ['h3', 'h3'], ['body', 'p'], ['label', 'p']])('renders %s as <%s>', (variant, tag) => {
+    expect(render(text, { variant, text: 'Hi' })).toMatch(new RegExp(`^<${tag} .*>Hi</${tag}>$`))
+  })
+})

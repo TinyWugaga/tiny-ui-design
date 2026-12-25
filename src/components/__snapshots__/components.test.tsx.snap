@@ -50,4 +50,6 @@ exports[`Switch > renders with PropDef defaults 1`] = `"<div class="tui-c tui-ch
 
 exports[`Tabs > renders with PropDef defaults 1`] = `"<div class="tui-c tui-surface tui-tabs tui-tabs--underline"><span class="tui-tabs__tab" data-active="true"><span class="tui-truncate">Overview</span></span><span class="tui-tabs__tab" data-active="false"><span class="tui-truncate">Activity</span></span><span class="tui-tabs__tab" data-active="false"><span class="tui-truncate">Settings</span></span></div>"`;
 
+exports[`Text > renders with PropDef defaults 1`] = `"<p class="tui-c tui-surface tui-text tui-text--body" data-tone="default" data-align="left">Text</p>"`;
+
 exports[`Textarea > renders with PropDef defaults 1`] = `"<div class="tui-c tui-field tui-textarea" data-state="default"><span class="tui-field__label tui-truncate">Message</span><div class="tui-field__control tui-surface"><textarea class="tui-field__input" readOnly="" tabindex="-1" rows="3" placeholder="Type your message…"></textarea></div></div>"`;

@@ -108,4 +108,5 @@ export const DESCRIPTIONS: Record<ComponentType, string> = {
   Alert: '向使用者傳達重要訊息或操作結果。',
   Progress: '以填滿比例顯示工作完成度，可依狀態切換顏色。',
   Navbar: '頁面頂端的導覽列，包含品牌、連結與行動按鈕。',
+  Text: '標題、內文與標籤等純文字，層級對應 theme 的字級。',
 }

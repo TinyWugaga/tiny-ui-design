@@ -3,13 +3,15 @@ import { useState } from 'react'
 import { addArtboard, addComponent } from '../actions'
 import { DND_MIME } from '../canvas/CanvasViewport'
 import { promptDialog } from '../../ui/dialogs'
-import { AddIcon, COMPONENT_ICONS, InfoIcon, SearchIcon } from '../../ui/icons'
+import { AddIcon, COMPONENT_ICONS, ImageIcon, InfoIcon, SearchIcon } from '../../ui/icons'
+import { ScreenFromImageDialog } from '../../screen-gen/ScreenFromImageDialog'
 import { filterComponents } from '../quickStyle'
 
 const SIZE = /^(\d+)\s*[x×*]\s*(\d+)$/i
 
 export function ComponentPanel() {
   const [query, setQuery] = useState('')
+  const [fromImage, setFromImage] = useState(false)
   const types = filterComponents(query)
   const onAddArtboard = async (value: string) => {
     if (value === 'custom') {
@@ -81,6 +83,11 @@ export function ComponentPanel() {
             </button>
           ))}
         </div>
+        <button type="button" data-testid="screen-from-image-open" className="retro-btn-primary mt-1.5 w-full px-2 py-1 text-xs" onClick={() => setFromImage(true)}>
+          <ImageIcon size={14} />
+          從圖片產生畫面…
+        </button>
+        {fromImage && <ScreenFromImageDialog onClose={() => setFromImage(false)} />}
       </section>
       <aside className="flex gap-2 rounded-xs border border-retro-cobalt bg-retro-pink-soft p-2 text-xs leading-relaxed text-retro-muted" data-testid="component-hint">
         <InfoIcon size={14} className="mt-0.5 shrink-0 text-retro-cobalt" />

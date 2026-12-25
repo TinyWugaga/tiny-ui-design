@@ -42,6 +42,7 @@ export const UndoIcon = svg(<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" />)
 export const RedoIcon = svg(<path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3" />)
 export const MoreIcon = svg(<><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></>)
 export const InfoIcon = svg(<><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7v.5" /></>)
+export const ImageIcon = svg(<><rect x="3" y="5" width="18" height="14" /><circle cx="8.5" cy="10" r="1.5" /><path d="m4 18 6-5 3 2.5 3-3 5 5" /></>)
 export const FolderIcon = svg(<path d="M3 5h6l2 2h10v12H3V5Z" />)
 
 const ButtonIcon = svg(<><rect x="3" y="7" width="18" height="10" /><path d="M8 12h8" /></>)
@@ -58,6 +59,7 @@ const TabsIcon = svg(<><path d="M3 20V8h6V4h6v4h6v12H3Z" /><path d="M9 8h6" /></
 const AlertIcon = svg(<><path d="M12 3 2 20h20L12 3Z" /><path d="M12 10v5M12 17.5v.5" /></>)
 const NavbarIcon = svg(<><rect x="3" y="6" width="18" height="12" /><path d="M6 12h3M12 12h2M16 12h2" /></>)
 const ProgressIcon = svg(<><rect x="3" y="9" width="18" height="6" /><path d="M5 12h8" /></>)
+const TextIcon = svg(<path d="M5 8V5h14v3M12 5v14M9 19h6" />)
 
 export const COMPONENT_ICONS: Record<ComponentType, (p: IconProps) => React.ReactElement> = {
   Button: ButtonIcon,
@@ -74,4 +76,5 @@ export const COMPONENT_ICONS: Record<ComponentType, (p: IconProps) => React.Reac
   Alert: AlertIcon,
   Progress: ProgressIcon,
   Navbar: NavbarIcon,
+  Text: TextIcon,
 }
