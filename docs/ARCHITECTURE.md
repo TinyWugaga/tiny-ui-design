@@ -126,4 +126,4 @@ docs/                 需求、ADR、Spec、Task、證據與本文件
 - ADR-002：圖片轉 theme 採本機取色 + Claude 判斷色彩角色與風格，本機走 Claude Code CLI。
 - ADR-003：以 `Platform` 介面與 Vite build mode 切換本機版與 artifact 版實作。
 - ADR-004：artifact 版把專案 meta 與每個 artboard 分成不同的 db 文件，路徑在 `data/users/<uid>/` 底下。
-- ADR-007（proposed）：圖片轉畫面由 Claude 判讀元件與像素座標，本機程式負責對齊、分組與驗證。
+- ADR-007：圖片轉畫面由 Claude 判讀元件與像素座標，本機程式負責對齊、分組與驗證。

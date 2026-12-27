@@ -2,7 +2,7 @@
 id: T-041
 type: task
 title: 在正式 artifact 環境實跑圖片轉畫面
-status: todo
+status: done
 implements: [SPEC-009]
 ---
 

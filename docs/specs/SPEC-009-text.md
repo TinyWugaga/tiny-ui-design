@@ -2,7 +2,7 @@
 id: SPEC-009
 type: spec
 title: 圖片轉畫面：Text 元件、版面分析與預覽
-status: draft
+status: approved
 date: 2026-12-25
 implements: [ADR-007, ADR-002]
 adr_rev:
@@ -78,4 +78,4 @@ theme 與版面是兩次獨立的分析，色彩角色可能分配得不同。�
 - [x] 單一元素格式錯誤時只丟掉該元素（單元測試）。
 - [x] 含 Text 的 DESIGN.md 通過 lint，沒有 error（單元測試）。
 - [x] artifact 版以 `sample` 送出一張圖片與同一份 schema（單元測試）。
-- [ ] 在正式 artifact 環境用 `sample` 實跑一張圖片。
+- [x] 在正式 artifact 環境用 `sample` 實跑一張圖片（Tiny 於 2026-12-27 確認）。
