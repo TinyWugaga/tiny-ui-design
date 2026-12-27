@@ -2,7 +2,7 @@
 id: ADR-007
 type: adr
 title: UI 圖片轉畫面：Claude 判讀元件與座標，本機整理
-status: proposed
+status: accepted
 date: 2026-12-25
 relates: [ADR-002]
 ---
